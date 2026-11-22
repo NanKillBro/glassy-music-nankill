@@ -4,25 +4,33 @@ import type { BrowserWindow } from 'electron';
 
 const PICTURE_IN_PICTURE_FRAME_NAME = 'blyrics-pip';
 
-let pictureInPictureWindow: BrowserWindow | null = null;
+const auxiliaryWindows = new Set<BrowserWindow>();
+
+export const trackAuxiliaryWindow = (win: BrowserWindow): void => {
+  auxiliaryWindows.add(win);
+  win.once('closed', () => {
+    auxiliaryWindows.delete(win);
+  });
+};
 
 export const trackPictureInPictureWindow = (win: BrowserWindow): void => {
   win.webContents.on('did-create-window', (child, details) => {
     if (details.frameName !== PICTURE_IN_PICTURE_FRAME_NAME) return;
-    pictureInPictureWindow = child;
-    child.once('closed', () => {
-      if (pictureInPictureWindow === child) pictureInPictureWindow = null;
-    });
+    trackAuxiliaryWindow(child);
   });
 };
 
-const hasPictureInPictureWindow = (): boolean =>
-  pictureInPictureWindow !== null && !pictureInPictureWindow.isDestroyed();
+const hasAuxiliaryWindow = (): boolean => {
+  for (const win of auxiliaryWindows) {
+    if (!win.isDestroyed()) return true;
+  }
+  return false;
+};
 
 export const hideMainWindow = (win: BrowserWindow): void => {
-  // Linux window managers stop presenting a hidden window's child surfaces, so the floating
-  // lyrics window drops to a crawl when the opener is hidden. Minimizing keeps it painting.
-  if (is.linux() && hasPictureInPictureWindow()) {
+  // Linux window managers stop presenting a hidden window's child surfaces and throttle
+  // hidden video/compositor pipelines, stalling floating/fullscreen windows. Minimizing keeps them alive.
+  if (is.linux() && hasAuxiliaryWindow()) {
     win.setSkipTaskbar(true);
     win.minimize();
     return;
