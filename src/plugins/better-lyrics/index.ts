@@ -748,6 +748,25 @@ export default createPlugin({
           ? scrollScripts[scrollMode]
           : 'glassyflow.js';
 
+      const usesGlassyFlowScroll =
+        pluginConfig.enableV4Scroll !== false && Boolean(scrollScript);
+      const applyGlassyFlowScrollVars = (): void => {
+        const root = document.documentElement;
+        if (!root) return;
+        root.style.setProperty('--blyrics-animate-scroll', '0');
+        root.style.setProperty('--blyrics-lyric-scroll-duration', '0ms');
+      };
+
+      // Set the scroll ownership vars before the renderer's first tick. GlassyFlow
+      // also sets them when it attaches, but that happens after the engine has
+      // cached its animation settings, which leaves the native scroll animation on.
+      if (usesGlassyFlowScroll) {
+        applyGlassyFlowScrollVars();
+        window.addEventListener('DOMContentLoaded', applyGlassyFlowScrollVars, {
+          once: true,
+        });
+      }
+
       if (pluginConfig.enableV4Scroll !== false && scrollScript) {
         try {
           const jsPath = path.join(blExtRoot, scrollScript);
@@ -778,6 +797,9 @@ export default createPlugin({
           console.log(
             '[BetterLyrics Preload] Successfully injected scripts securely via webFrame.',
           );
+          if (usesGlassyFlowScroll) {
+            window.dispatchEvent(new CustomEvent('blyrics-glassyflow-ready'));
+          }
         });
       }
     },
