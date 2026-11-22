@@ -12,7 +12,6 @@ const MODES: readonly FullscreenMode[] = ['music', 'lyrics', 'window'];
 
 let menu: HTMLElement | null = null;
 let anchor: HTMLElement | null = null;
-let bypassNextNativeClick = false;
 let installed = false;
 let outsidePointerHandler: ((event: PointerEvent) => void) | null = null;
 let keyHandler: ((event: KeyboardEvent) => void) | null = null;
@@ -73,13 +72,11 @@ function restoreFullscreenApi(
 }
 
 function clickNativeFullscreen(button: HTMLElement): void {
-  bypassNextNativeClick = true;
   button.click();
-  bypassNextNativeClick = false;
   window.dispatchEvent(new Event('resize'));
 }
 
-function clickLyricsOnlyFullscreen(button: HTMLElement): void {
+function mockFullscreenRequest(): () => void {
   const fullscreenElementDescriptor = Object.getOwnPropertyDescriptor(
     Document.prototype,
     'fullscreenElement',
@@ -90,13 +87,24 @@ function clickLyricsOnlyFullscreen(button: HTMLElement): void {
   );
 
   let restored = false;
+  let restoreTimer: number | null = null;
+  let fallbackTimer: number | null = null;
+
   const restore = () => {
     if (restored) return;
     restored = true;
+    if (restoreTimer !== null) window.clearTimeout(restoreTimer);
+    if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+    document.removeEventListener('fullscreenchange', onFullscreenChange, true);
     restoreFullscreenApi(
       fullscreenElementDescriptor,
       requestFullscreenDescriptor,
     );
+  };
+
+  const onFullscreenChange = () => {
+    if (restoreTimer !== null) window.clearTimeout(restoreTimer);
+    restoreTimer = window.setTimeout(restore, 500);
   };
 
   try {
@@ -110,11 +118,21 @@ function clickLyricsOnlyFullscreen(button: HTMLElement): void {
         return Promise.resolve();
       };
 
-    bypassNextNativeClick = true;
-    button.click();
-    bypassNextNativeClick = false;
-    window.dispatchEvent(new Event('resize'));
-    window.setTimeout(restore, 500);
+    document.addEventListener('fullscreenchange', onFullscreenChange, true);
+    fallbackTimer = window.setTimeout(restore, 4000);
+  } catch (error) {
+    restore();
+    throw error;
+  }
+
+  return restore;
+}
+
+function clickLyricsOnlyFullscreen(button: HTMLElement): void {
+  let restore = () => {};
+  try {
+    restore = mockFullscreenRequest();
+    clickNativeFullscreen(button);
   } catch (error) {
     restore();
     console.error(
@@ -184,7 +202,6 @@ function closeModeMenu(immediate = false): void {
     keyHandler = null;
   }
   window.removeEventListener('resize', closeModeMenuFromEvent);
-  window.removeEventListener('scroll', closeModeMenuFromEvent, true);
 }
 
 const closeModeMenuFromEvent = (): void => closeModeMenu();
@@ -312,7 +329,6 @@ function openModeMenu(button: HTMLElement): void {
   document.addEventListener('keydown', keyHandler, true);
 
   window.addEventListener('resize', closeModeMenuFromEvent);
-  window.addEventListener('scroll', closeModeMenuFromEvent, true);
 
   requestAnimationFrame(() => {
     element.classList.add('is-open');
@@ -321,6 +337,8 @@ function openModeMenu(button: HTMLElement): void {
 }
 
 function handleDocumentClick(event: MouseEvent): void {
+  if (!event.isTrusted) return;
+
   const target = event.target;
   if (!(target instanceof Element)) return;
 
@@ -329,11 +347,6 @@ function handleDocumentClick(event: MouseEvent): void {
   );
   if (!button) return;
   if (!button.closest('.top-row-buttons.ytmusic-player')) return;
-
-  if (bypassNextNativeClick) {
-    bypassNextNativeClick = false;
-    return;
-  }
 
   if (menu) {
     event.preventDefault();
