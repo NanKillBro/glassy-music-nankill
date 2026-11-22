@@ -6,6 +6,11 @@ import {
 } from 'electron';
 import is from 'electron-is';
 
+import {
+  FULLSCREEN_VIDEO_PORT,
+  FULLSCREEN_VIDEO_PORT_MESSAGE,
+  FULLSCREEN_VIDEO_PORT_REQUEST,
+} from '@/fullscreen-lyrics-window/channels';
 import { loadI18n, setLanguage } from '@/i18n';
 
 import * as config from './config';
@@ -51,6 +56,21 @@ loadI18n().then(async () => {
   await setLanguage(config.get('options.language') ?? 'en');
   await loadAllPreloadPlugins();
 });
+
+const onFullscreenPortRequest = (event: MessageEvent<{ type?: string }>) => {
+  if (
+    event.source !== window ||
+    event.data?.type !== FULLSCREEN_VIDEO_PORT_MESSAGE
+  ) {
+    return;
+  }
+  ipcRenderer.send(FULLSCREEN_VIDEO_PORT_REQUEST);
+};
+const onFullscreenVideoPort = (event: IpcRendererEvent) => {
+  window.postMessage({ type: 'blfw-video-port' }, '*', event.ports);
+};
+window.addEventListener('message', onFullscreenPortRequest);
+ipcRenderer.on(FULLSCREEN_VIDEO_PORT, onFullscreenVideoPort);
 
 ipcRenderer.on('plugin:unload', async (_, id: string) => {
   await forceUnloadPreloadPlugin(id);

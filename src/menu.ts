@@ -19,8 +19,15 @@ import {
   serializeForScript,
   type ChangelogPayload,
 } from '@/changelog';
+import {
+  getFullscreenLyricsWindowConfig,
+  setFullscreenLyricsWindowConfig,
+  toggleFullscreenLyricsWindow,
+} from '@/fullscreen-lyrics-window';
+import { FULLSCREEN_APPLY_MODE_EVENT } from '@/fullscreen-lyrics-window/channels';
 import { APPLICATION_NAME, setLanguage, t } from '@/i18n';
 
+import aboutHtmlRaw from './about.html?raw';
 import * as config from './config';
 import { getAllMenuTemplate, loadAllMenuPlugins } from './loader/menu';
 import { isGlassyMergeTheme } from './plugins/better-lyrics/theme';
@@ -29,7 +36,6 @@ import { startingPages } from './providers/extracted-data';
 import promptOptions from './providers/prompt-options';
 
 import packageJson from '../package.json';
-import aboutHtmlRaw from './about.html?raw';
 
 export type MenuTemplate = Electron.MenuItemConstructorOptions[];
 
@@ -42,7 +48,7 @@ const pluginEnabledMenu = async (
   description?: string ,
   isNew = false,
   hasSubmenu = false,
-  refreshMenu: (() => void) | undefined = undefined,
+  refreshMenu?: () => void,
 ): Promise<Electron.MenuItemConstructorOptions> => {
   const betterLyricsConfig = config.plugins.getOptions<{ activeTheme?: string }>('better-lyrics');
   const isGlassyTheme = isGlassyMergeTheme(betterLyricsConfig?.activeTheme);
@@ -116,7 +122,7 @@ export const openAboutWindow = (parentWin?: BrowserWindow) => {
     width: 600,
     height: 700,
     resizable: false,
-    title: "About Glassy Music",
+    title: 'About Glassy Music',
     minimizable: false,
     maximizable: false,
     autoHideMenuBar: true,
@@ -307,6 +313,8 @@ export const mainMenuTemplate = async (
         );
       }),
   );
+
+  const fullscreenWindowConfig = getFullscreenLyricsWindowConfig();
 
   return [
     {
@@ -913,70 +921,74 @@ export const mainMenuTemplate = async (
           role: 'togglefullscreen',
         },
         {
-          label: 'Fullscreen lyrics without fullscreen',
-          click() {
-            const script = `
-              (function() {
-                // --- Mock the Fullscreen API so YTM updates its UI without OS fullscreen ---
-                const originalFullscreenElement = Object.getOwnPropertyDescriptor(Document.prototype, 'fullscreenElement');
-                const originalRequestFullscreen = Element.prototype.requestFullscreen;
-
-                Object.defineProperty(document, 'fullscreenElement', {
-                  get: () => document.documentElement,
-                  configurable: true,
+          label: 'Fullscreen mode',
+          submenu: [
+            {
+              label: 'Music fullscreen',
+              click() {
+                win.webContents.executeJavaScript(
+                  `window.dispatchEvent(new CustomEvent(${JSON.stringify(FULLSCREEN_APPLY_MODE_EVENT)}, { detail: 'music' }))`,
+                  true,
+                ).catch(console.error);
+              },
+            },
+            {
+              label: 'Lyrics fullscreen',
+              click() {
+                win.webContents.executeJavaScript(
+                  `window.dispatchEvent(new CustomEvent(${JSON.stringify(FULLSCREEN_APPLY_MODE_EVENT)}, { detail: 'lyrics' }))`,
+                  true,
+                ).catch(console.error);
+              },
+            },
+            { type: 'separator' },
+            {
+              label: 'Toggle separate lyrics window',
+              click() {
+                toggleFullscreenLyricsWindow();
+              },
+            },
+            {
+              label: 'Open lyrics window on startup',
+              type: 'checkbox',
+              checked: fullscreenWindowConfig.openOnStart,
+              click(item: MenuItem) {
+                setFullscreenLyricsWindowConfig({
+                  openOnStart: item.checked,
                 });
-
-                Element.prototype.requestFullscreen = function() {
-                  document.dispatchEvent(new Event('fullscreenchange'));
-                  return Promise.resolve();
-                };
-
-                // --- Restore originals after a short delay ---
-                const restore = () => {
-                  if (originalFullscreenElement) {
-                    Object.defineProperty(document, 'fullscreenElement', originalFullscreenElement);
-                  } else {
-                    delete document.fullscreenElement;
-                  }
-                  Element.prototype.requestFullscreen = originalRequestFullscreen;
-                };
-
-                const clickFullscreen = () => {
-                  const btn = document.querySelector('yt-icon-button.fullscreen-button.ytmusic-player');
-                  if (btn) {
-                    btn.click();
-                    // Trigger resize event immediately to help Better Lyrics recalculate
-                    window.dispatchEvent(new Event('resize'));
-                    setTimeout(restore, 500);
-                  } else {
-                    restore();
-                  }
-                };
-
-                // --- Try clicking the fullscreen button; open the player page first if needed ---
-                const fsBtn = document.querySelector('yt-icon-button.fullscreen-button.ytmusic-player');
-                if (fsBtn) {
-                  clickFullscreen();
-                } else {
-                  const playerBar = document.querySelector('ytmusic-player-bar');
-                  if (playerBar) {
-                    playerBar.click();
-                    setTimeout(clickFullscreen, 500);
-                  } else {
-                    restore();
-                  }
-                }
-              })();
-            `;
-            win.webContents.executeJavaScript(script, true);
-          },
+              },
+            },
+            {
+              label: 'Always keep lyrics window on top',
+              type: 'checkbox',
+              checked: fullscreenWindowConfig.alwaysOnTop,
+              click(item: MenuItem) {
+                setFullscreenLyricsWindowConfig({
+                  alwaysOnTop: item.checked,
+                });
+              },
+            },
+            {
+              label: 'Remember lyrics window size and position',
+              type: 'checkbox',
+              checked: fullscreenWindowConfig.rememberBounds,
+              click(item: MenuItem) {
+                setFullscreenLyricsWindowConfig({
+                  rememberBounds: item.checked,
+                });
+              },
+            },
+          ],
         },
         { type: 'separator' },
         {
           label: 'Resync Lyrics',
           click() {
-            win.webContents.executeJavaScript(`window.dispatchEvent(new Event('resize'));`, true);
-          }
+            win.webContents.executeJavaScript(
+              'window.dispatchEvent(new Event(\'resize\'));',
+              true,
+            );
+          },
         },
 
       ],
@@ -1023,7 +1035,7 @@ export const mainMenuTemplate = async (
         {
           label: t('main.menu.about'), // Hoặc hardcode chữ "About"
           click: () => openAboutWindow(win), // Gọi hàm mở cửa sổ custom
-        }
+        },
       ],
     },
   ];

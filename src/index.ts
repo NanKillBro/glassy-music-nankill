@@ -31,6 +31,7 @@ import { allPlugins, mainPlugins } from 'virtual:plugins';
 
 import { refreshChangelog } from '@/changelog';
 import * as config from '@/config';
+import { setupFullscreenLyricsWindow } from '@/fullscreen-lyrics-window';
 import { APPLICATION_NAME, loadI18n, setLanguage, t } from '@/i18n';
 import {
   forceLoadMainPlugin,
@@ -241,6 +242,8 @@ ipcMain.handle('peard:get-main-plugin-names', async () =>
   Object.keys(await mainPlugins()),
 );
 
+const warnedOrphanPluginIds = new Set<string>();
+
 const initHook = async (win: BrowserWindow) => {
   const allPluginStubs = await allPlugins();
 
@@ -267,12 +270,21 @@ const initHook = async (win: BrowserWindow) => {
     >;
 
     Object.entries(newPluginConfigList).forEach(([id, newPluginConfig]) => {
+      const pluginStub = allPluginStubs[id];
+      if (!pluginStub) {
+        if (!warnedOrphanPluginIds.has(id)) {
+          warnedOrphanPluginIds.add(id);
+          console.warn(`[Plugins] Ignoring orphaned plugin config: ${id}`);
+        }
+        return;
+      }
+
       const isEqual = deepEqual(oldPluginConfigList[id], newPluginConfig);
 
       if (!isEqual) {
         const oldConfig = oldPluginConfigList[id] as PluginConfig;
         const config = deepmerge(
-          allPluginStubs[id].config ?? { enabled: false },
+          pluginStub.config ?? { enabled: false },
           newPluginConfig ?? {},
         ) as PluginConfig;
 
@@ -287,7 +299,7 @@ const initHook = async (win: BrowserWindow) => {
             forceUnloadMainPlugin(id, win);
           }
 
-          if (allPluginStubs[id]?.restartNeeded) {
+          if (pluginStub.restartNeeded) {
             showNeedToRestartDialog(id);
           }
         }
@@ -745,6 +757,7 @@ app.on('activate', async () => {
   // dock icon is clicked and there are no other windows open.
   if (mainWindow === null) {
     mainWindow = await createMainWindow();
+    setupFullscreenLyricsWindow(mainWindow);
   } else if (!mainWindow.isVisible()) {
     showMainWindow(mainWindow);
   }
@@ -945,6 +958,7 @@ app.whenReady().then(async () => {
   await setApplicationMenu(mainWindow);
   await refreshMenu(mainWindow);
   setUpTray(app, mainWindow);
+  setupFullscreenLyricsWindow(mainWindow);
 
   setupProtocolHandler(mainWindow);
 

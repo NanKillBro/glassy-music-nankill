@@ -3,6 +3,7 @@ import { setTheme } from 'mdui/functions/setTheme.js';
 import 'mdui/mdui.css';
 import 'mdui';
 
+import { setupFullscreenControls } from '@/fullscreen-lyrics-window/controls';
 import { loadI18n, setLanguage, t as i18t } from '@/i18n';
 import {
   defaultTrustedTypePolicy,
@@ -606,6 +607,7 @@ const preload = async () => {
 
 const main = async () => {
   await loadAllRendererPlugins();
+  setupFullscreenControls();
   isPluginLoaded = true;
 
   window.ipcRenderer.on('plugin:unload', async (_event, id: string) => {

@@ -1,3 +1,5 @@
+import type { FullscreenLyricsWindowConfig } from '@/fullscreen-lyrics-window/types';
+
 export interface WindowSizeConfig {
   width: number;
   height: number;
@@ -56,6 +58,7 @@ export interface DefaultConfig {
     disableSplash?: boolean;
     backgroundThrottling?: boolean;
     disableWebAnimationsPolyfill?: boolean;
+    fullscreenWindow?: FullscreenLyricsWindowConfig;
   };
   'plugins': Record<string, unknown>;
 }
@@ -115,6 +118,14 @@ export const defaultConfig: DefaultConfig = {
     // Super's startTime handling. Existing profiles already read undefined as
     // true (see the read-site fallbacks).
     disableWebAnimationsPolyfill: true,
+    fullscreenWindow: {
+      openOnStart: false,
+      alwaysOnTop: false,
+      rememberBounds: true,
+      windowWidth: 1600,
+      windowHeight: 900,
+      windowMaximized: false,
+    },
   },
   'plugins': {},
 };
