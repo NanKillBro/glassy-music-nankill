@@ -20,29 +20,6 @@ import type { MenuTemplate } from './menu';
 
 // Prevent tray being garbage collected
 let tray: Electron.Tray | undefined;
-let baseTemplate: MenuTemplate = [];
-let extraItems: MenuTemplate = [];
-
-/**
- * Plugins add their own entries to the tray once, and get them rebuilt into the live menu.
- * Everything the tray offers is otherwise fixed at startup, which left plugin windows unreachable.
- */
-export const setTrayExtraItems = (items: MenuTemplate) => {
-  extraItems = items;
-  refreshTrayMenu();
-};
-
-const withExtraItems = (base: MenuTemplate): MenuTemplate => {
-  if (extraItems.length === 0) return base;
-  const quitIndex = base.findIndex((item) => item.role === 'quit');
-  if (quitIndex < 0) return [...base, ...extraItems];
-  return [...base.slice(0, quitIndex), ...extraItems, ...base.slice(quitIndex)];
-};
-
-const refreshTrayMenu = () => {
-  if (!tray || baseTemplate.length === 0) return;
-  tray.setContextMenu(Menu.buildFromTemplate(withExtraItems(baseTemplate)));
-};
 
 type TrayEvent = (
   event: Electron.KeyboardEvent,
@@ -71,7 +48,6 @@ export const setTrayOnDoubleClick = (fn: TrayEvent) => {
 export const setUpTray = (app: Electron.App, win: Electron.BrowserWindow) => {
   if (!config.get('options.tray')) {
     tray = undefined;
-    baseTemplate = [];
     return;
   }
 
@@ -155,8 +131,7 @@ export const setUpTray = (app: Electron.App, win: Electron.BrowserWindow) => {
     },
   ];
 
-  baseTemplate = template;
-  const trayMenu = Menu.buildFromTemplate(withExtraItems(template));
+  const trayMenu = Menu.buildFromTemplate(template);
   tray.setContextMenu(trayMenu);
 
   registerCallback((songInfo, event) => {

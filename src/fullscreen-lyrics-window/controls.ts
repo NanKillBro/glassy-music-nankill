@@ -15,6 +15,7 @@ let anchor: HTMLElement | null = null;
 let installed = false;
 let outsidePointerHandler: ((event: PointerEvent) => void) | null = null;
 let keyHandler: ((event: KeyboardEvent) => void) | null = null;
+let activeMockRestore: (() => void) | null = null;
 
 const isFullscreenMode = (value: unknown): value is FullscreenMode =>
   typeof value === 'string' && MODES.includes(value as FullscreenMode);
@@ -50,14 +51,14 @@ function getExitFullscreenButton(): HTMLElement | null {
 }
 
 function restoreFullscreenApi(
-  fullscreenElementDescriptor: PropertyDescriptor | undefined,
+  ownFullscreenElementDescriptor: PropertyDescriptor | undefined,
   requestFullscreenDescriptor: PropertyDescriptor | undefined,
 ): void {
-  if (fullscreenElementDescriptor) {
+  if (ownFullscreenElementDescriptor) {
     Object.defineProperty(
       document,
       'fullscreenElement',
-      fullscreenElementDescriptor,
+      ownFullscreenElementDescriptor,
     );
   } else {
     Reflect.deleteProperty(document, 'fullscreenElement');
@@ -77,8 +78,10 @@ function clickNativeFullscreen(button: HTMLElement): void {
 }
 
 function mockFullscreenRequest(): () => void {
-  const fullscreenElementDescriptor = Object.getOwnPropertyDescriptor(
-    Document.prototype,
+  activeMockRestore?.();
+
+  const ownFullscreenElementDescriptor = Object.getOwnPropertyDescriptor(
+    document,
     'fullscreenElement',
   );
   const requestFullscreenDescriptor = Object.getOwnPropertyDescriptor(
@@ -93,14 +96,17 @@ function mockFullscreenRequest(): () => void {
   const restore = () => {
     if (restored) return;
     restored = true;
+    if (activeMockRestore === restore) activeMockRestore = null;
     if (restoreTimer !== null) window.clearTimeout(restoreTimer);
     if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
     document.removeEventListener('fullscreenchange', onFullscreenChange, true);
     restoreFullscreenApi(
-      fullscreenElementDescriptor,
+      ownFullscreenElementDescriptor,
       requestFullscreenDescriptor,
     );
   };
+
+  activeMockRestore = restore;
 
   const onFullscreenChange = () => {
     if (restoreTimer !== null) window.clearTimeout(restoreTimer);
@@ -153,9 +159,16 @@ function openFullscreenMode(mode: FullscreenMode, allowRetry = true): void {
   }
 
   if (isPlayerFullscreen()) {
+    const isOsFullscreen =
+      activeMockRestore === null && Boolean(document.fullscreenElement);
+    const currentMode: FullscreenMode = isOsFullscreen ? 'music' : 'lyrics';
     const exitButton = getExitFullscreenButton();
     if (exitButton) {
       exitButton.click();
+      if (currentMode === mode || !allowRetry) {
+        return;
+      }
+      window.setTimeout(() => openFullscreenMode(mode, false), 150);
       return;
     }
   }
@@ -331,6 +344,7 @@ function openModeMenu(button: HTMLElement): void {
   window.addEventListener('resize', closeModeMenuFromEvent);
 
   requestAnimationFrame(() => {
+    if (menu !== element) return;
     element.classList.add('is-open');
     element.querySelector<HTMLElement>('.blfw-mode-item')?.focus();
   });

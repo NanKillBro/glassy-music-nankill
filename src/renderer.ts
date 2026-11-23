@@ -20,6 +20,7 @@ import {
 } from './loader/renderer';
 import { startingPages } from './providers/extracted-data';
 import { setupSongInfo } from './providers/song-info-front';
+import { setupVideoSurfaceKeeper } from './providers/video-surface-keeper-front';
 
 import type { MusicPlayer } from '@/types/music-player';
 import type { MusicPlayerAppElement } from '@/types/music-player-app-element';
@@ -608,6 +609,7 @@ const preload = async () => {
 const main = async () => {
   await loadAllRendererPlugins();
   setupFullscreenControls();
+  setupVideoSurfaceKeeper();
   isPluginLoaded = true;
 
   window.ipcRenderer.on('plugin:unload', async (_event, id: string) => {

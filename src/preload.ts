@@ -10,6 +10,10 @@ import {
   FULLSCREEN_VIDEO_PORT,
   FULLSCREEN_VIDEO_PORT_MESSAGE,
   FULLSCREEN_VIDEO_PORT_REQUEST,
+  FULLSCREEN_WINDOW_CLOSED,
+  FULLSCREEN_WINDOW_CLOSED_MESSAGE,
+  FULLSCREEN_WINDOW_VISIBILITY,
+  FULLSCREEN_WINDOW_VISIBILITY_MESSAGE,
 } from '@/fullscreen-lyrics-window/channels';
 import { loadI18n, setLanguage } from '@/i18n';
 
@@ -30,7 +34,7 @@ else
   });
 
 // @ts-expect-error dummy
-globalThis.customElements = { define() { } };
+globalThis.customElements = { define() {} };
 
 new MutationObserver((mutations, observer) => {
   for (const mutation of mutations) {
@@ -57,6 +61,11 @@ loadI18n().then(async () => {
   await loadAllPreloadPlugins();
 });
 
+const getFullscreenPostOrigin = (): string =>
+  window.location.origin && window.location.origin !== 'null'
+    ? window.location.origin
+    : '*';
+
 const onFullscreenPortRequest = (event: MessageEvent<{ type?: string }>) => {
   if (
     event.source !== window ||
@@ -67,10 +76,34 @@ const onFullscreenPortRequest = (event: MessageEvent<{ type?: string }>) => {
   ipcRenderer.send(FULLSCREEN_VIDEO_PORT_REQUEST);
 };
 const onFullscreenVideoPort = (event: IpcRendererEvent) => {
-  window.postMessage({ type: 'blfw-video-port' }, '*', event.ports);
+  window.postMessage(
+    { type: 'blfw-video-port' },
+    getFullscreenPostOrigin(),
+    event.ports,
+  );
+};
+const onFullscreenWindowClosed = () => {
+  window.postMessage(
+    { type: FULLSCREEN_WINDOW_CLOSED_MESSAGE },
+    getFullscreenPostOrigin(),
+  );
+};
+const onFullscreenWindowVisibility = (
+  _event: IpcRendererEvent,
+  visible: unknown,
+) => {
+  window.postMessage(
+    {
+      type: FULLSCREEN_WINDOW_VISIBILITY_MESSAGE,
+      visible: visible === true,
+    },
+    getFullscreenPostOrigin(),
+  );
 };
 window.addEventListener('message', onFullscreenPortRequest);
 ipcRenderer.on(FULLSCREEN_VIDEO_PORT, onFullscreenVideoPort);
+ipcRenderer.on(FULLSCREEN_WINDOW_CLOSED, onFullscreenWindowClosed);
+ipcRenderer.on(FULLSCREEN_WINDOW_VISIBILITY, onFullscreenWindowVisibility);
 
 ipcRenderer.on('plugin:unload', async (_, id: string) => {
   await forceUnloadPreloadPlugin(id);

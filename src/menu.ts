@@ -949,16 +949,6 @@ export const mainMenuTemplate = async (
               },
             },
             {
-              label: 'Open lyrics window on startup',
-              type: 'checkbox',
-              checked: fullscreenWindowConfig.openOnStart,
-              click(item: MenuItem) {
-                setFullscreenLyricsWindowConfig({
-                  openOnStart: item.checked,
-                });
-              },
-            },
-            {
               label: 'Always keep lyrics window on top',
               type: 'checkbox',
               checked: fullscreenWindowConfig.alwaysOnTop,

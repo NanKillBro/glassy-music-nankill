@@ -119,7 +119,6 @@ export const defaultConfig: DefaultConfig = {
     // true (see the read-site fallbacks).
     disableWebAnimationsPolyfill: true,
     fullscreenWindow: {
-      openOnStart: false,
       alwaysOnTop: false,
       rememberBounds: true,
       windowWidth: 1600,

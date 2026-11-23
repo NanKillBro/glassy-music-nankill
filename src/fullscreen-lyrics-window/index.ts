@@ -1,4 +1,3 @@
-import fs from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -18,8 +17,10 @@ import {
   FULLSCREEN_VIDEO_PORT,
   FULLSCREEN_VIDEO_PORT_REQUEST,
   FULLSCREEN_WINDOW_CLOSE,
+  FULLSCREEN_WINDOW_CLOSED,
   FULLSCREEN_WINDOW_OPEN,
   FULLSCREEN_WINDOW_TOGGLE,
+  FULLSCREEN_WINDOW_VISIBILITY,
 } from './channels';
 
 import type { FullscreenLyricsWindowConfig } from './types';
@@ -31,7 +32,6 @@ const CONFIG_KEY = 'options.fullscreenWindow';
 const LEGACY_PLUGIN_ID = 'fullscreen-lyrics-window';
 
 const DEFAULT_CONFIG: FullscreenLyricsWindowConfig = {
-  openOnStart: false,
   alwaysOnTop: false,
   rememberBounds: true,
   windowWidth: DEFAULT_WIDTH,
@@ -41,11 +41,9 @@ const DEFAULT_CONFIG: FullscreenLyricsWindowConfig = {
 
 let fullscreenWindow: BrowserWindow | null = null;
 let mainWindowRef: BrowserWindow | null = null;
-let cachedExtensionId: string | null = null;
 let isOpening = false;
 let hasFullscreenLoaded = false;
 let pendingVideoPortRequest = false;
-let fullscreenPreloadPath: string | null = null;
 let isSetup = false;
 
 type LegacyConfig = Partial<FullscreenLyricsWindowConfig> & {
@@ -61,8 +59,6 @@ export function getFullscreenLyricsWindowConfig(): FullscreenLyricsWindowConfig 
   );
 
   return {
-    openOnStart:
-      stored?.openOnStart ?? legacy?.openOnStart ?? DEFAULT_CONFIG.openOnStart,
     alwaysOnTop:
       stored?.alwaysOnTop ?? legacy?.alwaysOnTop ?? DEFAULT_CONFIG.alwaysOnTop,
     rememberBounds:
@@ -119,20 +115,27 @@ function getBlsShadersScriptPath(): string {
   );
 }
 
-function ensureFullscreenPreloadPath(): string {
-  if (fullscreenPreloadPath) return fullscreenPreloadPath;
-  const file = path.join(app.getPath('temp'), 'blfw-video-preload.js');
-  fs.writeFileSync(
-    file,
-    `const { ipcRenderer } = require('electron');
-ipcRenderer.on('${FULLSCREEN_VIDEO_PORT}', (event) => {
-  window.postMessage({ type: 'blfw-video-port' }, '*', event.ports);
-});
-`,
-    'utf8',
-  );
-  fullscreenPreloadPath = file;
-  return file;
+function getFullscreenPreloadPath(): string {
+  return path.join(__dirname, '..', 'preload', 'fullscreen-preload.cjs');
+}
+
+function notifyMainWindowClosed(): void {
+  if (!isAlive(mainWindowRef) || mainWindowRef.webContents.isDestroyed()) {
+    return;
+  }
+  mainWindowRef.webContents.send(FULLSCREEN_WINDOW_CLOSED);
+}
+
+function notifyFullscreenVisibility(
+  win: BrowserWindow,
+  visible: boolean,
+): void {
+  if (isAlive(win) && !win.webContents.isDestroyed()) {
+    win.webContents.send(FULLSCREEN_WINDOW_VISIBILITY, visible);
+  }
+  if (isAlive(mainWindowRef) && !mainWindowRef.webContents.isDestroyed()) {
+    mainWindowRef.webContents.send(FULLSCREEN_WINDOW_VISIBILITY, visible);
+  }
 }
 
 async function injectBlsIfEnabled(win: BrowserWindow): Promise<void> {
@@ -172,16 +175,11 @@ function deliverVideoPort(): void {
  * and its fonts all come from the same origin instead of being copied into this app.
  */
 function resolveExtensionId(): string | null {
-  if (cachedExtensionId) return cachedExtensionId;
-  const extensionPath = getExtensionPath();
+  const extensionPath = path.resolve(getExtensionPath());
   const loaded = session.defaultSession
     .getAllExtensions()
-    .find((ext) => path.resolve(ext.path) === path.resolve(extensionPath));
-  if (loaded) {
-    cachedExtensionId = loaded.id;
-    return cachedExtensionId;
-  }
-  return null;
+    .find((ext) => path.resolve(ext.path) === extensionPath);
+  return loaded ? loaded.id : null;
 }
 
 const isAlive = (win: BrowserWindow | null): win is BrowserWindow =>
@@ -194,9 +192,12 @@ const isAlive = (win: BrowserWindow | null): win is BrowserWindow =>
 function readWindowQuery(): string {
   try {
     const betterLyrics = config.plugins.getOptions<
-      { scrollingMode?: string } | undefined
+      { scrollingMode?: string; enableV4Scroll?: boolean } | undefined
     >('better-lyrics');
-    const scroll = betterLyrics?.scrollingMode ?? 'glassyflow-super';
+    const scroll =
+      betterLyrics?.enableV4Scroll === false
+        ? 'smooth'
+        : (betterLyrics?.scrollingMode ?? 'glassyflow-super');
     return `?scroll=${encodeURIComponent(scroll)}`;
   } catch (error) {
     console.error(
@@ -256,9 +257,9 @@ async function openFullscreenWindow(
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false,
+      sandbox: true,
       backgroundThrottling: false,
-      preload: ensureFullscreenPreloadPath(),
+      preload: getFullscreenPreloadPath(),
     },
   });
 
@@ -266,7 +267,10 @@ async function openFullscreenWindow(
   trackAuxiliaryWindow(win);
   win.setMenuBarVisibility(false);
   win.setAlwaysOnTop(configValues.alwaysOnTop);
-  if (hasBounds && configValues.windowMaximized) win.maximize();
+
+  win.webContents.on('did-start-loading', () => {
+    hasFullscreenLoaded = false;
+  });
 
   win.webContents.on('did-finish-load', () => {
     if (!isAlive(win)) return;
@@ -274,6 +278,9 @@ async function openFullscreenWindow(
     injectBlsIfEnabled(win).catch(reportFailure);
     if (pendingVideoPortRequest) {
       deliverVideoPort();
+    }
+    if (win.isMinimized()) {
+      notifyFullscreenVisibility(win, false);
     }
   });
 
@@ -291,11 +298,26 @@ async function openFullscreenWindow(
   });
 
   win.once('ready-to-show', () => {
+    if (!isAlive(win)) return;
+    if (hasBounds && configValues.windowMaximized) {
+      win.maximize();
+    }
     win.show();
     if (configValues.alwaysOnTop) win.focus();
   });
 
+  win.on('minimize', () => notifyFullscreenVisibility(win, false));
+  win.on('hide', () => notifyFullscreenVisibility(win, false));
+  win.on('restore', () => notifyFullscreenVisibility(win, true));
+  win.on('show', () => {
+    if (!win.isMinimized()) {
+      notifyFullscreenVisibility(win, true);
+    }
+  });
+
   win.on('close', () => {
+    const currentConfig = getFullscreenLyricsWindowConfig();
+    if (!currentConfig.rememberBounds || win.isFullScreen()) return;
     const bounds = win.getNormalBounds();
     setFullscreenLyricsWindowConfig({
       windowX: bounds.x,
@@ -307,9 +329,12 @@ async function openFullscreenWindow(
   });
 
   win.on('closed', () => {
-    fullscreenWindow = null;
+    if (fullscreenWindow === win) {
+      fullscreenWindow = null;
+    }
     hasFullscreenLoaded = false;
     pendingVideoPortRequest = false;
+    notifyMainWindowClosed();
   });
 
   try {
@@ -385,11 +410,4 @@ export function setupFullscreenLyricsWindow(win: BrowserWindow): void {
     unregisterIpc();
     closeFullscreenWindow();
   });
-
-  const current = getFullscreenLyricsWindowConfig();
-  if (current.openOnStart) {
-    setTimeout(() => {
-      openFullscreenWindow(current).catch(reportFailure);
-    }, 1500);
-  }
 }
