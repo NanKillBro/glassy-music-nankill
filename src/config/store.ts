@@ -31,6 +31,9 @@ const migrations = {
     if (betterLyricsConfig?.scrollingMode === 'glassyflow-turbo') {
       store.set('plugins.better-lyrics.scrollingMode', 'glassyflow-super');
     }
+    if (betterLyricsConfig?.scrollingMode === 'glassyflow') {
+      store.set('plugins.better-lyrics.scrollingMode', 'glassyflow-super');
+    }
 
     const smoothTransitionsConfig = store.get('plugins.smooth-transitions') as
       | { enabled?: boolean }

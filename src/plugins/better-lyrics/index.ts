@@ -89,12 +89,8 @@ export default createPlugin({
     enableV4Scroll: true,
     // Super is the default: it folds overlapping spring waves into one
     // compositor animation per line, so new lines can join mid-scroll without
-    // the old busy gate. Turbo and the original rAF engine stay selectable.
-    scrollingMode: 'glassyflow-super' as
-      | 'glassyflow'
-      | 'glassyflow-turbo'
-      | 'glassyflow-super'
-      | 'smooth',
+    // the old busy gate. Turbo stays selectable.
+    scrollingMode: 'glassyflow-super',
     activeTheme: 'glassy-merge-theme' as string,
     engine: 'new' as 'old' | 'new',
   },
@@ -368,7 +364,11 @@ export default createPlugin({
       },
     ];
 
-    const currentScrolling = pluginConfig.scrollingMode || 'glassyflow-super';
+    const savedScrolling = pluginConfig.scrollingMode as string | undefined;
+    const currentScrolling =
+      savedScrolling === 'glassyflow'
+        ? 'glassyflow-super'
+        : savedScrolling || 'glassyflow-super';
 
     // Both engines can pick any of the three modes. 'smooth' means "let the
     // engine do its own scrolling" — the new engine's built-in WAAPI scroll, or
@@ -393,33 +393,6 @@ export default createPlugin({
               title: 'Scrolling Mode Changed',
               message:
                 'Scrolling mode has been changed to Smooth Scrolling. The app needs to restart to apply the change.',
-              buttons: ['Restart Now', 'Later'],
-              defaultId: 0,
-              cancelId: 1,
-            });
-
-            if (result.response === 0) {
-              restart();
-            }
-          },
-        },
-        {
-          label: 'GlassyFlow Scrolling',
-          sublabel:
-            'Signature fluid scrolling (Custom spring physics & motion)',
-          toolTip:
-            "Injects Glassy Music's custom GlassyFlow engine featuring dynamic spring physics and signature fluid motion curves.",
-          type: 'radio',
-          checked: currentScrolling === 'glassyflow',
-          click: async () => {
-            if (currentScrolling === 'glassyflow') return;
-            await setConfig({ scrollingMode: 'glassyflow' });
-            await refresh?.();
-            const result = await dialog.showMessageBox(window, {
-              type: 'info',
-              title: 'Scrolling Mode Changed',
-              message:
-                'Scrolling mode has been changed to GlassyFlow Scrolling. The app needs to restart to apply the change.',
               buttons: ['Restart Now', 'Later'],
               defaultId: 0,
               cancelId: 1,
@@ -540,7 +513,7 @@ export default createPlugin({
           console.error('Failed to load Better Lyrics:', err);
         });
 
-      // (The merge theme and glassyflow scripts have been moved to the preload script for instant execution without IPC delay)
+      // (The merge theme and scroll scripts have been moved to the preload script for instant execution without IPC delay)
 
       // --- Fix 2: Block BL custom styles in Glassy mode (old engine only; new engine uses #blyrics-custom-style for @braccato/core theme settings) ---
       if (isGlassyTheme && !isNewEngine) {
@@ -731,21 +704,21 @@ export default createPlugin({
       // 2. Which scroll script to inject, for EITHER engine and ANY theme. 'smooth'
       // means the engine handles its own scrolling, so nothing is injected.
       const scrollScripts: Record<string, string | null> = {
-        'glassyflow': 'glassyflow.js',
         'glassyflow-turbo': 'glassyflow-turbo.js',
         'glassyflow-super': 'glassyflow-super.js',
         'smooth': null,
       };
-      const scrollMode = pluginConfig.scrollingMode ?? 'glassyflow-super';
+      const rawScrollMode =
+        (pluginConfig.scrollingMode as string | undefined) ??
+        'glassyflow-super';
+      const scrollMode =
+        rawScrollMode === 'glassyflow' ? 'glassyflow-super' : rawScrollMode;
       // An unknown value (config written by a newer build, then downgraded)
-      // falls back to the original rAF engine rather than silently disabling
-      // scrolling altogether — for a corrupt/unrecognised value, the
-      // longest-serving path is the safer landing spot even though Super is
-      // now the default.
+      // falls back to Super rather than silently disabling scrolling.
       const scrollScript =
         scrollMode in scrollScripts
           ? scrollScripts[scrollMode]
-          : 'glassyflow.js';
+          : 'glassyflow-super.js';
 
       const GLASSYFLOW_ENABLED_ATTR = 'data-glassyflow-enabled';
       const usesGlassyFlowScroll =

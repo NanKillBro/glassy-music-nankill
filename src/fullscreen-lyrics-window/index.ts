@@ -202,10 +202,13 @@ function readWindowQuery(): string {
     const betterLyrics = config.plugins.getOptions<
       { scrollingMode?: string; enableV4Scroll?: boolean } | undefined
     >('better-lyrics');
+    const configured = betterLyrics?.scrollingMode;
     const scroll =
       betterLyrics?.enableV4Scroll === false
         ? 'smooth'
-        : (betterLyrics?.scrollingMode ?? 'glassyflow-super');
+        : configured === 'glassyflow'
+          ? 'glassyflow-super'
+          : (configured ?? 'glassyflow-super');
     return `?scroll=${encodeURIComponent(scroll)}`;
   } catch (error) {
     console.error(
