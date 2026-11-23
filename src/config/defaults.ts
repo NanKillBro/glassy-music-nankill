@@ -124,6 +124,7 @@ export const defaultConfig: DefaultConfig = {
       windowWidth: 1600,
       windowHeight: 900,
       windowMaximized: false,
+      showTimeline: false,
     },
   },
   'plugins': {},

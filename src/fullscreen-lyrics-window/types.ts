@@ -8,4 +8,5 @@ export type FullscreenLyricsWindowConfig = {
   windowWidth: number;
   windowHeight: number;
   windowMaximized: boolean;
+  showTimeline: boolean;
 };

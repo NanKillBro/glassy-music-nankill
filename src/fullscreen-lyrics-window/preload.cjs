@@ -12,6 +12,8 @@ const FULLSCREEN_WINDOW_FULLSCREEN_TOGGLE = 'blfw:window-fullscreen-toggle';
 const FULLSCREEN_WINDOW_FULLSCREEN_STATE = 'blfw:window-fullscreen-state';
 const FULLSCREEN_WINDOW_FULLSCREEN_STATE_MESSAGE =
   'blfw-window-fullscreen-state';
+const FULLSCREEN_WINDOW_OPTIONS = 'blfw:window-options';
+const FULLSCREEN_WINDOW_OPTIONS_MESSAGE = 'blfw-window-options';
 
 const targetOrigin = () =>
   window.location.origin && window.location.origin !== 'null'
@@ -43,6 +45,16 @@ ipcRenderer.on(FULLSCREEN_WINDOW_FULLSCREEN_STATE, (_event, fullscreen) => {
     {
       type: FULLSCREEN_WINDOW_FULLSCREEN_STATE_MESSAGE,
       fullscreen: fullscreen === true,
+    },
+    targetOrigin(),
+  );
+});
+
+ipcRenderer.on(FULLSCREEN_WINDOW_OPTIONS, (_event, showTimeline) => {
+  window.postMessage(
+    {
+      type: FULLSCREEN_WINDOW_OPTIONS_MESSAGE,
+      showTimeline: showTimeline === true,
     },
     targetOrigin(),
   );

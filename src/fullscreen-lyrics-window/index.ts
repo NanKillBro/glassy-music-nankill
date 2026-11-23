@@ -21,6 +21,7 @@ import {
   FULLSCREEN_WINDOW_FULLSCREEN_STATE,
   FULLSCREEN_WINDOW_FULLSCREEN_TOGGLE,
   FULLSCREEN_WINDOW_OPEN,
+  FULLSCREEN_WINDOW_OPTIONS,
   FULLSCREEN_WINDOW_TOGGLE,
   FULLSCREEN_WINDOW_VISIBILITY,
 } from './channels';
@@ -39,6 +40,7 @@ const DEFAULT_CONFIG: FullscreenLyricsWindowConfig = {
   windowWidth: DEFAULT_WIDTH,
   windowHeight: DEFAULT_HEIGHT,
   windowMaximized: false,
+  showTimeline: false,
 };
 
 let fullscreenWindow: BrowserWindow | null = null;
@@ -79,6 +81,10 @@ export function getFullscreenLyricsWindowConfig(): FullscreenLyricsWindowConfig 
       stored?.windowMaximized ??
       legacy?.windowMaximized ??
       DEFAULT_CONFIG.windowMaximized,
+    showTimeline:
+      stored?.showTimeline ??
+      legacy?.showTimeline ??
+      DEFAULT_CONFIG.showTimeline,
   };
 }
 
@@ -90,6 +96,13 @@ export function setFullscreenLyricsWindowConfig(
 
   if (patch.alwaysOnTop !== undefined && isAlive(fullscreenWindow)) {
     fullscreenWindow.setAlwaysOnTop(patch.alwaysOnTop);
+  }
+  if (
+    patch.showTimeline !== undefined &&
+    isAlive(fullscreenWindow) &&
+    !fullscreenWindow.webContents.isDestroyed()
+  ) {
+    notifyWindowOptions(fullscreenWindow);
   }
 }
 
@@ -146,6 +159,14 @@ function notifyWindowFullscreen(win: BrowserWindow, fullscreen: boolean): void {
   }
 }
 
+function notifyWindowOptions(win: BrowserWindow): void {
+  if (!isAlive(win) || win.webContents.isDestroyed()) return;
+  win.webContents.send(
+    FULLSCREEN_WINDOW_OPTIONS,
+    getFullscreenLyricsWindowConfig().showTimeline === true,
+  );
+}
+
 async function injectBlsIfEnabled(win: BrowserWindow): Promise<void> {
   try {
     if (!(await config.plugins.isEnabled('better-lyrics-shaders'))) return;
@@ -197,7 +218,8 @@ const isAlive = (win: BrowserWindow | null): win is BrowserWindow =>
  * The page cannot read the app's config, and the scroll mode decides which GlassyFlow script it
  * injects, so the mode travels in the URL.
  */
-function readWindowQuery(): string {
+function readWindowQuery(configValues: FullscreenLyricsWindowConfig): string {
+  const timeline = configValues.showTimeline ? '1' : '0';
   try {
     const betterLyrics = config.plugins.getOptions<
       { scrollingMode?: string; enableV4Scroll?: boolean } | undefined
@@ -209,13 +231,13 @@ function readWindowQuery(): string {
         : configured === 'glassyflow'
           ? 'glassyflow-super'
           : (configured ?? 'glassyflow-super');
-    return `?scroll=${encodeURIComponent(scroll)}`;
+    return `?scroll=${encodeURIComponent(scroll)}&timeline=${timeline}`;
   } catch (error) {
     console.error(
       '[Fullscreen Lyrics Window] Could not read scroll mode:',
       error,
     );
-    return '';
+    return `?timeline=${timeline}`;
   }
 }
 
@@ -242,7 +264,7 @@ async function openFullscreenWindow(
     return;
   }
 
-  const query = readWindowQuery();
+  const query = readWindowQuery(configValues);
 
   const url = `chrome-extension://${extensionId}/${WINDOW_PAGE}${query}`;
   const hasBounds =
@@ -291,6 +313,7 @@ async function openFullscreenWindow(
       deliverVideoPort();
     }
     notifyWindowFullscreen(win, win.isFullScreen());
+    notifyWindowOptions(win);
     if (win.isMinimized()) {
       notifyFullscreenVisibility(win, false);
     }

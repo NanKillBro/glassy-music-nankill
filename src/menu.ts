@@ -968,6 +968,16 @@ export const mainMenuTemplate = async (
                 });
               },
             },
+            {
+              label: 'Show playback timeline in lyrics window',
+              type: 'checkbox',
+              checked: fullscreenWindowConfig.showTimeline,
+              click(item: MenuItem) {
+                setFullscreenLyricsWindowConfig({
+                  showTimeline: item.checked,
+                });
+              },
+            },
           ],
         },
         { type: 'separator' },
