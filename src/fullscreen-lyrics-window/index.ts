@@ -1,0 +1,434 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  MessageChannelMain,
+  session,
+} from 'electron';
+
+import * as config from '@/config';
+import { trackAuxiliaryWindow } from '@/providers/main-window-visibility';
+
+import {
+  FULLSCREEN_VIDEO_PORT,
+  FULLSCREEN_VIDEO_PORT_REQUEST,
+  FULLSCREEN_WINDOW_CLOSE,
+  FULLSCREEN_WINDOW_CLOSED,
+  FULLSCREEN_WINDOW_FULLSCREEN_STATE,
+  FULLSCREEN_WINDOW_FULLSCREEN_TOGGLE,
+  FULLSCREEN_WINDOW_OPEN,
+  FULLSCREEN_WINDOW_TOGGLE,
+  FULLSCREEN_WINDOW_VISIBILITY,
+} from './channels';
+
+import type { FullscreenLyricsWindowConfig } from './types';
+
+const WINDOW_PAGE = 'pages/fullscreen.html';
+const DEFAULT_WIDTH = 1600;
+const DEFAULT_HEIGHT = 900;
+const CONFIG_KEY = 'options.fullscreenWindow';
+const LEGACY_PLUGIN_ID = 'fullscreen-lyrics-window';
+
+const DEFAULT_CONFIG: FullscreenLyricsWindowConfig = {
+  alwaysOnTop: false,
+  rememberBounds: true,
+  windowWidth: DEFAULT_WIDTH,
+  windowHeight: DEFAULT_HEIGHT,
+  windowMaximized: false,
+};
+
+let fullscreenWindow: BrowserWindow | null = null;
+let mainWindowRef: BrowserWindow | null = null;
+let isOpening = false;
+let hasFullscreenLoaded = false;
+let pendingVideoPortRequest = false;
+let isSetup = false;
+
+type LegacyConfig = Partial<FullscreenLyricsWindowConfig> & {
+  enabled?: boolean;
+};
+
+export function getFullscreenLyricsWindowConfig(): FullscreenLyricsWindowConfig {
+  const stored = config.get(CONFIG_KEY) as
+    | Partial<FullscreenLyricsWindowConfig>
+    | undefined;
+  const legacy = config.plugins.getOptions<LegacyConfig | undefined>(
+    LEGACY_PLUGIN_ID,
+  );
+
+  return {
+    alwaysOnTop:
+      stored?.alwaysOnTop ?? legacy?.alwaysOnTop ?? DEFAULT_CONFIG.alwaysOnTop,
+    rememberBounds:
+      stored?.rememberBounds ??
+      legacy?.rememberBounds ??
+      DEFAULT_CONFIG.rememberBounds,
+    windowX: stored?.windowX ?? legacy?.windowX,
+    windowY: stored?.windowY ?? legacy?.windowY,
+    windowWidth:
+      stored?.windowWidth ?? legacy?.windowWidth ?? DEFAULT_CONFIG.windowWidth,
+    windowHeight:
+      stored?.windowHeight ??
+      legacy?.windowHeight ??
+      DEFAULT_CONFIG.windowHeight,
+    windowMaximized:
+      stored?.windowMaximized ??
+      legacy?.windowMaximized ??
+      DEFAULT_CONFIG.windowMaximized,
+  };
+}
+
+export function setFullscreenLyricsWindowConfig(
+  patch: Partial<FullscreenLyricsWindowConfig>,
+): void {
+  const next = { ...getFullscreenLyricsWindowConfig(), ...patch };
+  config.setPartial(CONFIG_KEY, next, DEFAULT_CONFIG);
+
+  if (patch.alwaysOnTop !== undefined && isAlive(fullscreenWindow)) {
+    fullscreenWindow.setAlwaysOnTop(patch.alwaysOnTop);
+  }
+}
+
+export function isFullscreenLyricsWindowOpen(): boolean {
+  return isAlive(fullscreenWindow);
+}
+
+function getExtensionPath(): string {
+  const basePath = app.isPackaged
+    ? process.resourcesPath
+    : path.join(__dirname, '../../');
+  return path.join(basePath, 'extensions', 'bl-dev');
+}
+
+function getBlsShadersScriptPath(): string {
+  const basePath = app.isPackaged
+    ? process.resourcesPath
+    : path.join(__dirname, '../../');
+  return path.join(
+    basePath,
+    'extensions',
+    'bls',
+    'assets',
+    'fullscreenShaders.js',
+  );
+}
+
+function getFullscreenPreloadPath(): string {
+  return path.join(__dirname, '..', 'preload', 'fullscreen-preload.cjs');
+}
+
+function notifyMainWindowClosed(): void {
+  if (!isAlive(mainWindowRef) || mainWindowRef.webContents.isDestroyed()) {
+    return;
+  }
+  mainWindowRef.webContents.send(FULLSCREEN_WINDOW_CLOSED);
+}
+
+function notifyFullscreenVisibility(
+  win: BrowserWindow,
+  visible: boolean,
+): void {
+  if (isAlive(win) && !win.webContents.isDestroyed()) {
+    win.webContents.send(FULLSCREEN_WINDOW_VISIBILITY, visible);
+  }
+  if (isAlive(mainWindowRef) && !mainWindowRef.webContents.isDestroyed()) {
+    mainWindowRef.webContents.send(FULLSCREEN_WINDOW_VISIBILITY, visible);
+  }
+}
+
+function notifyWindowFullscreen(win: BrowserWindow, fullscreen: boolean): void {
+  if (isAlive(win) && !win.webContents.isDestroyed()) {
+    win.webContents.send(FULLSCREEN_WINDOW_FULLSCREEN_STATE, fullscreen);
+  }
+}
+
+async function injectBlsIfEnabled(win: BrowserWindow): Promise<void> {
+  try {
+    if (!(await config.plugins.isEnabled('better-lyrics-shaders'))) return;
+    const script = await readFile(getBlsShadersScriptPath(), 'utf8');
+    if (isAlive(win)) {
+      await win.webContents.executeJavaScript(script);
+    }
+  } catch (error) {
+    console.error(
+      '[Fullscreen Lyrics Window] Failed to inject Better Lyrics Shaders:',
+      error,
+    );
+  }
+}
+
+function deliverVideoPort(): void {
+  if (
+    !isAlive(mainWindowRef) ||
+    !isAlive(fullscreenWindow) ||
+    !hasFullscreenLoaded
+  ) {
+    pendingVideoPortRequest = isAlive(fullscreenWindow) && !hasFullscreenLoaded;
+    return;
+  }
+  pendingVideoPortRequest = false;
+  const { port1, port2 } = new MessageChannelMain();
+  mainWindowRef.webContents.postMessage(FULLSCREEN_VIDEO_PORT, null, [port1]);
+  fullscreenWindow.webContents.postMessage(FULLSCREEN_VIDEO_PORT, null, [
+    port2,
+  ]);
+}
+
+/**
+ * The window content is a page of the Better Lyrics extension, so the lyrics view, its stylesheets
+ * and its fonts all come from the same origin instead of being copied into this app.
+ */
+function resolveExtensionId(): string | null {
+  const extensionPath = path.resolve(getExtensionPath());
+  const loaded = session.defaultSession
+    .getAllExtensions()
+    .find((ext) => path.resolve(ext.path) === extensionPath);
+  return loaded ? loaded.id : null;
+}
+
+const isAlive = (win: BrowserWindow | null): win is BrowserWindow =>
+  win !== null && !win.isDestroyed();
+
+/**
+ * The page cannot read the app's config, and the scroll mode decides which GlassyFlow script it
+ * injects, so the mode travels in the URL.
+ */
+function readWindowQuery(): string {
+  try {
+    const betterLyrics = config.plugins.getOptions<
+      { scrollingMode?: string; enableV4Scroll?: boolean } | undefined
+    >('better-lyrics');
+    const scroll =
+      betterLyrics?.enableV4Scroll === false
+        ? 'smooth'
+        : (betterLyrics?.scrollingMode ?? 'glassyflow-super');
+    return `?scroll=${encodeURIComponent(scroll)}`;
+  } catch (error) {
+    console.error(
+      '[Fullscreen Lyrics Window] Could not read scroll mode:',
+      error,
+    );
+    return '';
+  }
+}
+
+async function openFullscreenWindow(
+  configValues: FullscreenLyricsWindowConfig = getFullscreenLyricsWindowConfig(),
+): Promise<void> {
+  if (isAlive(fullscreenWindow)) {
+    if (fullscreenWindow.isMinimized()) fullscreenWindow.restore();
+    fullscreenWindow.focus();
+    return;
+  }
+
+  if (isOpening) return;
+  isOpening = true;
+  const extensionId = resolveExtensionId();
+  if (!extensionId) {
+    isOpening = false;
+    await dialog.showMessageBox({
+      type: 'warning',
+      title: 'Fullscreen window unavailable',
+      message:
+        'Better Lyrics is not loaded. Enable it with the new engine, then try again.',
+    });
+    return;
+  }
+
+  const query = readWindowQuery();
+
+  const url = `chrome-extension://${extensionId}/${WINDOW_PAGE}${query}`;
+  const hasBounds =
+    configValues.rememberBounds &&
+    typeof configValues.windowWidth === 'number' &&
+    typeof configValues.windowHeight === 'number';
+
+  hasFullscreenLoaded = false;
+  pendingVideoPortRequest = false;
+
+  const win = new BrowserWindow({
+    x: hasBounds ? configValues.windowX : undefined,
+    y: hasBounds ? configValues.windowY : undefined,
+    width: hasBounds ? configValues.windowWidth : DEFAULT_WIDTH,
+    height: hasBounds ? configValues.windowHeight : DEFAULT_HEIGHT,
+    minWidth: 900,
+    minHeight: 560,
+    frame: false,
+    show: false,
+    backgroundColor: '#050506',
+    autoHideMenuBar: true,
+    title: 'Fullscreen Now Playing',
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      backgroundThrottling: false,
+      preload: getFullscreenPreloadPath(),
+    },
+  });
+
+  fullscreenWindow = win;
+  trackAuxiliaryWindow(win);
+  win.setMenuBarVisibility(false);
+  win.setAlwaysOnTop(configValues.alwaysOnTop);
+
+  win.webContents.on('did-start-loading', () => {
+    hasFullscreenLoaded = false;
+  });
+
+  win.webContents.on('did-finish-load', () => {
+    if (!isAlive(win)) return;
+    hasFullscreenLoaded = true;
+    injectBlsIfEnabled(win).catch(reportFailure);
+    if (pendingVideoPortRequest) {
+      deliverVideoPort();
+    }
+    notifyWindowFullscreen(win, win.isFullScreen());
+    if (win.isMinimized()) {
+      notifyFullscreenVisibility(win, false);
+    }
+  });
+
+  win.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown') return;
+    if (input.key === 'F11') {
+      win.setFullScreen(!win.isFullScreen());
+      event.preventDefault();
+      return;
+    }
+    if (input.key === 'Escape' && win.isFullScreen()) {
+      win.setFullScreen(false);
+      event.preventDefault();
+    }
+  });
+
+  win.once('ready-to-show', () => {
+    if (!isAlive(win)) return;
+    if (hasBounds && configValues.windowMaximized) {
+      win.maximize();
+    }
+    win.show();
+    if (configValues.alwaysOnTop) win.focus();
+  });
+
+  win.on('minimize', () => notifyFullscreenVisibility(win, false));
+  win.on('hide', () => notifyFullscreenVisibility(win, false));
+  win.on('restore', () => notifyFullscreenVisibility(win, true));
+  win.on('show', () => {
+    if (!win.isMinimized()) {
+      notifyFullscreenVisibility(win, true);
+    }
+  });
+  win.on('enter-full-screen', () => notifyWindowFullscreen(win, true));
+  win.on('leave-full-screen', () => notifyWindowFullscreen(win, false));
+
+  win.on('close', () => {
+    const currentConfig = getFullscreenLyricsWindowConfig();
+    if (!currentConfig.rememberBounds || win.isFullScreen()) return;
+    const bounds = win.getNormalBounds();
+    setFullscreenLyricsWindowConfig({
+      windowX: bounds.x,
+      windowY: bounds.y,
+      windowWidth: bounds.width,
+      windowHeight: bounds.height,
+      windowMaximized: win.isMaximized(),
+    });
+  });
+
+  win.on('closed', () => {
+    if (fullscreenWindow === win) {
+      fullscreenWindow = null;
+    }
+    hasFullscreenLoaded = false;
+    pendingVideoPortRequest = false;
+    notifyMainWindowClosed();
+  });
+
+  try {
+    await win.loadURL(url);
+  } catch (error) {
+    console.error(
+      '[Fullscreen Lyrics Window] Failed to load window page:',
+      error,
+    );
+    win.destroy();
+    fullscreenWindow = null;
+    await dialog.showMessageBox({
+      type: 'error',
+      title: 'Fullscreen window failed to load',
+      message: 'The Better Lyrics fullscreen page could not be loaded.',
+    });
+  } finally {
+    isOpening = false;
+  }
+}
+
+function closeFullscreenWindow(): void {
+  if (!isAlive(fullscreenWindow)) return;
+  fullscreenWindow.close();
+}
+
+export function toggleFullscreenLyricsWindow(): void {
+  if (isAlive(fullscreenWindow)) {
+    closeFullscreenWindow();
+    return;
+  }
+  openFullscreenWindow().catch(reportFailure);
+}
+
+export function openFullscreenLyricsWindow(): void {
+  openFullscreenWindow().catch(reportFailure);
+}
+
+function reportFailure(error: unknown): void {
+  console.error('[Fullscreen Lyrics Window]', error);
+}
+
+function registerIpc(): void {
+  ipcMain.on(FULLSCREEN_WINDOW_TOGGLE, () => toggleFullscreenLyricsWindow());
+  ipcMain.on(FULLSCREEN_WINDOW_OPEN, () => openFullscreenLyricsWindow());
+  ipcMain.on(FULLSCREEN_WINDOW_CLOSE, () => closeFullscreenWindow());
+  ipcMain.on(FULLSCREEN_VIDEO_PORT_REQUEST, deliverVideoPort);
+  ipcMain.on(FULLSCREEN_WINDOW_FULLSCREEN_TOGGLE, (event) => {
+    if (
+      !isAlive(fullscreenWindow) ||
+      event.sender !== fullscreenWindow.webContents
+    ) {
+      return;
+    }
+    fullscreenWindow.setFullScreen(!fullscreenWindow.isFullScreen());
+  });
+}
+
+function unregisterIpc(): void {
+  ipcMain.removeAllListeners(FULLSCREEN_WINDOW_TOGGLE);
+  ipcMain.removeAllListeners(FULLSCREEN_WINDOW_OPEN);
+  ipcMain.removeAllListeners(FULLSCREEN_WINDOW_CLOSE);
+  ipcMain.removeAllListeners(FULLSCREEN_VIDEO_PORT_REQUEST);
+  ipcMain.removeAllListeners(FULLSCREEN_WINDOW_FULLSCREEN_TOGGLE);
+}
+
+export function setupFullscreenLyricsWindow(win: BrowserWindow): void {
+  mainWindowRef = win;
+  win.once('closed', () => {
+    if (isAlive(fullscreenWindow)) fullscreenWindow.destroy();
+    fullscreenWindow = null;
+    hasFullscreenLoaded = false;
+    pendingVideoPortRequest = false;
+    if (mainWindowRef === win) {
+      mainWindowRef = null;
+    }
+  });
+
+  if (isSetup) return;
+  isSetup = true;
+  registerIpc();
+  app.once('will-quit', () => {
+    unregisterIpc();
+    closeFullscreenWindow();
+  });
+}

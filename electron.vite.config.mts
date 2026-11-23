@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -68,6 +69,10 @@ export default defineConfig(({ mode }) => {
     },
   };
 
+  const fullscreenPreloadSrc = resolve(
+    __dirname,
+    './src/fullscreen-lyrics-window/preload.cjs',
+  );
   const preloadConfig: PreloadViteConfig = {
     plugins: [
       pluginLoader('preload'),
@@ -75,6 +80,19 @@ export default defineConfig(({ mode }) => {
         'virtual:i18n': i18nImporter(),
         'virtual:plugins': pluginVirtualModuleGenerator('preload'),
       }),
+      {
+        name: 'emit-fullscreen-preload',
+        buildStart() {
+          this.addWatchFile(fullscreenPreloadSrc);
+        },
+        generateBundle() {
+          this.emitFile({
+            type: 'asset',
+            fileName: 'fullscreen-preload.cjs',
+            source: readFileSync(fullscreenPreloadSrc, 'utf8'),
+          });
+        },
+      },
     ],
     build: {
       lib: {

@@ -8,6 +8,8 @@ import {
 } from 'electron';
 import { register } from 'electron-localshortcut';
 
+import { minimizeMainWindow } from '@/providers/main-window-visibility';
+
 import type { InAppMenuConfig } from './constants';
 import type { BackendContext } from '@/types/contexts';
 
@@ -76,7 +78,7 @@ export const onMainLoad = ({
   handle('window-is-maximized', () => win.isMaximized());
 
   handle('window-close', () => win.close());
-  handle('window-minimize', () => win.minimize());
+  handle('window-minimize', () => minimizeMainWindow(win));
   handle('window-maximize', () => win.maximize());
   win.on('maximize', () => send('window-maximize'));
   handle('window-unmaximize', () => win.unmaximize());

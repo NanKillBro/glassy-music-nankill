@@ -87,3 +87,10 @@ tp-yt-iron-dropdown,
 tp-yt-paper-dialog {
   app-region: no-drag;
 }
+
+/* Detach the main window's video SurfaceLayer while occluded or hidden so
+ * Chromium's VideoFrameCompositor keeps pulling frames for captureStream(). */
+html[data-video-surface-detached='true'] #movie_player video:not(#bls-video),
+html[data-video-surface-detached='true'] #song-video video:not(#bls-video) {
+  visibility: hidden !important;
+}
