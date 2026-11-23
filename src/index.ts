@@ -133,18 +133,7 @@ const enabledFeatures = [
 // Disable Fluent Scrollbar (for OverlayScrollbar)
 const disabledFeatures = ['FluentScrollbar'];
 
-// WebGPU: required for Tacet's ONNX Runtime vocal separation (navigator.gpu).
-// What this switch actually does is *permit Chromium's SwiftShader fallback
-// adapter*. Measured on CachyOS / Mesa / Iris Xe: with it there is a software
-// WebGPU adapter, without it there is no adapter at all — neither is hardware,
-// which would need the Vulkan backend, and that crashes the GPU process on
-// Wayland. So this was never a route to the GPU in either direction. It stays
-// unconditional because on platforms that do have hardware WebGPU it is what
-// enables it, and because Tacet's worker now refuses a software adapter by name
-// rather than trusting a command-line switch to mean anything about the hardware.
-app.commandLine.appendSwitch('enable-unsafe-webgpu');
-
-let disableHardwareAcceleration = config.get(
+const disableHardwareAcceleration = config.get(
   'options.disableHardwareAcceleration',
 );
 
@@ -153,13 +142,6 @@ if (is.linux()) {
   // Stops chromium from launching its own MPRIS service
   if (await config.plugins.isEnabled('shortcuts')) {
     disabledFeatures.push('MediaSessionService');
-  }
-
-  // https://github.com/electron/electron/issues/15947
-  if (await config.plugins.isEnabled('transparent-player')) {
-    disableHardwareAcceleration = true;
-    app.commandLine.appendSwitch('enable-transparent-visuals');
-    app.commandLine.appendSwitch('enable-unsafe-swiftshader');
   }
 
   // Overrides WM_CLASS for X11 to correspond to icon filename
@@ -175,19 +157,6 @@ if (is.linux()) {
 
 if (disableHardwareAcceleration) {
   if (is.dev()) console.log('Disabling hardware acceleration');
-  // Process-global, with no per-window opt-out, so this also decides Tacet's
-  // execution provider: WebGPU still resolves, to a CPU fallback adapter, which
-  // is *slower* than the wasm provider rather than faster. The worker rejects
-  // that adapter on its own, so separation lands on multi-threaded wasm — worth
-  // saying, because "hardware acceleration off" does not read like it should have
-  // any bearing on an ONNX graph.
-  if (await config.plugins.isEnabled('tacet')) {
-    console.warn(
-      '[GPU] Hardware acceleration is disabled, so WebGPU can only offer a ' +
-        'software adapter. Tacet will refuse it and run vocal separation on ' +
-        'multi-threaded CPU wasm instead.',
-    );
-  }
   app.disableHardwareAcceleration();
 }
 
@@ -644,8 +613,8 @@ async function createMainWindow() {
 // Everything below belongs to the main window, and used to be an
 // app.once() that relied on the main window being the first window ever created.
 // The splash window is created before it, so the filter is now explicit: skip the
-// splash, then run for the first real window only — which keeps plugin windows
-// (Tacet's offscreen and popup windows) out of it exactly as `once` did.
+// splash, then run for the first real window only — which keeps extra plugin
+// windows out of it exactly as `once` did.
 let mainWindowInitialized = false;
 app.on('browser-window-created', (_event, win) => {
   if (isSplashWindow(win) || mainWindowInitialized) {

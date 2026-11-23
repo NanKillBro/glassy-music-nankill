@@ -370,12 +370,12 @@ async function onApiLoaded() {
   const audioSource = audioContext.createMediaElementSource(video);
   audioSource.connect(audioContext.destination);
 
-  // Expose the audio bus for Better Lyrics and Tacet extensions
+  // Expose the audio bus for extensions that need to share the player's audio graph
   window.__blyricsAudio = {
     version: 1,
     context: audioContext,
     source: audioSource,
-    element: video
+    element: video,
   };
 
   for (const [id, plugin] of Object.entries(getAllLoadedRendererPlugins())) {

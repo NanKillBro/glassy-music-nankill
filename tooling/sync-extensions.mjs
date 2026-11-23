@@ -1,6 +1,14 @@
 import { spawnSync } from 'node:child_process';
 import { constants as fsConstants } from 'node:fs';
-import { access, cp, mkdir, rm, rename, stat, readFile } from 'node:fs/promises';
+import {
+  access,
+  cp,
+  mkdir,
+  rm,
+  rename,
+  stat,
+  readFile,
+} from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,26 +19,38 @@ const extensionJobs = [
   {
     name: 'better-lyrics-glassy',
     sourceDir: join(repoRoot, 'extensions-src', 'better-lyrics-glassy'),
-    outputDir: join(repoRoot, 'extensions-src', 'better-lyrics-glassy', 'dist', 'chrome'),
+    outputDir: join(
+      repoRoot,
+      'extensions-src',
+      'better-lyrics-glassy',
+      'dist',
+      'chrome',
+    ),
     targetDir: join(repoRoot, 'extensions', 'bl'),
   },
   {
     name: 'better-lyrics-glassy-dev',
     sourceDir: join(repoRoot, 'extensions-src', 'better-lyrics-glassy-dev'),
-    outputDir: join(repoRoot, 'extensions-src', 'better-lyrics-glassy-dev', 'dist', 'chrome'),
+    outputDir: join(
+      repoRoot,
+      'extensions-src',
+      'better-lyrics-glassy-dev',
+      'dist',
+      'chrome',
+    ),
     targetDir: join(repoRoot, 'extensions', 'bl-dev'),
   },
   {
     name: 'shaders-glassy',
     sourceDir: join(repoRoot, 'extensions-src', 'shaders-glassy'),
-    outputDir: join(repoRoot, 'extensions-src', 'shaders-glassy', 'build', 'chrome-mv3-prod'),
+    outputDir: join(
+      repoRoot,
+      'extensions-src',
+      'shaders-glassy',
+      'build',
+      'chrome-mv3-prod',
+    ),
     targetDir: join(repoRoot, 'extensions', 'bls'),
-  },
-  {
-    name: 'tacet-glassy',
-    sourceDir: join(repoRoot, 'extensions-src', 'tacet-glassy'),
-    outputDir: join(repoRoot, 'extensions-src', 'tacet-glassy', 'build', 'chrome-mv3-prod'),
-    targetDir: join(repoRoot, 'extensions', 'tacet'),
   },
 ];
 
@@ -86,7 +106,12 @@ async function exists(path) {
 // installed. Used to compare what is on disk against what the lockfile asks for.
 async function installedVersion(packageDir, dependency) {
   try {
-    const manifestPath = join(packageDir, 'node_modules', dependency, 'package.json');
+    const manifestPath = join(
+      packageDir,
+      'node_modules',
+      dependency,
+      'package.json',
+    );
     return JSON.parse(await readFile(manifestPath, 'utf8')).version ?? null;
   } catch {
     return null;
@@ -98,7 +123,9 @@ async function installedVersion(packageDir, dependency) {
 // only npm's is parsed here because that is the format the submodules use.
 async function lockedVersion(packageDir, dependency) {
   try {
-    const lock = JSON.parse(await readFile(join(packageDir, 'package-lock.json'), 'utf8'));
+    const lock = JSON.parse(
+      await readFile(join(packageDir, 'package-lock.json'), 'utf8'),
+    );
     return lock.packages?.[`node_modules/${dependency}`]?.version ?? null;
   } catch {
     return null;
@@ -117,7 +144,12 @@ async function lockedVersion(packageDir, dependency) {
 // So the presence of node_modules is not enough; we reinstall whenever the version on
 // disk disagrees with the lockfile. `npm ci` rather than `npm install` for the repair,
 // to land exactly what is pinned instead of re-resolving ranges.
-const VERSION_CRITICAL_DEPENDENCIES = ['extension'];
+const VERSION_CRITICAL_DEPENDENCIES = [
+  'extension',
+  '@braccato/core',
+  '@braccato/highlight',
+  '@braccato/parsers',
+];
 
 async function installDependencies(packageDir) {
   const nodeModulesDir = join(packageDir, 'node_modules');
@@ -160,11 +192,7 @@ async function buildExtension(job) {
   console.log(`\n[extensions] Building ${job.name}...`);
   await installDependencies(job.sourceDir);
   const isPnpm = await exists(join(job.sourceDir, 'pnpm-lock.yaml'));
-  
-  if (job.name === 'tacet-glassy') {
-    runPackageManager(['run', 'sync:ort'], job.sourceDir, isPnpm);
-  }
-  
+
   runPackageManager(['run', 'build'], job.sourceDir, isPnpm);
 
   const sourceStats = await stat(job.outputDir);
@@ -176,7 +204,11 @@ async function buildExtension(job) {
 async function stageDirectory(sourceDir, stagedDir) {
   await rm(stagedDir, { force: true, recursive: true });
   await mkdir(dirname(stagedDir), { recursive: true });
-  await cp(sourceDir, stagedDir, { force: true, recursive: true, verbatimSymlinks: true });
+  await cp(sourceDir, stagedDir, {
+    force: true,
+    recursive: true,
+    verbatimSymlinks: true,
+  });
 }
 
 async function swapDirectory(stagedDir, targetDir) {

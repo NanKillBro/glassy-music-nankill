@@ -21,10 +21,10 @@ declare global {
   }
 
   /**
-   * The shared audio bus renderer.ts publishes for the Better Lyrics and Tacet
-   * extensions, which live in the page world and cannot call
-   * createMediaElementSource themselves — only one source per media element is
-   * ever possible, so everything downstream has to share this one.
+   * The shared audio bus renderer.ts publishes for extensions that live in the
+   * page world and cannot call createMediaElementSource themselves — only one
+   * source per media element is ever possible, so everything downstream has to
+   * share this one.
    */
   interface BlyricsAudioBus {
     version: number;

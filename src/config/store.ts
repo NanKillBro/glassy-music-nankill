@@ -12,6 +12,11 @@ export type IStore = InstanceType<
 >;
 
 const migrations = {
+  '>=4.3.0'(store: IStore) {
+    // The plugin is gone; a saved key would otherwise make
+    // config.plugins.isEnabled('tacet') report true for a missing plugin.
+    store.delete('plugins.tacet');
+  },
   '>=4.2.0'(store: IStore) {
     // Plugin defaults only reach profiles that never persisted them. Locked
     // plugins are force-enabled through setPartial(), which writes the full

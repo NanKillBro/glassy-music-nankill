@@ -28,6 +28,6 @@ build_log.txt
 /extensions/bl
 /extensions/bl-dev
 /extensions/bls
-/extensions/tacet
 
 .kilo
+.perf

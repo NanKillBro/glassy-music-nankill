@@ -752,7 +752,7 @@ export default createPlugin<
       // which runs on its own short timeline (observed: 34s loop vs a 175s
       // track) and silently corrupts trigger timing, sync, and volume reads.
       // Anchor on the player container and the YouTube player's own element
-      // classes (same selectors Tacet's select-media-element uses); never
+      // classes (the same selectors used by the player's own element); never
       // fall back to an arbitrary <video> — fail closed instead, since every
       // call site already handles a null video.
       const getPlayerVideo = (): HTMLVideoElement | null =>
