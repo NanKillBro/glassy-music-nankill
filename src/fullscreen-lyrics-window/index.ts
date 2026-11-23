@@ -18,6 +18,8 @@ import {
   FULLSCREEN_VIDEO_PORT_REQUEST,
   FULLSCREEN_WINDOW_CLOSE,
   FULLSCREEN_WINDOW_CLOSED,
+  FULLSCREEN_WINDOW_FULLSCREEN_STATE,
+  FULLSCREEN_WINDOW_FULLSCREEN_TOGGLE,
   FULLSCREEN_WINDOW_OPEN,
   FULLSCREEN_WINDOW_TOGGLE,
   FULLSCREEN_WINDOW_VISIBILITY,
@@ -135,6 +137,12 @@ function notifyFullscreenVisibility(
   }
   if (isAlive(mainWindowRef) && !mainWindowRef.webContents.isDestroyed()) {
     mainWindowRef.webContents.send(FULLSCREEN_WINDOW_VISIBILITY, visible);
+  }
+}
+
+function notifyWindowFullscreen(win: BrowserWindow, fullscreen: boolean): void {
+  if (isAlive(win) && !win.webContents.isDestroyed()) {
+    win.webContents.send(FULLSCREEN_WINDOW_FULLSCREEN_STATE, fullscreen);
   }
 }
 
@@ -279,6 +287,7 @@ async function openFullscreenWindow(
     if (pendingVideoPortRequest) {
       deliverVideoPort();
     }
+    notifyWindowFullscreen(win, win.isFullScreen());
     if (win.isMinimized()) {
       notifyFullscreenVisibility(win, false);
     }
@@ -314,6 +323,8 @@ async function openFullscreenWindow(
       notifyFullscreenVisibility(win, true);
     }
   });
+  win.on('enter-full-screen', () => notifyWindowFullscreen(win, true));
+  win.on('leave-full-screen', () => notifyWindowFullscreen(win, false));
 
   win.on('close', () => {
     const currentConfig = getFullscreenLyricsWindowConfig();
@@ -382,6 +393,15 @@ function registerIpc(): void {
   ipcMain.on(FULLSCREEN_WINDOW_OPEN, () => openFullscreenLyricsWindow());
   ipcMain.on(FULLSCREEN_WINDOW_CLOSE, () => closeFullscreenWindow());
   ipcMain.on(FULLSCREEN_VIDEO_PORT_REQUEST, deliverVideoPort);
+  ipcMain.on(FULLSCREEN_WINDOW_FULLSCREEN_TOGGLE, (event) => {
+    if (
+      !isAlive(fullscreenWindow) ||
+      event.sender !== fullscreenWindow.webContents
+    ) {
+      return;
+    }
+    fullscreenWindow.setFullScreen(!fullscreenWindow.isFullScreen());
+  });
 }
 
 function unregisterIpc(): void {
@@ -389,6 +409,7 @@ function unregisterIpc(): void {
   ipcMain.removeAllListeners(FULLSCREEN_WINDOW_OPEN);
   ipcMain.removeAllListeners(FULLSCREEN_WINDOW_CLOSE);
   ipcMain.removeAllListeners(FULLSCREEN_VIDEO_PORT_REQUEST);
+  ipcMain.removeAllListeners(FULLSCREEN_WINDOW_FULLSCREEN_TOGGLE);
 }
 
 export function setupFullscreenLyricsWindow(win: BrowserWindow): void {

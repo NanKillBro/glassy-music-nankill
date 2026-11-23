@@ -10,3 +10,9 @@ export const FULLSCREEN_WINDOW_CLOSED = 'blfw:window-closed';
 export const FULLSCREEN_WINDOW_CLOSED_MESSAGE = 'blfw-window-closed';
 export const FULLSCREEN_WINDOW_VISIBILITY = 'blfw:window-visibility';
 export const FULLSCREEN_WINDOW_VISIBILITY_MESSAGE = 'blfw-window-visibility';
+export const FULLSCREEN_WINDOW_FULLSCREEN_TOGGLE =
+  'blfw:window-fullscreen-toggle';
+export const FULLSCREEN_WINDOW_FULLSCREEN_STATE =
+  'blfw:window-fullscreen-state';
+export const FULLSCREEN_WINDOW_FULLSCREEN_STATE_MESSAGE =
+  'blfw-window-fullscreen-state';

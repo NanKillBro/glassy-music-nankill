@@ -458,8 +458,7 @@ export default createPlugin({
         },
         {
           label: 'GlassyFlow Super',
-          sublabel:
-            'Overlapping spring waves, GPU-composited (Default)',
+          sublabel: 'Overlapping spring waves, GPU-composited (Default)',
           toolTip:
             'Superposes overlapping spring scroll waves analytically into a single GPU-composited WAAPI animation per line. New lyric lines can join mid-scroll at any time without deferring, freezing, or artificial speedup.',
           type: 'radio',
@@ -748,24 +747,33 @@ export default createPlugin({
           ? scrollScripts[scrollMode]
           : 'glassyflow.js';
 
+      const GLASSYFLOW_ENABLED_ATTR = 'data-glassyflow-enabled';
       const usesGlassyFlowScroll =
         pluginConfig.enableV4Scroll !== false && Boolean(scrollScript);
       const applyGlassyFlowScrollVars = (): void => {
         const root = document.documentElement;
         if (!root) return;
-        root.style.setProperty('--blyrics-animate-scroll', '0');
-        root.style.setProperty('--blyrics-lyric-scroll-duration', '0ms');
+        if (usesGlassyFlowScroll) {
+          root.setAttribute(GLASSYFLOW_ENABLED_ATTR, 'true');
+          root.style.setProperty('--blyrics-animate-scroll', '0', 'important');
+          root.style.setProperty(
+            '--blyrics-lyric-scroll-duration',
+            '0ms',
+            'important',
+          );
+        } else {
+          root.removeAttribute(GLASSYFLOW_ENABLED_ATTR);
+        }
       };
 
-      // Set the scroll ownership vars before the renderer's first tick. GlassyFlow
-      // also sets them when it attaches, but that happens after the engine has
-      // cached its animation settings, which leaves the native scroll animation on.
-      if (usesGlassyFlowScroll) {
-        applyGlassyFlowScrollVars();
-        window.addEventListener('DOMContentLoaded', applyGlassyFlowScrollVars, {
-          once: true,
-        });
-      }
+      // Mark GlassyFlow scroll ownership on <html> immediately and after
+      // DOMContentLoaded (YTM can replace documentElement during boot). Unlike
+      // --blyrics-animate-scroll (which GlassyFlow removes on resize/no-sync),
+      // this attribute stays set so the lyrics engine keeps smoothScroll=false.
+      applyGlassyFlowScrollVars();
+      window.addEventListener('DOMContentLoaded', applyGlassyFlowScrollVars, {
+        once: true,
+      });
 
       if (pluginConfig.enableV4Scroll !== false && scrollScript) {
         try {
