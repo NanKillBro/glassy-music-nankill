@@ -117,6 +117,10 @@ protocol.registerSchemesAsPrivileged([
 // Ozone platform hint: Required for Wayland support
 app.commandLine.appendSwitch('ozone-platform-hint', 'auto');
 
+// Renderer accessibility lets IME helpers such as fcitx5-lotus walk the
+// accessibility tree (search bar detection) and stall typing.
+app.commandLine.appendSwitch('disable-renderer-accessibility');
+
 // SharedArrayBuffer: Required for downloader (@ffmpeg/core-mt)
 // OverlayScrollbar: Required for overlay scrollbars
 // UseOzonePlatform: Required for Wayland support
