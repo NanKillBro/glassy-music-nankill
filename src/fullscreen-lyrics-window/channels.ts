@@ -14,6 +14,7 @@ export const FULLSCREEN_WINDOW_FULLSCREEN_TOGGLE =
   'blfw:window-fullscreen-toggle';
 export const FULLSCREEN_WINDOW_FULLSCREEN_STATE =
   'blfw:window-fullscreen-state';
+export const FULLSCREEN_WINDOW_SET_ZOOM = 'blfw:window-set-zoom';
 export const FULLSCREEN_WINDOW_FULLSCREEN_STATE_MESSAGE =
   'blfw-window-fullscreen-state';
 export const FULLSCREEN_WINDOW_OPTIONS = 'blfw:window-options';

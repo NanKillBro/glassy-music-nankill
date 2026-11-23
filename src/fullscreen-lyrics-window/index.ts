@@ -22,6 +22,7 @@ import {
   FULLSCREEN_WINDOW_FULLSCREEN_TOGGLE,
   FULLSCREEN_WINDOW_OPEN,
   FULLSCREEN_WINDOW_OPTIONS,
+  FULLSCREEN_WINDOW_SET_ZOOM,
   FULLSCREEN_WINDOW_TOGGLE,
   FULLSCREEN_WINDOW_VISIBILITY,
 } from './channels';
@@ -353,6 +354,7 @@ async function openFullscreenWindow(
   win.on('leave-full-screen', () => notifyWindowFullscreen(win, false));
 
   win.on('close', () => {
+    if (!win.webContents.isDestroyed()) win.webContents.setZoomFactor(1);
     const currentConfig = getFullscreenLyricsWindowConfig();
     if (!currentConfig.rememberBounds || win.isFullScreen()) return;
     const bounds = win.getNormalBounds();
@@ -428,6 +430,19 @@ function registerIpc(): void {
     }
     fullscreenWindow.setFullScreen(!fullscreenWindow.isFullScreen());
   });
+  ipcMain.on(FULLSCREEN_WINDOW_SET_ZOOM, (event, factor: unknown) => {
+    if (
+      !isAlive(fullscreenWindow) ||
+      event.sender !== fullscreenWindow.webContents ||
+      typeof factor !== 'number' ||
+      !Number.isFinite(factor)
+    ) {
+      return;
+    }
+    fullscreenWindow.webContents.setZoomFactor(
+      Math.min(2, Math.max(0.5, factor)),
+    );
+  });
 }
 
 function unregisterIpc(): void {
@@ -436,6 +451,7 @@ function unregisterIpc(): void {
   ipcMain.removeAllListeners(FULLSCREEN_WINDOW_CLOSE);
   ipcMain.removeAllListeners(FULLSCREEN_VIDEO_PORT_REQUEST);
   ipcMain.removeAllListeners(FULLSCREEN_WINDOW_FULLSCREEN_TOGGLE);
+  ipcMain.removeAllListeners(FULLSCREEN_WINDOW_SET_ZOOM);
 }
 
 export function setupFullscreenLyricsWindow(win: BrowserWindow): void {

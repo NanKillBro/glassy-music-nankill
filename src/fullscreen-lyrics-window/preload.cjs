@@ -12,6 +12,7 @@ const FULLSCREEN_WINDOW_FULLSCREEN_TOGGLE = 'blfw:window-fullscreen-toggle';
 const FULLSCREEN_WINDOW_FULLSCREEN_STATE = 'blfw:window-fullscreen-state';
 const FULLSCREEN_WINDOW_FULLSCREEN_STATE_MESSAGE =
   'blfw-window-fullscreen-state';
+const FULLSCREEN_WINDOW_SET_ZOOM = 'blfw:window-set-zoom';
 const FULLSCREEN_WINDOW_OPTIONS = 'blfw:window-options';
 const FULLSCREEN_WINDOW_OPTIONS_MESSAGE = 'blfw-window-options';
 
@@ -23,6 +24,11 @@ const targetOrigin = () =>
 contextBridge.exposeInMainWorld('blfwHost', {
   toggleFullscreen: () => {
     ipcRenderer.send(FULLSCREEN_WINDOW_FULLSCREEN_TOGGLE);
+  },
+  setZoom: (factor) => {
+    if (typeof factor === 'number' && Number.isFinite(factor)) {
+      ipcRenderer.send(FULLSCREEN_WINDOW_SET_ZOOM, factor);
+    }
   },
 });
 
