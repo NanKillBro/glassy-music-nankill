@@ -44,6 +44,17 @@ export enum Platform {
   Freebsd = 1 << 3,
 }
 
+export type PluginSetting = {
+  type: 'slider' | 'switch' | 'text';
+  key: string;
+  label: () => string;
+  min?: number;
+  max?: number;
+  unit?: string;
+  placeholder?: () => string;
+  restartNeeded?: boolean;
+};
+
 export interface PluginDef<
   BackendProperties,
   PreloadProperties,
@@ -56,6 +67,7 @@ export interface PluginDef<
   addedVersion?: string;
   config?: Config;
   platform?: Platform;
+  settings?: PluginSetting[];
 
   menu?: (
     ctx: MenuContext<Config>,

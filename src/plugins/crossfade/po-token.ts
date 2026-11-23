@@ -1,6 +1,7 @@
 import { BrowserWindow } from 'electron';
 
-import bgutilsSource from '../../../node_modules/bgutils-js/bundle/index.cjs?raw';
+// bgutils-js 4 dropped the prebuilt browser bundle this hidden-window bridge needs.
+import bgutilsSource from '../../../node_modules/bgutils-js-legacy/bundle/index.cjs?raw';
 
 // BotGuard refuses to run from the main process (no real DOM) and the YTM page
 // blocks string evaluation with Trusted Types. A hidden window on a CSP-free

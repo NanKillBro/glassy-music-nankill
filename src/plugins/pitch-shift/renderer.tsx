@@ -195,9 +195,10 @@ export const onPlayerApiReady = (playerApi: MusicPlayer) => {
   // The audio graph only exists once playback has started. audio-compressor.ts
   // reloads the current track at its current position to force it into being, which
   // is the established way to pick up an enable that happened mid-song.
-  if (playerApi.getPlayerState() === 1 && !graph.lastContext) {
+  const playerResponse = playerApi.getPlayerResponse();
+  if (playerApi.getPlayerState() === 1 && !graph.lastContext && playerResponse) {
     playerApi.loadVideoById(
-      playerApi.getPlayerResponse().videoDetails.videoId,
+      playerResponse.videoDetails.videoId,
       playerApi.getCurrentTime(),
       playerApi.getUserPlaybackQualityPreference(),
     );

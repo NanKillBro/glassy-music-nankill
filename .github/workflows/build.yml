@@ -27,7 +27,7 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
         with:
-          version: 11
+          version: 12
           run_install: false
 
       - name: Setup NodeJS
@@ -103,6 +103,7 @@ jobs:
   release:
     permissions:
       contents: write
+      actions: write
     runs-on: ubuntu-latest
     name: Release Glassy Music
     if: github.repository == 'NanKillBro/glassy-music-nankill' && github.ref == 'refs/heads/master'
@@ -115,7 +116,7 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
         with:
-          version: 11
+          version: 12
           run_install: false
 
       - name: Setup NodeJS
