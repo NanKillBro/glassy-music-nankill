@@ -19,6 +19,7 @@ import {
   loadAllRendererPlugins,
 } from './loader/renderer';
 import { startingPages } from './providers/extracted-data';
+import { setupFullscreenLyricsNotice } from './providers/fullscreen-lyrics-notice';
 import { setupSongInfo } from './providers/song-info-front';
 import { setupVideoSurfaceKeeper } from './providers/video-surface-keeper-front';
 
@@ -610,6 +611,7 @@ const main = async () => {
   await loadAllRendererPlugins();
   setupFullscreenControls();
   setupVideoSurfaceKeeper();
+  setupFullscreenLyricsNotice();
   isPluginLoaded = true;
 
   window.ipcRenderer.on('plugin:unload', async (_event, id: string) => {

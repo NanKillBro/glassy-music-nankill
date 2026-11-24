@@ -19,3 +19,7 @@ export const FULLSCREEN_WINDOW_FULLSCREEN_STATE_MESSAGE =
   'blfw-window-fullscreen-state';
 export const FULLSCREEN_WINDOW_OPTIONS = 'blfw:window-options';
 export const FULLSCREEN_WINDOW_OPTIONS_MESSAGE = 'blfw-window-options';
+export const FULLSCREEN_WINDOW_NOTICE_STATE =
+  'fullscreen-lyrics-window:notice-state';
+export const FULLSCREEN_WINDOW_NOTICE_STATE_REQUEST =
+  'fullscreen-lyrics-window:request-notice-state';

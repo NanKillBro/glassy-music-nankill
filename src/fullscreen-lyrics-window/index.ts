@@ -20,6 +20,8 @@ import {
   FULLSCREEN_WINDOW_CLOSED,
   FULLSCREEN_WINDOW_FULLSCREEN_STATE,
   FULLSCREEN_WINDOW_FULLSCREEN_TOGGLE,
+  FULLSCREEN_WINDOW_NOTICE_STATE,
+  FULLSCREEN_WINDOW_NOTICE_STATE_REQUEST,
   FULLSCREEN_WINDOW_OPEN,
   FULLSCREEN_WINDOW_OPTIONS,
   FULLSCREEN_WINDOW_SET_ZOOM,
@@ -27,7 +29,10 @@ import {
   FULLSCREEN_WINDOW_VISIBILITY,
 } from './channels';
 
-import type { FullscreenLyricsWindowConfig } from './types';
+import type {
+  FullscreenLyricsWindowConfig,
+  FullscreenNoticeState,
+} from './types';
 
 const WINDOW_PAGE = 'pages/fullscreen.html';
 const DEFAULT_WIDTH = 1600;
@@ -42,6 +47,7 @@ const DEFAULT_CONFIG: FullscreenLyricsWindowConfig = {
   windowHeight: DEFAULT_HEIGHT,
   windowMaximized: false,
   showTimeline: false,
+  showDuplicateLyricsNotice: true,
 };
 
 let fullscreenWindow: BrowserWindow | null = null;
@@ -86,6 +92,10 @@ export function getFullscreenLyricsWindowConfig(): FullscreenLyricsWindowConfig 
       stored?.showTimeline ??
       legacy?.showTimeline ??
       DEFAULT_CONFIG.showTimeline,
+    showDuplicateLyricsNotice:
+      stored?.showDuplicateLyricsNotice ??
+      legacy?.showDuplicateLyricsNotice ??
+      DEFAULT_CONFIG.showDuplicateLyricsNotice,
   };
 }
 
@@ -104,6 +114,9 @@ export function setFullscreenLyricsWindowConfig(
     !fullscreenWindow.webContents.isDestroyed()
   ) {
     notifyWindowOptions(fullscreenWindow);
+  }
+  if (patch.showDuplicateLyricsNotice !== undefined) {
+    notifyMainWindowNoticeState();
   }
 }
 
@@ -166,6 +179,16 @@ function notifyWindowOptions(win: BrowserWindow): void {
     FULLSCREEN_WINDOW_OPTIONS,
     getFullscreenLyricsWindowConfig().showTimeline === true,
   );
+}
+
+function notifyMainWindowNoticeState(): void {
+  if (!isAlive(mainWindowRef) || mainWindowRef.webContents.isDestroyed()) {
+    return;
+  }
+  mainWindowRef.webContents.send(FULLSCREEN_WINDOW_NOTICE_STATE, {
+    open: isAlive(fullscreenWindow),
+    enabled: getFullscreenLyricsWindowConfig().showDuplicateLyricsNotice,
+  } satisfies FullscreenNoticeState);
 }
 
 async function injectBlsIfEnabled(win: BrowserWindow): Promise<void> {
@@ -339,6 +362,7 @@ async function openFullscreenWindow(
       win.maximize();
     }
     win.show();
+    notifyMainWindowNoticeState();
     if (configValues.alwaysOnTop) win.focus();
   });
 
@@ -374,6 +398,7 @@ async function openFullscreenWindow(
     hasFullscreenLoaded = false;
     pendingVideoPortRequest = false;
     notifyMainWindowClosed();
+    notifyMainWindowNoticeState();
   });
 
   try {
@@ -421,6 +446,10 @@ function registerIpc(): void {
   ipcMain.on(FULLSCREEN_WINDOW_OPEN, () => openFullscreenLyricsWindow());
   ipcMain.on(FULLSCREEN_WINDOW_CLOSE, () => closeFullscreenWindow());
   ipcMain.on(FULLSCREEN_VIDEO_PORT_REQUEST, deliverVideoPort);
+  ipcMain.on(
+    FULLSCREEN_WINDOW_NOTICE_STATE_REQUEST,
+    notifyMainWindowNoticeState,
+  );
   ipcMain.on(FULLSCREEN_WINDOW_FULLSCREEN_TOGGLE, (event) => {
     if (
       !isAlive(fullscreenWindow) ||
@@ -450,12 +479,16 @@ function unregisterIpc(): void {
   ipcMain.removeAllListeners(FULLSCREEN_WINDOW_OPEN);
   ipcMain.removeAllListeners(FULLSCREEN_WINDOW_CLOSE);
   ipcMain.removeAllListeners(FULLSCREEN_VIDEO_PORT_REQUEST);
+  ipcMain.removeAllListeners(FULLSCREEN_WINDOW_NOTICE_STATE_REQUEST);
   ipcMain.removeAllListeners(FULLSCREEN_WINDOW_FULLSCREEN_TOGGLE);
   ipcMain.removeAllListeners(FULLSCREEN_WINDOW_SET_ZOOM);
 }
 
 export function setupFullscreenLyricsWindow(win: BrowserWindow): void {
   mainWindowRef = win;
+  win.webContents.on('did-finish-load', () => {
+    notifyMainWindowNoticeState();
+  });
   win.once('closed', () => {
     if (isAlive(fullscreenWindow)) fullscreenWindow.destroy();
     fullscreenWindow = null;

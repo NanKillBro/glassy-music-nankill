@@ -9,4 +9,10 @@ export type FullscreenLyricsWindowConfig = {
   windowHeight: number;
   windowMaximized: boolean;
   showTimeline: boolean;
+  showDuplicateLyricsNotice: boolean;
+};
+
+export type FullscreenNoticeState = {
+  open: boolean;
+  enabled: boolean;
 };

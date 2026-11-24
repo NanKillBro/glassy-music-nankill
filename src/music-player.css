@@ -94,3 +94,65 @@ html[data-video-surface-detached='true'] #movie_player video:not(#bls-video),
 html[data-video-surface-detached='true'] #song-video video:not(#bls-video) {
   visibility: hidden !important;
 }
+
+/* Shown in the main window while the separate lyrics window mirrors the lyrics tab. */
+.blfw-duplicate-lyrics-notice {
+  position: fixed;
+  left: 50%;
+  bottom: 136px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: min(560px, calc(100vw - 48px));
+  padding: 10px 10px 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(32, 32, 32, 0.95);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease,
+    visibility 0s linear 160ms;
+}
+
+.blfw-duplicate-lyrics-notice--visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.blfw-duplicate-lyrics-notice__dismiss {
+  flex: none;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.blfw-duplicate-lyrics-notice__dismiss:hover,
+.blfw-duplicate-lyrics-notice__dismiss:focus-visible {
+  background: rgba(255, 255, 255, 0.22);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blfw-duplicate-lyrics-notice,
+  .blfw-duplicate-lyrics-notice__dismiss {
+    transition: none;
+  }
+}

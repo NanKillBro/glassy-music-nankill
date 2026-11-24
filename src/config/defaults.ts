@@ -125,6 +125,7 @@ export const defaultConfig: DefaultConfig = {
       windowHeight: 900,
       windowMaximized: false,
       showTimeline: false,
+      showDuplicateLyricsNotice: true,
     },
   },
   'plugins': {},

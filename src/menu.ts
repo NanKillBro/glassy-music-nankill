@@ -978,6 +978,16 @@ export const mainMenuTemplate = async (
                 });
               },
             },
+            {
+              label: 'Warn when lyrics render in both windows',
+              type: 'checkbox',
+              checked: fullscreenWindowConfig.showDuplicateLyricsNotice,
+              click(item: MenuItem) {
+                setFullscreenLyricsWindowConfig({
+                  showDuplicateLyricsNotice: item.checked,
+                });
+              },
+            },
           ],
         },
         { type: 'separator' },
