@@ -17,18 +17,6 @@ const repoRoot = resolve(scriptDir, '..');
 const stagingRoot = join(repoRoot, 'pack', '.sync-extension-staging');
 const extensionJobs = [
   {
-    name: 'better-lyrics-glassy',
-    sourceDir: join(repoRoot, 'extensions-src', 'better-lyrics-glassy'),
-    outputDir: join(
-      repoRoot,
-      'extensions-src',
-      'better-lyrics-glassy',
-      'dist',
-      'chrome',
-    ),
-    targetDir: join(repoRoot, 'extensions', 'bl'),
-  },
-  {
     name: 'better-lyrics-glassy-dev',
     sourceDir: join(repoRoot, 'extensions-src', 'better-lyrics-glassy-dev'),
     outputDir: join(

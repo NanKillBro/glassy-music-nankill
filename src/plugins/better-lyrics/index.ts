@@ -28,36 +28,27 @@ import {
 const EXTENSION_ID = 'effdbpeggelllpfkjppbokhmmiinhlmg';
 
 // Where the settings UI lives inside the extension, if its manifest cannot be read.
-// The two engines disagree: the old one emits options_ui/page.html and
-// action/default_popup.html, while the new one's build tool names both index.html
-// under options/ and action/. Loading the wrong pair fails with ERR_FILE_NOT_FOUND.
 const FALLBACK_SETTINGS_PAGES = {
-  old: {
-    optionsPage: 'options_ui/page.html',
-    popupPage: 'action/default_popup.html',
-  },
-  new: { optionsPage: 'options/index.html', popupPage: 'action/index.html' },
+  optionsPage: 'options/index.html',
+  popupPage: 'action/index.html',
 } as const;
 
-function extensionDir(isNewEngine: boolean): string {
+function extensionDir(): string {
   const basePath = app.isPackaged
     ? process.resourcesPath
     : path.join(__dirname, '../../');
-  return path.join(basePath, 'extensions', isNewEngine ? 'bl-dev' : 'bl');
+  return path.join(basePath, 'extensions', 'bl-dev');
 }
 
 // Reads the settings page paths out of the extension's own manifest so an upstream
 // rename cannot silently break the menu item again. Falls back to the known-good
-// pair for the engine when the manifest is missing, unreadable, or does not declare
-// the fields.
-function resolveSettingsPages(isNewEngine: boolean): {
+// pair when the manifest is missing, unreadable, or does not declare the fields.
+function resolveSettingsPages(): {
   optionsPage: string;
   popupPage: string;
 } {
-  const fallback = FALLBACK_SETTINGS_PAGES[isNewEngine ? 'new' : 'old'];
-
   try {
-    const manifestPath = path.join(extensionDir(isNewEngine), 'manifest.json');
+    const manifestPath = path.join(extensionDir(), 'manifest.json');
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as {
       options_ui?: { page?: unknown };
       action?: { default_popup?: unknown };
@@ -68,16 +59,20 @@ function resolveSettingsPages(isNewEngine: boolean): {
 
     return {
       optionsPage:
-        typeof page === 'string' && page ? page : fallback.optionsPage,
+        typeof page === 'string' && page
+          ? page
+          : FALLBACK_SETTINGS_PAGES.optionsPage,
       popupPage:
-        typeof popup === 'string' && popup ? popup : fallback.popupPage,
+        typeof popup === 'string' && popup
+          ? popup
+          : FALLBACK_SETTINGS_PAGES.popupPage,
     };
   } catch (err) {
     console.error(
       '[BetterLyrics] Could not read manifest for settings page:',
       err,
     );
-    return fallback;
+    return FALLBACK_SETTINGS_PAGES;
   }
 }
 
@@ -89,16 +84,13 @@ export default createPlugin({
     enableV4Scroll: true,
     // Super is the default: it folds overlapping spring waves into one
     // compositor animation per line, so new lines can join mid-scroll without
-    // the old busy gate. Turbo stays selectable.
-    scrollingMode: 'glassyflow-super',
-    activeTheme: 'glassy-merge-theme' as string,
-    engine: 'new' as 'old' | 'new',
+    // the old busy gate.
+    scrollingMode: 'glassyflow-super' as 'glassyflow-super' | 'smooth',
+    activeTheme: 'glassy-merge-theme',
   },
   // THÊM PHẦN NÀY: Tạo menu để mở cài đặt
   menu: async ({ getConfig, setConfig, window, refresh }) => {
     const pluginConfig = await getConfig();
-    const currentEngine = pluginConfig.engine || 'new';
-    const isNewEngine = currentEngine === 'new';
 
     const menuItems: MenuItemConstructorOptions[] = [
       {
@@ -110,8 +102,6 @@ export default createPlugin({
             contextBridge.exposeInMainWorld('electronBL', {
               getActiveTheme: () => ipcRenderer.invoke('bl-get-active-theme'),
               setActiveTheme: (name) => ipcRenderer.invoke('bl-set-active-theme', name),
-              getEngine: () => ipcRenderer.invoke('bl-get-engine'),
-              setEngine: (engine) => ipcRenderer.invoke('bl-set-engine', engine),
             });
           `;
           const preloadPath = path.join(
@@ -139,7 +129,7 @@ export default createPlugin({
           // Force canvas transparency for chrome-extension pages
           settingsWin.setBackgroundColor('#00000000');
 
-          const { optionsPage, popupPage } = resolveSettingsPages(isNewEngine);
+          const { optionsPage, popupPage } = resolveSettingsPages();
 
           settingsWin
             .loadURL(`chrome-extension://${EXTENSION_ID}/${optionsPage}`)
@@ -157,7 +147,7 @@ export default createPlugin({
               (function() {
                 // --- Inject Styles ---
                 const style = document.createElement('style');
-                style.textContent = ${JSON.stringify(settingsWindowThemeCss(isNewEngine))};
+                style.textContent = ${JSON.stringify(settingsWindowThemeCss())};
                 document.head.appendChild(style);
 
                 // --- Move original body children into wrapper ---
@@ -167,11 +157,7 @@ export default createPlugin({
                 const titlebar = document.createElement('div');
                 titlebar.id = 'glassy-titlebar';
                 titlebar.innerHTML = \`
-                  <span id="glassy-titlebar-label">Better Lyrics Settings${
-                    isNewEngine
-                      ? ' <span style="font-size: 0.7rem; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); padding: 1px 6px; border-radius: 8px; margin-left: 6px; font-weight: 600; vertical-align: middle;">Beta Engine</span>'
-                      : ''
-                  }</span>
+                  <span id="glassy-titlebar-label">Better Lyrics Settings</span>
                   <div id="glassy-close-btn">
                     <svg viewBox="0 0 24 24">
                       <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
@@ -187,28 +173,12 @@ export default createPlugin({
                   contentArea.appendChild(document.body.firstChild);
                 }
 
-                ${
-                  isNewEngine
-                    ? `
-                const expBanner = document.createElement('div');
-                expBanner.style.cssText = 'background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); color: #93c5fd; padding: 10px 14px; border-radius: 12px; margin: 12px var(--page-pad) 0; font-size: 0.85rem; display: flex; align-items: center; gap: 8px; backdrop-filter: blur(10px);';
-                expBanner.innerHTML = '✨ <span><strong>New Engine (Beta):</strong> You are using the new WAAPI animation engine. This feature is in active development with continuous improvements.</span>';
-                contentArea.insertBefore(expBanner, contentArea.firstChild);
-                `
-                    : ''
-                }
-
                 wrapper.appendChild(titlebar);
                 wrapper.appendChild(contentArea);
 
                 // Move modals and absolute elements out of the scrollable content area
                 // so they don't scroll with the content and position properly
-                const fixedSelector = ${JSON.stringify(
-                  isNewEngine
-                    ? '.ui-modal'
-                    : '.modal-overlay, #status-css, #status, #sync-indicator',
-                )};
-                const fixedElements = contentArea.querySelectorAll(fixedSelector);
+                const fixedElements = contentArea.querySelectorAll('.ui-modal');
                 fixedElements.forEach(el => wrapper.appendChild(el));
 
                 document.body.appendChild(wrapper);
@@ -221,48 +191,6 @@ export default createPlugin({
                     document.title = '__GLASSY_CLOSE__';
                   }, 50);
                 });
-
-                // --- Tab arrows injector (legacy options page only) ---
-                if (!${isNewEngine}) {
-                const checkAndInject = setInterval(() => {
-                  const tabWrapper = document.querySelector('.tab-scroll-wrapper');
-                  if (tabWrapper && !tabWrapper.querySelector('.tab-arrow')) {
-                    clearInterval(checkAndInject);
-                    const tabContainer = tabWrapper.querySelector('.tab-container');
-                    if (tabContainer) {
-                      const leftArrow = document.createElement('div');
-                      leftArrow.className = 'tab-arrow tab-arrow-left';
-                      leftArrow.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="white"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/></svg>';
-                      
-                      const rightArrow = document.createElement('div');
-                      rightArrow.className = 'tab-arrow tab-arrow-right';
-                      rightArrow.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="white"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>';
-                      
-                      tabWrapper.insertBefore(leftArrow, tabContainer);
-                      tabWrapper.appendChild(rightArrow);
-                      
-                      leftArrow.addEventListener('click', () => {
-                        tabContainer.scrollBy({ left: -150, behavior: 'smooth' });
-                      });
-                      rightArrow.addEventListener('click', () => {
-                        tabContainer.scrollBy({ left: 150, behavior: 'smooth' });
-                      });
-
-                      // Center active tab on click
-                      const tabs = tabContainer.querySelectorAll('.tab');
-                      tabs.forEach(tab => {
-                        tab.addEventListener('click', (e) => {
-                          const tabRect = e.target.getBoundingClientRect();
-                          const containerRect = tabContainer.getBoundingClientRect();
-                          const scrollLeft = tabContainer.scrollLeft + (tabRect.left - containerRect.left) - (containerRect.width / 2) + (tabRect.width / 2);
-                          tabContainer.scrollTo({ left: scrollLeft, behavior: 'smooth' });
-                        });
-                      });
-                    }
-                  }
-                }, 100);
-                setTimeout(() => clearInterval(checkAndInject), 5000); // safety timeout
-                }
               })();
             `)
               .then(() => {
@@ -305,75 +233,14 @@ export default createPlugin({
           openFontSettingsWindow(window);
         },
       },
-      {
-        label: 'Engine',
-        submenu: [
-          {
-            label: 'Old engine (Stable)',
-            sublabel: 'Legacy CSS/JS engine',
-            toolTip:
-              'Uses the legacy CSS & JS animation engine. Stable with rich visuals, but performance is heavier with known unfixable limitations. Only receives Glassy Music updates. Supports all three scrolling modes.',
-            type: 'radio',
-            checked: currentEngine === 'old',
-            click: async () => {
-              if (currentEngine === 'old') return;
-              await setConfig({ engine: 'old' });
-              await refresh?.();
-              const result = await dialog.showMessageBox(window, {
-                type: 'info',
-                title: 'Engine Changed',
-                message:
-                  'Better Lyrics engine has been changed to Old engine. The app needs to restart to apply the change.',
-                buttons: ['Restart Now', 'Later'],
-                defaultId: 0,
-                cancelId: 1,
-              });
-
-              if (result.response === 0) {
-                restart();
-              }
-            },
-          },
-          {
-            label: 'New engine (Beta)',
-            sublabel: 'New WAAPI engine',
-            toolTip:
-              'Uses the new WAAPI animation engine. Delivers higher performance, better sync/seek handling, and supports all three scrolling modes. Note: This engine is currently in Beta and under active development.',
-            type: 'radio',
-            checked: currentEngine === 'new',
-            click: async () => {
-              if (currentEngine === 'new') return;
-              await setConfig({ engine: 'new' });
-              await refresh?.();
-              const result = await dialog.showMessageBox(window, {
-                type: 'info',
-                title: 'Engine Changed',
-                message:
-                  'Better Lyrics engine has been changed to New engine (Beta). The app needs to restart to apply the change.',
-                buttons: ['Restart Now', 'Later'],
-                defaultId: 0,
-                cancelId: 1,
-              });
-
-              if (result.response === 0) {
-                restart();
-              }
-            },
-          },
-        ],
-      },
     ];
 
     const savedScrolling = pluginConfig.scrollingMode as string | undefined;
     const currentScrolling =
-      savedScrolling === 'glassyflow'
-        ? 'glassyflow-super'
-        : savedScrolling || 'glassyflow-super';
+      savedScrolling === 'smooth' ? 'smooth' : 'glassyflow-super';
 
-    // Both engines can pick any of the three modes. 'smooth' means "let the
-    // engine do its own scrolling" — the new engine's built-in WAAPI scroll, or
-    // BetterLyrics' native CSS scroll on the legacy engine — and injects no
-    // scroll script at all.
+    // 'smooth' means "let the engine do its own scrolling" (its built-in WAAPI
+    // scroll) and injects no scroll script at all.
     menuItems.push({
       label: 'Scrolling',
       submenu: [
@@ -393,32 +260,6 @@ export default createPlugin({
               title: 'Scrolling Mode Changed',
               message:
                 'Scrolling mode has been changed to Smooth Scrolling. The app needs to restart to apply the change.',
-              buttons: ['Restart Now', 'Later'],
-              defaultId: 0,
-              cancelId: 1,
-            });
-
-            if (result.response === 0) {
-              restart();
-            }
-          },
-        },
-        {
-          label: 'GlassyFlow Turbo',
-          sublabel: 'Same spring motion, GPU-composited (No main-thread cost)',
-          toolTip:
-            'The same GlassyFlow spring physics, solved ahead of time and handed to the compositor instead of being stepped every frame. Identical motion, but the main thread stays free — far smoother on heavy pages and high-refresh displays.',
-          type: 'radio',
-          checked: currentScrolling === 'glassyflow-turbo',
-          click: async () => {
-            if (currentScrolling === 'glassyflow-turbo') return;
-            await setConfig({ scrollingMode: 'glassyflow-turbo' });
-            await refresh?.();
-            const result = await dialog.showMessageBox(window, {
-              type: 'info',
-              title: 'Scrolling Mode Changed',
-              message:
-                'Scrolling mode has been changed to GlassyFlow Turbo. The app needs to restart to apply the change.',
               buttons: ['Restart Now', 'Later'],
               defaultId: 0,
               cancelId: 1,
@@ -463,14 +304,9 @@ export default createPlugin({
   backend: {
     async start({ getConfig, setConfig, window }) {
       const pluginConfig = await getConfig();
-      const isNewEngine = pluginConfig.engine !== 'old';
-      const extensionPath = extensionDir(isNewEngine);
+      const extensionPath = extensionDir();
       const isGlassyTheme = isGlassyMergeTheme(pluginConfig.activeTheme);
 
-      console.log(
-        '[BetterLyrics] Engine:',
-        isNewEngine ? 'New engine (Beta) [bl-dev]' : 'Old engine [bl]',
-      );
       console.log(
         '[BetterLyrics] Active theme:',
         pluginConfig.activeTheme || 'glassy-merge-theme (default)',
@@ -515,49 +351,6 @@ export default createPlugin({
 
       // (The merge theme and scroll scripts have been moved to the preload script for instant execution without IPC delay)
 
-      // --- Fix 2: Block BL custom styles in Glassy mode (old engine only; new engine uses #blyrics-custom-style for @braccato/core theme settings) ---
-      if (isGlassyTheme && !isNewEngine) {
-        const blockBLStylesScript = `
-          (function() {
-            // Remove any existing BL custom style tag
-            var existing = document.getElementById('blyrics-custom-style');
-            if (existing) {
-              existing.remove();
-              console.log('[BL-GlassyBlock] Removed existing blyrics-custom-style');
-            }
-
-            // Watch for new BL custom style tags and remove them
-            var observer = new MutationObserver(function(mutations) {
-              for (var i = 0; i < mutations.length; i++) {
-                var addedNodes = mutations[i].addedNodes;
-                for (var j = 0; j < addedNodes.length; j++) {
-                  var node = addedNodes[j];
-                  if (node.id === 'blyrics-custom-style') {
-                    node.remove();
-                    console.log('[BL-GlassyBlock] Blocked blyrics-custom-style injection');
-                  }
-                }
-              }
-            });
-
-            observer.observe(document.head, { childList: true });
-            console.log('[BL-GlassyBlock] MutationObserver active, blocking BL custom styles');
-          })();
-        `;
-
-        window.webContents.on('dom-ready', () => {
-          window.webContents
-            .executeJavaScript(blockBLStylesScript)
-            .catch((err: Error) => {
-              console.error(
-                '[BetterLyrics] Failed to inject Glassy style blocker:',
-                err,
-              );
-            });
-        });
-        console.log('[BetterLyrics] Queued Glassy style blocker');
-      }
-
       // --- IPC handler for theme changes from BL settings UI ---
       ipcMain.removeHandler('bl-set-active-theme');
       ipcMain.handle(
@@ -596,40 +389,6 @@ export default createPlugin({
       ipcMain.handle('bl-get-active-theme', async () => {
         const cfg = await getConfig();
         return cfg.activeTheme || 'glassy-merge-theme';
-      });
-
-      // --- IPC handler for engine changes ---
-      ipcMain.removeHandler('bl-set-engine');
-      ipcMain.handle('bl-set-engine', async (_event, engine: 'old' | 'new') => {
-        const currentEngine = (await getConfig()).engine || 'new';
-        if (currentEngine === engine) return { changed: false };
-
-        await setConfig({ engine });
-        console.log(
-          `[BetterLyrics] Engine changed: ${currentEngine} → ${engine}`,
-        );
-
-        const result = await dialog.showMessageBox(window, {
-          type: 'info',
-          title: 'Engine Changed',
-          message: `Better Lyrics engine has been changed to ${engine === 'new' ? 'New engine (Beta)' : 'Old engine'}. The app needs to restart to apply the change.`,
-          buttons: ['Restart Now', 'Later'],
-          defaultId: 0,
-          cancelId: 1,
-        });
-
-        if (result.response === 0) {
-          restart();
-        }
-
-        return { changed: true, engine };
-      });
-
-      // --- IPC handler to get current engine ---
-      ipcMain.removeHandler('bl-get-engine');
-      ipcMain.handle('bl-get-engine', async () => {
-        const cfg = await getConfig();
-        return cfg.engine || 'new';
       });
     },
   },
@@ -672,15 +431,12 @@ export default createPlugin({
       // would drop the attribute set above.
       window.addEventListener('DOMContentLoaded', publishThemeLock);
 
-      const isNewEngine = pluginConfig.engine !== 'old';
-      const engineFolder = isNewEngine ? 'bl-dev' : 'bl';
-
       let basePath = path.join(__dirname, '../../');
-      if (!fs.existsSync(path.join(basePath, 'extensions', engineFolder))) {
+      if (!fs.existsSync(path.join(basePath, 'extensions', 'bl-dev'))) {
         basePath = process.resourcesPath;
       }
 
-      const blExtRoot = path.join(basePath, 'extensions', engineFolder);
+      const blExtRoot = path.join(basePath, 'extensions', 'bl-dev');
       const scriptsToInject: string[] = [];
 
       // 1. Eagerly read theme files only if Glassy Merge Theme is active
@@ -701,10 +457,9 @@ export default createPlugin({
         }
       }
 
-      // 2. Which scroll script to inject, for EITHER engine and ANY theme. 'smooth'
-      // means the engine handles its own scrolling, so nothing is injected.
+      // 2. Which scroll script to inject, for ANY theme. 'smooth' means the
+      // engine handles its own scrolling, so nothing is injected.
       const scrollScripts: Record<string, string | null> = {
-        'glassyflow-turbo': 'glassyflow-turbo.js',
         'glassyflow-super': 'glassyflow-super.js',
         'smooth': null,
       };
@@ -712,7 +467,9 @@ export default createPlugin({
         (pluginConfig.scrollingMode as string | undefined) ??
         'glassyflow-super';
       const scrollMode =
-        rawScrollMode === 'glassyflow' ? 'glassyflow-super' : rawScrollMode;
+        rawScrollMode === 'glassyflow' || rawScrollMode === 'glassyflow-turbo'
+          ? 'glassyflow-super'
+          : rawScrollMode;
       // An unknown value (config written by a newer build, then downgraded)
       // falls back to Super rather than silently disabling scrolling.
       const scrollScript =

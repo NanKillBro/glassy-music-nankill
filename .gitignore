@@ -20,12 +20,9 @@ node_modules
 
 build_log.txt
 
-/extensions-src/better-lyrics-glassy/node_modules
-/extensions-src/better-lyrics-glassy/dist
 /extensions-src/shaders-glassy/node_modules
 /extensions-src/shaders-glassy/.plasmo
 /extensions-src/shaders-glassy/build
-/extensions/bl
 /extensions/bl-dev
 /extensions/bls
 

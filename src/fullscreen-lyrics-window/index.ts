@@ -250,11 +250,9 @@ function readWindowQuery(configValues: FullscreenLyricsWindowConfig): string {
     >('better-lyrics');
     const configured = betterLyrics?.scrollingMode;
     const scroll =
-      betterLyrics?.enableV4Scroll === false
+      betterLyrics?.enableV4Scroll === false || configured === 'smooth'
         ? 'smooth'
-        : configured === 'glassyflow'
-          ? 'glassyflow-super'
-          : (configured ?? 'glassyflow-super');
+        : 'glassyflow-super';
     return `?scroll=${encodeURIComponent(scroll)}&timeline=${timeline}`;
   } catch (error) {
     console.error(
@@ -282,8 +280,7 @@ async function openFullscreenWindow(
     await dialog.showMessageBox({
       type: 'warning',
       title: 'Fullscreen window unavailable',
-      message:
-        'Better Lyrics is not loaded. Enable it with the new engine, then try again.',
+      message: 'Better Lyrics is not loaded. Enable it, then try again.',
     });
     return;
   }

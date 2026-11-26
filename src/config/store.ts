@@ -16,6 +16,16 @@ const migrations = {
     // The plugin is gone; a saved key would otherwise make
     // config.plugins.isEnabled('tacet') report true for a missing plugin.
     store.delete('plugins.tacet');
+    // Old engine and GlassyFlow Turbo were removed; drop the obsolete engine key
+    // and normalize legacy scroll modes to Super.
+    store.delete('plugins.better-lyrics.engine');
+    const scrollingMode = store.get('plugins.better-lyrics.scrollingMode');
+    if (
+      scrollingMode === 'glassyflow-turbo' ||
+      scrollingMode === 'glassyflow'
+    ) {
+      store.set('plugins.better-lyrics.scrollingMode', 'glassyflow-super');
+    }
   },
   '>=4.2.0'(store: IStore) {
     // Plugin defaults only reach profiles that never persisted them. Locked
