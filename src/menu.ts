@@ -925,7 +925,7 @@ export const mainMenuTemplate = async (
           label: 'Fullscreen mode',
           submenu: [
             {
-              label: 'Music fullscreen',
+              label: 'OS fullscreen',
               click() {
                 win.webContents.executeJavaScript(
                   `window.dispatchEvent(new CustomEvent(${JSON.stringify(FULLSCREEN_APPLY_MODE_EVENT)}, { detail: 'music' }))`,
@@ -934,7 +934,7 @@ export const mainMenuTemplate = async (
               },
             },
             {
-              label: 'Lyrics fullscreen',
+              label: 'Windowed fullscreen',
               click() {
                 win.webContents.executeJavaScript(
                   `window.dispatchEvent(new CustomEvent(${JSON.stringify(FULLSCREEN_APPLY_MODE_EVENT)}, { detail: 'lyrics' }))`,

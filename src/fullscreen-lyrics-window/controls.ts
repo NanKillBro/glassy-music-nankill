@@ -253,8 +253,8 @@ function openModeMenu(button: HTMLElement): void {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H1v6a1 1 0 002 0V5h4a1 1 0 000-2Zm16 6V3h-6a1 1 0 100 2h4v4a1 1 0 002 0ZM2 14a1 1 0 00-1 1v6h6a1 1 0 000-2H3v-4a1 1 0 00-1-1Zm20 0a1 1 0 00-1 1v4h-4a1 1 0 000 2h6v-6a1 1 0 00-1-1Z"/></svg>
       </span>
       <span class="blfw-mode-copy">
-        <span class="blfw-mode-label">Music fullscreen</span>
-        <span class="blfw-mode-description">YouTube Music's player fullscreen</span>
+        <span class="blfw-mode-label">OS fullscreen</span>
+        <span class="blfw-mode-description">Player fullscreen with OS fullscreen</span>
       </span>
     </button>
     <button class="blfw-mode-item" type="button" role="menuitem" data-mode="lyrics">
@@ -262,8 +262,8 @@ function openModeMenu(button: HTMLElement): void {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 8h6v2H7V8zm0 4h4v2H7v-2zm0 4h7v2H7v-2zm9-9v4.55c-.39-.24-.85-.38-1.34-.38-1.47 0-2.66 1.19-2.66 2.66s1.19 2.66 2.66 2.66 2.66-1.19 2.66-2.66V9h2V7h-3z"/></svg>
       </span>
       <span class="blfw-mode-copy">
-        <span class="blfw-mode-label">Lyrics fullscreen</span>
-        <span class="blfw-mode-description">Lyrics-only view without OS fullscreen</span>
+        <span class="blfw-mode-label">Windowed fullscreen</span>
+        <span class="blfw-mode-description">Player fullscreen without OS fullscreen</span>
       </span>
     </button>
     <div class="blfw-mode-divider"></div>
@@ -273,7 +273,7 @@ function openModeMenu(button: HTMLElement): void {
       </span>
       <span class="blfw-mode-copy">
         <span class="blfw-mode-label">Separate lyrics window</span>
-        <span class="blfw-mode-description">Open lyrics in a dedicated window</span>
+        <span class="blfw-mode-description">Now-playing &amp; lyrics in its own window</span>
       </span>
     </button>
   `;
