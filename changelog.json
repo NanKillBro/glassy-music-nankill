@@ -1,8 +1,51 @@
 {
   "$schema": "./changelog.schema.json",
   "schemaVersion": 1,
-  "updatedAt": "2026-11-16",
+  "updatedAt": "2026-11-28",
   "entries": [
+    {
+      "version": "4.3.0",
+      "tag": "release",
+      "intro": "This is the second release this month! If the last release focused on bug fixes and performance, then this release focuses on more new things!",
+      "sections": [
+        {
+          "title": "🔄 Updates",
+          "items": [
+            "Upstreamed to commit `dbddad1`",
+            "Updated Better Lyrics (New Engine) to commit `f25707e`"
+          ]
+        },
+        {
+          "title": "✨ New Features & UI",
+          "items": [
+            "Added a new 3-dot wave instrument note. ^(1)",
+            "Background lyrics are now hidden and show up with a cool animation. ^(1)",
+            "You can now open a separate lyrics window while keeping the main window on the YTM page.",
+            "Backgrounds that play before the main lyrics now appear on top of them.",
+            "Small performance improvement."
+          ]
+        },
+        {
+          "title": "🐛 Bug Fixes",
+          "items": [
+            "Fixed a lyrics ghosting issue in GlassyFlow when resuming autoscroll or playing the next track."
+          ]
+        },
+        {
+          "title": "📜 Other Changes",
+          "items": [
+            "Removed Better Lyrics (Old Engine).",
+            "Removed GlassyFlow and GlassyFlow Turbo.",
+            "Removed Better Lyrics Tacet.",
+            "Disabled renderer accessibility. ^(2)"
+          ]
+        }
+      ],
+      "footnotes": [
+        "**(1)** You can turn these features off in the Better Lyrics options if you have any problems.",
+        "**(2)** My input method uses AT-SPI, which enables renderer accessibility and causes lagging issues throughout the whole app."
+      ]
+    },
     {
       "version": "4.2.0",
       "tag": "release",
