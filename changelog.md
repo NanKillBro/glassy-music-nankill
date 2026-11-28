@@ -2,7 +2,15 @@
 
 All notable changes to this project will be documented in this file. Dates are displayed in UTC.
 
+#### [v4.3.0](https://github.com/NanKillBro/glassy-music-nankill/compare/v4.2.0...v4.3.0)
+
+- fix: bump deps [`21a5303`](https://github.com/NanKillBro/glassy-music-nankill/commit/21a5303041706d3b9709e31b04c65055f2614258)
+- feat(fullscreen-window): promote lyrics window to core app feature [`c83c814`](https://github.com/NanKillBro/glassy-music-nankill/commit/c83c814d7acdef16aeedb2eda5c8fd3c036bd0aa)
+- chore(tacet): remove unmaintained plugin and submodule [`d5741a3`](https://github.com/NanKillBro/glassy-music-nankill/commit/d5741a3b696fbc8afb5fc6db5309efb972161543)
+
 #### [v4.2.0](https://github.com/NanKillBro/glassy-music-nankill/compare/v4.1.1...v4.2.0)
+
+> 20 November 2026
 
 - Replace node-id3 with music-metadata [`#28`](https://github.com/NanKillBro/glassy-music-nankill/pull/28)
 - feat(crossfade): gapless sample-locked handoff (type 2), default on [`98d6923`](https://github.com/NanKillBro/glassy-music-nankill/commit/98d69231da1d1b219b294ca870fb5de82a726480)
