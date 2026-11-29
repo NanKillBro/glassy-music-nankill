@@ -435,6 +435,23 @@ async function createMainWindow() {
 
   const win = new BrowserWindow(electronWindowSettings);
 
+  win.webContents.setWindowOpenHandler(({ url, frameName }) => {
+    if (url !== 'about:blank' || frameName !== 'blyrics-pip') {
+      return { action: 'allow' };
+    }
+
+    return {
+      action: 'allow',
+      overrideBrowserWindowOptions: {
+        webPreferences: {
+          sandbox: electronWindowSettings.webPreferences?.sandbox ?? true,
+          nodeIntegration: false,
+          contextIsolation: true,
+        },
+      },
+    };
+  });
+
   trackPictureInPictureWindow(win);
 
   await initHook(win);
