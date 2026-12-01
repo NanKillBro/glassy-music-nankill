@@ -620,16 +620,38 @@
       }
     },
     "equalizer": {
-      "description": "Adds an equalizer to the player",
+      "description": "Adds a 10-band graphic equalizer with a live frequency curve to the player",
       "menu": {
+        "auto-preamp": "Auto-preamp (prevent clipping)",
+        "open": "Open Equalizer",
         "presets": {
           "label": "Presets",
           "list": {
-            "bass-booster": "Bass booster"
+            "acoustic": "Acoustic",
+            "bass-booster": "Bass booster",
+            "bass-reducer": "Bass reducer",
+            "electronic": "Electronic",
+            "flat": "Flat",
+            "pop": "Pop",
+            "rock": "Rock",
+            "treble-booster": "Treble booster",
+            "vocal": "Vocal"
           }
-        }
+        },
+        "show-player-bar-control": "Show button in player bar"
       },
-      "name": "Equalizer"
+      "name": "Equalizer",
+      "ui": {
+        "auto-preamp": "Auto-preamp",
+        "auto-preamp-tooltip": "Automatically reduces gain to prevent distortion when boosting bands",
+        "bypass": "Bypass",
+        "close": "Close equalizer",
+        "custom": "Custom",
+        "preamp-off": "Preamp off",
+        "preamp-value": "Preamp {{value}} dB",
+        "reset": "Reset",
+        "reset-band": "Reset band to 0 dB"
+      }
     },
     "exponential-volume": {
       "description": "Makes the volume slider exponential so it's easier to select lower volumes.",
