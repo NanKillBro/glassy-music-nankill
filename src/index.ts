@@ -443,6 +443,7 @@ async function createMainWindow() {
     return {
       action: 'allow',
       overrideBrowserWindowOptions: {
+        frame: false,
         webPreferences: {
           sandbox: electronWindowSettings.webPreferences?.sandbox ?? true,
           nodeIntegration: false,
