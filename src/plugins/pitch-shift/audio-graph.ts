@@ -1,14 +1,14 @@
+import {
+  AUDIO_LINE_PRIORITY,
+  insertLineNode,
+  isAuxFeedActive,
+  removeLineNode,
+} from '@/utils/audio-line';
+
 import workletSource from './pitch-worklet.js?raw';
 
 const PROCESSOR_NAME = 'pitch-shift-processor';
-
-const lazySafeTry = (...fns: (() => void)[]) => {
-  for (const fn of fns) {
-    try {
-      fn();
-    } catch {}
-  }
-};
+const LINE_NODE_ID = 'pitch-shift';
 
 /**
  * The worklet ships as an inlined string rather than an emitted chunk: the renderer
@@ -87,7 +87,7 @@ export class PitchAudioGraph {
     // but the buffers hold pre-seek audio that would burst out on resume.
     const current = this.connected.get(source);
     if (current && current === this.node) {
-      this.flush();
+      if (!isAuxFeedActive(source)) this.flush();
       return true;
     }
 
@@ -121,43 +121,33 @@ export class PitchAudioGraph {
     this.applySemitones();
     this.setPhaseLocking(this.phaseLocking);
 
-    if (current) {
-      lazySafeTry(
-        () => source.disconnect(current),
-        () => current.disconnect(audioContext.destination),
-      );
-    } else {
-      lazySafeTry(() => source.disconnect(audioContext.destination));
-    }
-
-    try {
-      source.connect(node);
-      node.connect(audioContext.destination);
-      this.connected.set(source, node);
-      return true;
-    } catch (error) {
-      console.error('[pitch-shift] could not insert the worklet node', error);
-      // Put the audio back rather than leaving the user in silence.
-      lazySafeTry(() => source.connect(audioContext.destination));
+    if (
+      !insertLineNode(
+        audioContext,
+        source,
+        LINE_NODE_ID,
+        node,
+        AUDIO_LINE_PRIORITY.pitchShift,
+      )
+    ) {
+      console.error('[pitch-shift] could not insert the worklet node');
       this.node = null;
       return false;
     }
+
+    this.connected.set(source, node);
+    return true;
   }
 
-  /** Restore the direct source → destination line renderer.ts set up. */
+  /** Remove the worklet node from the shared audio line. */
   detach(): boolean {
     const source = this.lastSource;
     const audioContext = this.lastContext;
     if (!(source && audioContext)) return false;
 
-    const current = this.connected.get(source);
-    if (!current) return false;
+    if (!this.connected.get(source)) return false;
 
-    lazySafeTry(
-      () => source.connect(audioContext.destination),
-      () => source.disconnect(current),
-      () => current.disconnect(audioContext.destination),
-    );
+    if (!removeLineNode(audioContext, source, LINE_NODE_ID)) return false;
     this.connected.delete(source);
     this.node = null;
     return true;

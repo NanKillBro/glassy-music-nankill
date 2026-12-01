@@ -659,12 +659,21 @@ export class Type2Engine {
     this.startInAt = inAt;
     this.headDuration = to.head.duration;
 
+    // Route decoded buffers into the shared effects bus when graph mode is active
+    // so pitch-shift, equalizer, and audio-compressor stay seamless across swaps.
+    const outputTarget: AudioNode =
+      (opts.useGraph ? this.graph.getEffectsBus() : null) ??
+      context.destination;
+    if (outputTarget !== context.destination) {
+      this.graph.setAuxFeedActive(true);
+    }
+
     // 1. The outgoing copy takes over, sample-locked
     const sourceA = context.createBufferSource();
     sourceA.buffer = from.tail;
     const gainA = context.createGain();
     gainA.gain.value = 0;
-    sourceA.connect(gainA).connect(context.destination);
+    sourceA.connect(gainA).connect(outputTarget);
     sourceA.start(startAt, offsetInTail);
     sourceA.onended = () => {
       if (this.swapSource === sourceA) this.stopSwapNodes();
@@ -710,7 +719,7 @@ export class Type2Engine {
     sourceB.buffer = to.head;
     const gainB = context.createGain();
     gainB.gain.value = 0;
-    sourceB.connect(gainB).connect(context.destination);
+    sourceB.connect(gainB).connect(outputTarget);
     sourceB.start(inAt);
     gainB.gain.setValueAtTime(0, inAt);
     gainB.gain.setValueCurveAtTime(
@@ -910,6 +919,7 @@ export class Type2Engine {
         this.log.warn(
           '[Type2] Hand-over completion callback missed; finalizing.',
         );
+        this.graph.setAuxFeedActive(false);
         this.active = false;
         opts.onHandoverDone();
       });
@@ -931,6 +941,7 @@ export class Type2Engine {
       );
       this.at(now + HANDOVER_S, () => {
         if (!this.active) return;
+        this.graph.setAuxFeedActive(false);
         this.graph.rampTo(1, remainingMs, opts.fadeScaling, () => {
           this.active = false;
           opts.onHandoverDone();
@@ -1026,6 +1037,7 @@ export class Type2Engine {
     this.stopSwapNodes();
     this.stopInNodes();
     this.stopCancel();
+    this.graph.setAuxFeedActive(false);
     this.active = false;
     this.advanced = false;
     this.handedOver = false;

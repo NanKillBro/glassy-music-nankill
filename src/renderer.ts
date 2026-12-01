@@ -5,6 +5,7 @@ import 'mdui';
 
 import { setupFullscreenControls } from '@/fullscreen-lyrics-window/controls';
 import { loadI18n, setLanguage, t as i18t } from '@/i18n';
+import { registerMediaSource } from '@/utils/audio-line';
 import {
   defaultTrustedTypePolicy,
   registerWindowDefaultTrustedTypePolicy,
@@ -370,6 +371,7 @@ async function onApiLoaded() {
   const audioContext = new AudioContext();
   const audioSource = audioContext.createMediaElementSource(video);
   audioSource.connect(audioContext.destination);
+  registerMediaSource(video, audioSource);
 
   // Expose the audio bus for extensions that need to share the player's audio graph
   window.__blyricsAudio = {

@@ -1,8 +1,12 @@
 import {
+  AUDIO_LINE_PRIORITY,
+  getOrCreateEffectsBus,
   getOrCreateMediaSource,
   insertLineNode,
   registerMediaSource,
+  removeEffectsBus,
   removeLineNode,
+  setAuxFeedActive,
 } from '@/utils/audio-line';
 
 import { createFadeScale, type VolumeScale } from './fader';
@@ -81,7 +85,6 @@ export type CrossfadeSwapCallback = (
 export class CrossfadeAudioGraph {
   private context: AudioContext | null = null;
   private claimState: CrossfadeClaim | null = null;
-  private disabled = false;
   private disposed = false;
   private transitionActive = false;
   private swapCallback: CrossfadeSwapCallback | null = null;
@@ -91,42 +94,9 @@ export class CrossfadeAudioGraph {
   private rampTimer: number | null = null;
   private rampToken = 0;
 
-  /**
-   * Async setup, called once from the plugin's onPlayerApiReady:
-   * step-aside checks and registry seeding. When a graph-rerouting plugin
-   * (audio-compressor / equalizer / pitch-shift) is enabled, the graph
-   * permanently disables itself for the session — splicing a second chain
-   * into a graph those plugins own could produce parallel audio paths —
-   * and the plugin uses its element-mode defenses throughout.
-   */
-  async init(): Promise<void> {
-    if (this.disposed) return;
-    const steppingAsideFor = [
-      'audio-compressor',
-      'equalizer',
-      'pitch-shift',
-    ] as const;
-    for (const pluginId of steppingAsideFor) {
-      let enabled = false;
-      try {
-        enabled = await window.mainConfig.plugins.isEnabled(pluginId);
-      } catch (err) {
-        console.warn(
-          `[CrossfadeGraph] could not check whether plugin '${pluginId}' is enabled`,
-          err,
-        );
-      }
-      if (enabled) {
-        this.disabled = true;
-        console.info(`[CrossfadeGraph] stepping aside: ${pluginId} enabled`);
-        return;
-      }
-    }
-    // stop() may have landed while the awaits above were in flight.
-    if (this.disposed) return;
+  init(): Promise<void> {
+    if (this.disposed) return Promise.resolve();
 
-    // Seed the registry from the shared bus renderer.ts publishes: its
-    // source is the one capture the player <video> will ever have.
     const bus = window.__blyricsAudio;
     if (bus) {
       this.context = bus.context;
@@ -137,6 +107,7 @@ export class CrossfadeAudioGraph {
     this.observer = new MutationObserver(this.onDomChange);
     this.anchorObserver();
     this.watchdogTimer = window.setInterval(this.onDomChange, 2000);
+    return Promise.resolve();
   }
 
   /**
@@ -147,14 +118,22 @@ export class CrossfadeAudioGraph {
    * disturbed.
    */
   claim(video: HTMLVideoElement): boolean {
-    if (this.disposed || this.disabled || !this.context) return false;
+    if (this.disposed || !this.context) return false;
     const current = this.claimState;
     if (current?.video === video) return true;
     try {
       const source = getOrCreateMediaSource(video, this.context);
       const gain = this.context.createGain();
       gain.gain.value = 1;
-      if (!insertLineNode(this.context, source, LINE_NODE_ID, gain)) {
+      if (
+        !insertLineNode(
+          this.context,
+          source,
+          LINE_NODE_ID,
+          gain,
+          AUDIO_LINE_PRIORITY.crossfade,
+        )
+      ) {
         return false;
       }
       this.claimState = { video, source, gain };
@@ -163,6 +142,8 @@ export class CrossfadeAudioGraph {
         // produce audio; drop its node from that (now dead) line for
         // tidiness. Failures are irrelevant — the line belongs to a
         // detached element.
+        setAuxFeedActive(current.source, false);
+        removeEffectsBus(this.context, current.source);
         removeLineNode(this.context, current.source, LINE_NODE_ID);
       }
       return true;
@@ -173,6 +154,17 @@ export class CrossfadeAudioGraph {
       );
       return false;
     }
+  }
+
+  /** Shared bus before pitch-shift / equalizer / compressor for Type 2 buffers. */
+  getEffectsBus(): AudioNode | null {
+    if (this.disposed || !this.context || !this.claimState) return null;
+    return getOrCreateEffectsBus(this.context, this.claimState.source);
+  }
+
+  setAuxFeedActive(active: boolean): void {
+    if (!this.claimState) return;
+    setAuxFeedActive(this.claimState.source, active);
   }
 
   /** True while `video` is the element the current claim was made for. */
@@ -365,6 +357,8 @@ export class CrossfadeAudioGraph {
           err,
         );
       }
+      setAuxFeedActive(current.source, false);
+      removeEffectsBus(this.context, current.source);
       removeLineNode(this.context, current.source, LINE_NODE_ID);
     }
     this.claimState = null;
@@ -381,7 +375,7 @@ export class CrossfadeAudioGraph {
   }
 
   private onAudioCanPlay = (event: Event) => {
-    if (this.disposed || this.disabled) return;
+    if (this.disposed) return;
     const { audioContext, audioSource, video } = (
       event as CustomEvent<Compressor>
     ).detail;
@@ -410,7 +404,7 @@ export class CrossfadeAudioGraph {
   };
 
   private onDomChange = () => {
-    if (this.disposed || this.disabled) return;
+    if (this.disposed) return;
     if (
       this.observedContainer === null ||
       this.observedContainer === document.body ||

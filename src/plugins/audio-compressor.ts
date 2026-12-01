@@ -1,14 +1,14 @@
 import { t } from '@/i18n';
 import { type MusicPlayer } from '@/types/music-player';
 import { createPlugin } from '@/utils';
+import {
+  AUDIO_LINE_PRIORITY,
+  insertLineNode,
+  registerMediaSource,
+  removeLineNode,
+} from '@/utils/audio-line';
 
-const lazySafeTry = (...fns: (() => void)[]) => {
-  for (const fn of fns) {
-    try {
-      fn();
-    } catch {}
-  }
-};
+const LINE_NODE_ID = 'audio-compressor';
 
 const createCompressorNode = (
   audioContext: AudioContext,
@@ -42,42 +42,33 @@ class Storage {
     const current = this.connected.get(source);
     if (current === compressor) return false;
 
+    if (
+      !insertLineNode(
+        audioContext,
+        source,
+        LINE_NODE_ID,
+        compressor,
+        AUDIO_LINE_PRIORITY.audioCompressor,
+      )
+    ) {
+      console.error('connectToCompressor failed');
+      return false;
+    }
+
     this.lastSource = source;
     this.lastContext = audioContext;
     this.lastCompressor = compressor;
-
-    if (current) {
-      lazySafeTry(
-        () => source.disconnect(current),
-        () => current.disconnect(audioContext.destination),
-      );
-    } else {
-      lazySafeTry(() => source.disconnect(audioContext.destination));
-    }
-
-    try {
-      source.connect(compressor);
-      compressor.connect(audioContext.destination);
-      this.connected.set(source, compressor);
-      return true;
-    } catch (error) {
-      console.error('connectToCompressor failed', error);
-      return false;
-    }
+    this.connected.set(source, compressor);
+    return true;
   };
 
   disconnectCompressor = (): boolean => {
     const source = this.lastSource;
     const audioContext = this.lastContext;
     if (!(source && audioContext)) return false;
-    const current = this.connected.get(source);
-    if (!current) return false;
+    if (!this.connected.get(source)) return false;
 
-    lazySafeTry(
-      () => source.connect(audioContext.destination),
-      () => source.disconnect(current),
-      () => current.disconnect(audioContext.destination),
-    );
+    if (!removeLineNode(audioContext, source, LINE_NODE_ID)) return false;
     this.connected.delete(source);
     return true;
   };
@@ -85,9 +76,21 @@ class Storage {
 
 const storage = new Storage();
 
+const attachFromBus = (): boolean => {
+  const bus = window.__blyricsAudio;
+  if (!bus) return false;
+  registerMediaSource(bus.element, bus.source);
+  const compressor =
+    storage.lastContext === bus.context && storage.lastCompressor
+      ? storage.lastCompressor
+      : createCompressorNode(bus.context);
+  return storage.connectToCompressor(bus.source, bus.context, compressor);
+};
+
 const audioCanPlayHandler = ({
-  detail: { audioSource, audioContext },
+  detail: { audioSource, audioContext, video },
 }: CustomEvent<Compressor>) => {
+  if (video) registerMediaSource(video, audioSource);
   storage.connectToCompressor(
     audioSource,
     audioContext,
@@ -118,6 +121,9 @@ export default createPlugin({
 
   renderer: {
     onPlayerApiReady(playerApi) {
+      if (!storage.lastContext) {
+        attachFromBus();
+      }
       ensureAudioContextLoad(playerApi);
     },
 
@@ -125,11 +131,15 @@ export default createPlugin({
       document.addEventListener('peard:audio-can-play', audioCanPlayHandler, {
         passive: true,
       });
-      storage.connectToCompressor(
-        storage.lastSource,
-        storage.lastContext,
-        storage.lastCompressor,
-      );
+      if (storage.lastSource) {
+        storage.connectToCompressor(
+          storage.lastSource,
+          storage.lastContext,
+          storage.lastCompressor,
+        );
+      } else {
+        attachFromBus();
+      }
     },
 
     stop() {

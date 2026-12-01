@@ -1,6 +1,7 @@
 import { t } from '@/i18n';
 import { createPlugin } from '@/utils';
 import {
+  AUDIO_LINE_PRIORITY,
   getOrCreateMediaSource,
   insertLineNode,
   registerMediaSource,
@@ -822,6 +823,7 @@ function superviseSmoothTransitions(
           audioSource,
           'smooth-transitions',
           gainNode,
+          AUDIO_LINE_PRIORITY.smoothTransitions,
         )
       ) {
         console.error(
@@ -1110,22 +1112,6 @@ export default createPlugin<
       // delayed or double-faded.
       const crossfadeActive =
         await window.mainConfig.plugins.isEnabled('crossfade');
-      // The audio-compressor plugin also reroutes the shared Web Audio
-      // graph (source -> compressor -> destination). Inserting a gain
-      // node into the same graph independently could race it and produce
-      // duplicate/parallel audio paths, so step aside there too rather
-      // than risk it - no fallback path exists to fall back to anymore.
-      const audioCompressorActive =
-        await window.mainConfig.plugins.isEnabled('audio-compressor');
-      if (audioCompressorActive) return;
-      // Equalizer hangs its filters off the same source
-      // (source -> biquad -> destination) without removing the direct
-      // source -> destination edge. Splicing a gain node into that edge
-      // only attenuates one of the two parallel paths, so a "fade to
-      // silence" would leave the filtered path audible. Step aside.
-      const equalizerActive =
-        await window.mainConfig.plugins.isEnabled('equalizer');
-      if (equalizerActive) return;
       if (generation !== this.setupGeneration) return;
       this.cleanup = superviseSmoothTransitions(
         api,

@@ -1,38 +1,40 @@
 /**
- * Shared owner of the Web Audio line that carries the player <video>'s
- * audio from its MediaElementAudioSourceNode to the AudioContext
- * destination.
+ * Shared owner of the Web Audio line carrying the player <video>'s audio from
+ * its single MediaElementAudioSourceNode to AudioContext.destination.
  *
- * Chromium permits exactly one MediaElementAudioSourceNode per media
- * element: a second createMediaElementSource on the same element throws
- * InvalidStateError, and an existing capture can never be undone or
- * transferred. renderer.ts has already spent the player video's single
- * capture (exposed as window.__blyricsAudio), so any plugin that wants to
- * splice nodes into the player's audio path must reuse that source and
- * coordinate its wiring with everyone else's. This module is that
- * coordination point: an ordered, per-source chain of nodes between the
- * source and the destination, inserted and removed by stable plugin id.
- *
- * Sources enter the registry in two ways:
- * - renderer.ts's own source, seeded via registerMediaSource (smooth-
- *   transitions does this on peard:audio-can-play; crossfade's audio graph
- *   does it from window.__blyricsAudio), and
- * - sources created here by getOrCreateMediaSource for replacement
- *   elements (e.g. after sleep/wake), which register atomically so a
- *   later claim by another plugin reuses them instead of throwing.
- *
- * Migration scope: crossfade and smooth-transitions only. The other
- * graph-rerouting plugins (audio-compressor, equalizer, pitch-shift) keep
- * their own wiring and step-aside policies; while they are enabled the
- * line cannot be claimed by these two, and callers fall back to their
- * element-mode defenses.
+ * Plugins splice single nodes or { input, output } segments by stable id,
+ * ordered by canonical DSP priority so output faders always stay post-effects.
  */
 
+export type AudioLineSegment = {
+  input: AudioNode;
+  output: AudioNode;
+};
+
+export type AudioLineEntry = AudioNode | AudioLineSegment;
+
+export const AUDIO_LINE_PRIORITY = {
+  crossfade: 5,
+  effectsBus: 8,
+  pitchShift: 10,
+  equalizer: 20,
+  audioCompressor: 30,
+  smoothTransitions: 80,
+} as const;
+
+const DEFAULT_LINE_PRIORITY = 50;
+const EFFECTS_BUS_ID = 'effects-bus';
+
+type LineEntry = {
+  id: string;
+  priority: number;
+  segment: AudioLineSegment;
+};
+
 type LineState = {
-  /** Insertion order of the registered ids. */
-  order: string[];
-  /** The node each id contributes to the chain. */
-  nodes: Map<string, AudioNode>;
+  entries: LineEntry[];
+  effectsBus: GainNode | null;
+  auxFeedActive: boolean;
 };
 
 const lineStates = new WeakMap<MediaElementAudioSourceNode, LineState>();
@@ -41,22 +43,21 @@ const elementSources = new WeakMap<
   MediaElementAudioSourceNode
 >();
 
+const isAudioLineSegment = (entry: AudioLineEntry): entry is AudioLineSegment =>
+  'input' in entry && 'output' in entry && !('connect' in entry);
+
+const normalizeEntry = (entry: AudioLineEntry): AudioLineSegment =>
+  isAudioLineSegment(entry) ? entry : { input: entry, output: entry };
+
 const getState = (source: MediaElementAudioSourceNode): LineState => {
   let state = lineStates.get(source);
   if (!state) {
-    state = { order: [], nodes: new Map() };
+    state = { entries: [], effectsBus: null, auxFeedActive: false };
     lineStates.set(source, state);
   }
   return state;
 };
 
-/**
- * Seeds the registry with a source that was already created for `video`
- * (renderer.ts's own capture). Idempotent: the first registration for an
- * element always wins, which is consistent with the one-source-per-element
- * rule — the only source that can ever exist for the element is the one
- * already registered.
- */
 export const registerMediaSource = (
   video: HTMLVideoElement,
   source: MediaElementAudioSourceNode,
@@ -66,12 +67,6 @@ export const registerMediaSource = (
   }
 };
 
-/**
- * Returns the registered source for `video`, creating (and registering)
- * it first when none exists. Throws the DOM InvalidStateError when the
- * element's single capture was already spent by someone outside this
- * module — callers must try/catch and fall back.
- */
 export const getOrCreateMediaSource = (
   video: HTMLVideoElement,
   context: AudioContext,
@@ -83,25 +78,12 @@ export const getOrCreateMediaSource = (
   return source;
 };
 
-/**
- * Appends `node` to the ordered chain for `source` under `id`.
- *
- * Inserting an id that is already present replaces the old node in place
- * (same-id re-insert), which is how a plugin re-wires after a re-claim
- * without piling stale nodes into the graph. The tail of the chain always
- * connects to the context destination; the source→destination edge
- * renderer.ts installed is removed by the first successful insert.
- *
- * Every step is wrapped so that a throw leaves the existing line exactly
- * as it was: new edges are created first and the edges they bypass are
- * only disconnected once both connects succeeded. Returns false on any
- * failure.
- */
 export const insertLineNode = (
   context: AudioContext,
   source: MediaElementAudioSourceNode,
   id: string,
-  node: AudioNode,
+  entry: AudioLineEntry,
+  priority: number = DEFAULT_LINE_PRIORITY,
 ): boolean => {
   let state: LineState;
   try {
@@ -110,95 +92,112 @@ export const insertLineNode = (
     return false;
   }
 
-  const existingIndex = state.order.indexOf(id);
-  if (existingIndex !== -1 && state.nodes.get(id) === node) {
-    return true;
-  }
-
+  const segment = normalizeEntry(entry);
+  const existingIndex = state.entries.findIndex((item) => item.id === id);
   const destination = context.destination;
 
   try {
     if (existingIndex === -1) {
-      // Append after the current tail — the source itself while the
-      // chain is still empty.
-      const tailNode =
-        state.order.length > 0
-          ? state.nodes.get(state.order[state.order.length - 1])
-          : undefined;
-      const tail: AudioNode = tailNode ?? source;
-      node.connect(destination);
+      let insertAt = state.entries.length;
+      for (let i = 0; i < state.entries.length; i++) {
+        if (state.entries[i].priority > priority) {
+          insertAt = i;
+          break;
+        }
+      }
+
+      const previous: AudioNode =
+        insertAt > 0 ? state.entries[insertAt - 1].segment.output : source;
+      const next: AudioNode =
+        insertAt < state.entries.length
+          ? state.entries[insertAt].segment.input
+          : destination;
+
+      segment.output.connect(next);
       try {
-        tail.connect(node);
+        previous.connect(segment.input);
       } catch {
         try {
-          node.disconnect(destination);
+          segment.output.disconnect(next);
         } catch {
           // already detached
         }
         return false;
       }
       try {
-        // The bypassed edge may not exist — a source created here for a
-        // replacement element starts unconnected.
-        tail.disconnect(destination);
+        // Bypassed edge may not exist on a newly created replacement source.
+        previous.disconnect(next);
       } catch {
         // nothing to remove
       }
-      state.order.push(id);
-      state.nodes.set(id, node);
+      state.entries.splice(insertAt, 0, { id, priority, segment });
       return true;
     }
 
-    // Same-id replace: splice the new node into the old one's position.
-    const oldNode = state.nodes.get(id);
-    if (!oldNode) return false;
-    const previousNode =
+    const existing = state.entries[existingIndex];
+    if (existing.priority !== priority) {
+      if (!removeLineNode(context, source, id)) return false;
+      return insertLineNode(context, source, id, segment, priority);
+    }
+
+    const oldSegment = existing.segment;
+    if (
+      oldSegment.input === segment.input &&
+      oldSegment.output === segment.output
+    ) {
+      return true;
+    }
+
+    const previous: AudioNode =
       existingIndex > 0
-        ? state.nodes.get(state.order[existingIndex - 1])
-        : undefined;
-    const previous: AudioNode = previousNode ?? source;
-    const nextNode =
-      existingIndex < state.order.length - 1
-        ? state.nodes.get(state.order[existingIndex + 1])
-        : undefined;
-    const next: AudioNode = nextNode ?? destination;
-    node.connect(next);
-    try {
-      previous.connect(node);
-    } catch {
+        ? state.entries[existingIndex - 1].segment.output
+        : source;
+    const next: AudioNode =
+      existingIndex < state.entries.length - 1
+        ? state.entries[existingIndex + 1].segment.input
+        : destination;
+
+    const outputChanged = oldSegment.output !== segment.output;
+    const inputChanged = oldSegment.input !== segment.input;
+
+    if (outputChanged) {
+      segment.output.connect(next);
+    }
+    if (inputChanged) {
       try {
-        node.disconnect(next);
+        previous.connect(segment.input);
       } catch {
-        // already detached
+        if (outputChanged) {
+          try {
+            segment.output.disconnect(next);
+          } catch {
+            // already detached
+          }
+        }
+        return false;
       }
-      return false;
     }
-    try {
-      previous.disconnect(oldNode);
-    } catch {
-      // nothing to remove
+    if (inputChanged) {
+      try {
+        previous.disconnect(oldSegment.input);
+      } catch {
+        // nothing to remove
+      }
     }
-    try {
-      oldNode.disconnect();
-    } catch {
-      // nothing to remove
+    if (outputChanged) {
+      try {
+        oldSegment.output.disconnect(next);
+      } catch {
+        // nothing to remove
+      }
     }
-    state.nodes.set(id, node);
+    existing.segment = segment;
     return true;
   } catch {
     return false;
   }
 };
 
-/**
- * Removes the node registered for `id` from the chain for `source`,
- * reconnecting its predecessor directly to its successor — or the
- * destination; or, when the chain empties, restoring the direct
- * source→destination line. Idempotent: removing an id that is not
- * inserted succeeds without touching anything. Returns false only when
- * the bypass edge could not be created, in which case the previous line
- * (through the node) is left fully intact.
- */
 export const removeLineNode = (
   context: AudioContext,
   source: MediaElementAudioSourceNode,
@@ -206,20 +205,16 @@ export const removeLineNode = (
 ): boolean => {
   const state = lineStates.get(source);
   if (!state) return true;
-  const index = state.order.indexOf(id);
+  const index = state.entries.findIndex((item) => item.id === id);
   if (index === -1) return true;
 
-  const node = state.nodes.get(id);
-  if (!node) return true;
-
-  const previousNode =
-    index > 0 ? state.nodes.get(state.order[index - 1]) : undefined;
-  const previous: AudioNode = previousNode ?? source;
-  const nextNode =
-    index < state.order.length - 1
-      ? state.nodes.get(state.order[index + 1])
-      : undefined;
-  const next: AudioNode = nextNode ?? context.destination;
+  const { segment } = state.entries[index];
+  const previous: AudioNode =
+    index > 0 ? state.entries[index - 1].segment.output : source;
+  const next: AudioNode =
+    index < state.entries.length - 1
+      ? state.entries[index + 1].segment.input
+      : context.destination;
 
   try {
     previous.connect(next);
@@ -227,16 +222,82 @@ export const removeLineNode = (
     return false;
   }
   try {
-    previous.disconnect(node);
+    previous.disconnect(segment.input);
   } catch {
     // nothing to remove
   }
   try {
-    node.disconnect();
+    segment.output.disconnect(next);
   } catch {
     // nothing to remove
   }
-  state.order.splice(index, 1);
-  state.nodes.delete(id);
+  state.entries.splice(index, 1);
+  if (id === EFFECTS_BUS_ID) {
+    state.effectsBus = null;
+  }
   return true;
+};
+
+/**
+ * Returns a shared unity GainNode spliced just before the effects stages
+ * (pitch-shift -> equalizer -> audio-compressor -> smooth-transitions) so
+ * auxiliary Web Audio sources like Crossfade Type 2 pass through the same
+ * effects chain as the player <video>.
+ */
+export const getOrCreateEffectsBus = (
+  context: AudioContext,
+  source: MediaElementAudioSourceNode,
+): GainNode | null => {
+  let state: LineState;
+  try {
+    state = getState(source);
+  } catch {
+    return null;
+  }
+  if (state.effectsBus) return state.effectsBus;
+
+  try {
+    const bus = context.createGain();
+    bus.gain.value = 1;
+    if (
+      !insertLineNode(
+        context,
+        source,
+        EFFECTS_BUS_ID,
+        bus,
+        AUDIO_LINE_PRIORITY.effectsBus,
+      )
+    ) {
+      return null;
+    }
+    state.effectsBus = bus;
+    return bus;
+  } catch {
+    return null;
+  }
+};
+
+export const removeEffectsBus = (
+  context: AudioContext,
+  source: MediaElementAudioSourceNode,
+): boolean => {
+  const state = lineStates.get(source);
+  if (state) state.auxFeedActive = false;
+  return removeLineNode(context, source, EFFECTS_BUS_ID);
+};
+
+export const setAuxFeedActive = (
+  source: MediaElementAudioSourceNode | null,
+  active: boolean,
+): void => {
+  if (!source) return;
+  const state = lineStates.get(source);
+  if (state) state.auxFeedActive = active;
+};
+
+export const isAuxFeedActive = (
+  source: MediaElementAudioSourceNode | null,
+): boolean => {
+  if (!source) return false;
+  return lineStates.get(source)?.auxFeedActive ?? false;
 };

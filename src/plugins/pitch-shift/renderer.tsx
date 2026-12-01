@@ -2,6 +2,7 @@ import { createSignal } from 'solid-js';
 import { render } from 'solid-js/web';
 
 import { t } from '@/i18n';
+import { isAuxFeedActive, registerMediaSource } from '@/utils/audio-line';
 
 import { PitchAudioGraph } from './audio-graph';
 import { PitchControl } from './components/pitch-control';
@@ -122,7 +123,16 @@ const attach = (
   graph.attach(source, audioContext);
 };
 
+const attachFromBus = (): boolean => {
+  const bus = window.__blyricsAudio;
+  if (!bus) return false;
+  registerMediaSource(bus.element, bus.source);
+  attach(bus.source, bus.context);
+  return true;
+};
+
 const onAudioCanPlay = ({ detail }: CustomEvent<Compressor>) => {
+  if (detail.video) registerMediaSource(detail.video, detail.audioSource);
   attach(detail.audioSource, detail.audioContext);
 };
 
@@ -130,7 +140,10 @@ const onAudioCanPlay = ({ detail }: CustomEvent<Compressor>) => {
  * A seek leaves up to ~60 ms of pre-seek audio in the vocoder's buffers, which would
  * play as a burst from the old position before the new audio arrives.
  */
-const onFlushNeeded = () => graph.flush();
+const onFlushNeeded = () => {
+  if (isAuxFeedActive(graph.lastSource)) return;
+  graph.flush();
+};
 
 const mountControl = () => {
   const playerBar = document.querySelector(PLAYER_BAR_SELECTOR);
@@ -185,18 +198,25 @@ export const onRendererStart = async (
   window.addEventListener('keydown', onKeyDown);
 
   // Re-enabled without a track change: splice back into the graph we remembered.
-  if (graph.lastSource) attach(graph.lastSource, graph.lastContext);
+  if (graph.lastSource) {
+    attach(graph.lastSource, graph.lastContext);
+  } else {
+    attachFromBus();
+  }
 
   context.ipc.on(IPC_SET, (value: number) => applySemitones(value));
   context.ipc.on(IPC_NUDGE, (delta: number) => nudgeSemitones(delta));
 };
 
 export const onPlayerApiReady = (playerApi: MusicPlayer) => {
-  // The audio graph only exists once playback has started. audio-compressor.ts
-  // reloads the current track at its current position to force it into being, which
-  // is the established way to pick up an enable that happened mid-song.
+  const attachedFromBus = graph.lastContext ? true : attachFromBus();
   const playerResponse = playerApi.getPlayerResponse();
-  if (playerApi.getPlayerState() === 1 && !graph.lastContext && playerResponse) {
+  if (
+    playerApi.getPlayerState() === 1 &&
+    !attachedFromBus &&
+    !graph.lastContext &&
+    playerResponse
+  ) {
     playerApi.loadVideoById(
       playerResponse.videoDetails.videoId,
       playerApi.getCurrentTime(),
