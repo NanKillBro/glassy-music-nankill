@@ -7,8 +7,10 @@ publish:
 files:
   - '!*'
   - dist
+  - '!dist/main/glassy-native.node'
   - assets
-  - license
+  - LICENSE
+  - NOTICE
   - '!node_modules'
   - 'node_modules/custom-electron-prompt/**'
   - 'node_modules/@ghostery/adblocker-electron-preload/**'
@@ -17,6 +19,7 @@ files:
   - '!node_modules/**/*.ts'
 asarUnpack:
   - assets
+afterPack: tooling/package-native.mjs
 mac:
   identity: null
   target:

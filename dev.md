@@ -1,5 +1,28 @@
 # Developer Guide
 
+## Rust port
+
+This branch uses a Rust Node-API addon for playback command dispatch, track
+metadata, Discord activity, and scrobble scheduling. Electron hosts the YouTube
+Music page, browser extensions, desktop windows, and plugin transports.
+
+Install Rust 1.88 or newer and put Cargo on `PATH` in addition to the Node.js,
+pnpm, and npm prerequisites. `pnpm build` and `pnpm dev` compile the addon for the
+host. For packaging another architecture, install the corresponding Rust target
+and system linker before running the existing distribution command. For example,
+Apple Silicon can package Intel macOS with `rustup target add x86_64-apple-darwin`
+and `pnpm dist:mac`. Linux ARM64 cross-builds also need an ARM64 GNU linker
+configured for `aarch64-unknown-linux-gnu`. Windows uses MSVC for its target.
+
+Run `pnpm test:parity` to replay the live TypeScript adapters against the original
+source at `aa1bff1adb1fc6b04ee96744a74199ccec3a10cb`. Keep that commit available in
+the checkout. `pnpm test` runs the Electron startup test after `pnpm build`.
+
+The migration follows [rust-anything's TypeScript workflow](https://github.com/erkamyaman/rust-anything/blob/e30b26dfdd46e9b455af3b676103573cd2271126/skills/rust-anything/languages/typescript.md),
+using the original as a behavioral reference and porting one boundary at a time.
+Glassy Music's GPLv3 license and Pear Desktop notice apply to this modified
+version. The migration reference is offered under MIT or Apache-2.0.
+
 ## Dev
 
 ```bash

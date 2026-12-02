@@ -17,6 +17,7 @@
     "postinstall": "pnpm install-electron",
     "test": "pnpm playwright test",
     "test:debug": "pnpm cross-env DEBUG=pw:*,-pw:test:protocol playwright test",
+    "test:parity": "node tooling/build-native.mjs && node --test parity/*.test.mjs",
     "sync:extensions": "node tooling/sync-extensions.mjs",
     "prebuild": "pnpm sync:extensions",
     "predev": "pnpm sync:extensions",

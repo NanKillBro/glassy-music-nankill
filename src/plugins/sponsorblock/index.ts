@@ -3,8 +3,6 @@ import is from 'electron-is';
 import { t } from '@/i18n';
 import { createPlugin } from '@/utils';
 
-import { sortSegments } from './segments';
-
 import type { Segment, SkipSegment } from './types';
 import type { GetPlayerResponse } from '@/types/get-player-response';
 
@@ -38,7 +36,7 @@ export default createPlugin({
       'selfpromo',
       'music_offtopic',
     ],
-  } as SponsorBlockPluginConfig,
+  },
   async backend({ getConfig, ipc }) {
     const fetchSegments = async (
       apiURL: string,
@@ -61,7 +59,10 @@ export default createPlugin({
         }
 
         const segments = (await resp.json()) as SkipSegment[];
-        return sortSegments(segments.map((submission) => submission.segment));
+        const { native } = await import('@/native');
+        return native.sortSponsorSegments(
+          segments.map((submission) => submission.segment),
+        );
       } catch (error) {
         if (is.dev()) {
           console.log('error on sponsorblock request:', error);

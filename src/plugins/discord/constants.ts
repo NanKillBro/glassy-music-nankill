@@ -11,11 +11,6 @@ export const PROGRESS_THROTTLE_MS = 15_000;
  */
 export const TIME_UPDATE_DEBOUNCE_MS = 5000;
 /**
- * Filler character for padding short Hangul strings (Discord requires min 2 chars)
- */
-export const HANGUL_FILLER = '\u3164';
-
-/**
  * Enum for keys used in TimerManager.
  */
 export enum TimerKey {

@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { app } from 'electron';
 
+import { native } from '@/native';
 import { getSongControls } from '@/providers/song-controls';
 import {
   registerCallback,
@@ -12,7 +13,7 @@ import {
 } from '@/providers/song-info';
 import { createBackend, LoggerPrefix } from '@/utils';
 
-import { buildCommunityArtistSet, shouldSkipTrack } from './match';
+import { buildCommunityArtistSet } from './match';
 import {
   COMMUNITY_ARTISTS_URL,
   COMMUNITY_CACHE_VERSION,
@@ -257,11 +258,26 @@ const maybeSkip = (window: Electron.BrowserWindow, songInfo: SongInfo) => {
     return;
   }
 
-  const result = shouldSkipTrack(
-    { artist: songInfo.artist, title: songInfo.title },
-    pluginConfig,
-    communityArtistSet,
-  );
+  const normalizeForRust = (value: string) => value.normalize('NFKC');
+  const result = native.shouldSkipAiTrack({
+    artist: normalizeForRust(songInfo.artist),
+    title: normalizeForRust(songInfo.title),
+    allowedArtists: pluginConfig.allowedArtists.map(normalizeForRust),
+    blockedArtists: pluginConfig.blockedArtists.map(normalizeForRust),
+    blockedKeywords: pluginConfig.blockedKeywords.map((keyword) => ({
+      value: normalizeForRust(keyword),
+      matched: keyword,
+    })),
+    blockedSongs: pluginConfig.blockedSongs.map((song) => ({
+      artist: normalizeForRust(song.artist),
+      title: normalizeForRust(song.title),
+      originalArtist: song.artist,
+      originalTitle: song.title,
+    })),
+    communityArtists: [...communityArtistSet],
+    useCommunityList: pluginConfig.useCommunityList,
+    skipCommonKeywords: pluginConfig.skipCommonKeywords,
+  });
 
   if (!result.skip) {
     consecutiveSkips = 0;

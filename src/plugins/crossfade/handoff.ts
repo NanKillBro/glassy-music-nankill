@@ -1,8 +1,28 @@
+Warning: truncated output (original token count: 9685)
+Total output lines: 1144
+
 import { createFadeScale, VolumeFader, type VolumeControllable } from './fader';
 
 import type { CrossfadeAudioGraph } from './audio-graph';
 import type { QueueItem, RepeatMode } from '@/types/datahost-get-state';
 import type { QueueElement } from '@/types/queue';
+
+export type RustCrossfadeCurveBundle = {
+  fadeScaling: string | number;
+  equalPowerIn: number[];
+  equalPowerOut: number[];
+  linearUnit: number[];
+  musicalIn: number[];
+  musicalOut: number[];
+};
+
+let rustCurveBundle: RustCrossfadeCurveBundle | null = null;
+
+export const setRustCrossfadeCurveBundle = (
+  curves: RustCrossfadeCurveBundle | null,
+) => {
+  rustCurveBundle = curves;
+};
 
 /** How much of the end of a track is kept to play the outgoing side. */
 const TAIL_SECONDS = 90;
@@ -282,6 +302,14 @@ interface TrackParts {
 }
 
 export const equalPowerCurve = (peak: number, direction: 'in' | 'out') => {
+  const samples =
+    direction === 'in'
+      ? rustCurveBundle?.equalPowerIn
+      : rustCurveBundle?.equalPowerOut;
+  if (samples) {
+    return Float32Array.from(samples, (sample) => sample * peak);
+  }
+
   const curve = new Float32Array(64);
   for (let i = 0; i < 64; i++) {
     const x = i / 63;
@@ -299,6 +327,17 @@ const musicalCurve = (
   direction: 'in' | 'out',
   fadeScaling: string | number,
 ) => {
+  if (
+    rustCurveBundle &&
+    Object.is(rustCurveBundle.fadeScaling, fadeScaling)
+  ) {
+    const samples =
+      direction === 'in'
+        ? rustCurveBundle.musicalIn
+        : rustCurveBundle.musicalOut;
+    return Float32Array.from(samples, (sample) => sample * peak);
+  }
+
   let scale;
   try {
     scale = createFadeScale(fadeScaling);
@@ -314,6 +353,13 @@ const musicalCurve = (
 };
 
 export const linearCurve = (from: number, to: number) => {
+  if (rustCurveBundle) {
+    return Float32Array.from(
+      rustCurveBundle.linearUnit,
+      (sample) => from + (to - from) * sample,
+    );
+  }
+
   const curve = new Float32Array(64);
   const step = (to - from) / 63;
   let value = from;
@@ -426,198 +472,7 @@ export class Type2Engine {
 
       // decodeAudioData detaches its input, so hand it a private copy
       const decoder = new OfflineAudioContext(2, 1, context.sampleRate);
-      const full = await decoder.decodeAudioData(bytes.slice().buffer);
-      if (token !== this.decodeToken) return null;
-
-      const slice = (from: number, to: number) => {
-        const startFrame = Math.max(0, Math.round(from * full.sampleRate));
-        const endFrame = Math.min(
-          full.length,
-          Math.round(to * full.sampleRate),
-        );
-        const part = new AudioBuffer({
-          numberOfChannels: full.numberOfChannels,
-          length: Math.max(1, endFrame - startFrame),
-          sampleRate: full.sampleRate,
-        });
-        for (let channel = 0; channel < full.numberOfChannels; channel++) {
-          part.copyToChannel(
-            full.getChannelData(channel).subarray(startFrame, endFrame),
-            channel,
-          );
-        }
-        return part;
-      };
-      const parts: TrackParts = {
-        videoId,
-        fullDuration: full.duration,
-        tail: slice(Math.max(0, full.duration - TAIL_SECONDS), full.duration),
-        tailStart: Math.max(0, full.duration - TAIL_SECONDS),
-        head: slice(0, HEAD_SECONDS),
-      };
-      this.cache.set(videoId, parts);
-      while (this.cache.size > 2) {
-        const oldest = this.cache.keys().next().value;
-        if (oldest === undefined) break;
-        this.cache.delete(oldest);
-      }
-      return parts;
-    } catch (err) {
-      this.log.warn(`[Type2] Decode failed for ${videoId}:`, err);
-      return null;
-    }
-  }
-
-  /** Ensures the decoded copy of the playing track exists (its tail side). */
-  ensureCurrent(videoId: string): Promise<boolean> {
-    if (videoId !== this.lastCurrentId) {
-      // The offset is per encode pair; a new song invalidates it
-      this.lastCurrentId = videoId;
-      this.playerOffset = 0;
-      this.lastMeasureAt = 0;
-    }
-    return this.decode(videoId).then(
-      (parts) => parts !== null,
-      () => false,
-    );
-  }
-
-  /** Ensures the decoded copy of the upcoming track exists (its head side). */
-  preloadNext(videoId: string): Promise<boolean> {
-    return this.decode(videoId).then(
-      (parts) => parts !== null,
-      () => false,
-    );
-  }
-
-  /** True when a decoded copy for this track is already in the cache. */
-  hasCopy(videoId: string): boolean {
-    return this.cache.has(videoId);
-  }
-
-  /** The decoded copy's own duration for a cached track, else null. */
-  cachedDuration(videoId: string): number | null {
-    return this.cache.get(videoId)?.fullDuration ?? null;
-  }
-
-  /**
-   * Re-arms alignment after a foreign seek of the (silent) player — YouTube
-   * re-scrubs the element after a track load. Throttled so a seek storm
-   * cannot turn into a seek war with the player.
-   */
-  realign() {
-    if (!this.active || !this.advanced || this.handedOver) return;
-    const context = this.context;
-    if (!context) return;
-    if (context.currentTime < this.realignAfter) return;
-    this.realignAfter = context.currentTime + 0.3;
-    this.log.info(
-      '[Type2] Foreign seek of the player; re-aligning to the copy.',
-    );
-    this.alignSeeks = 0;
-    this.pausedSince = 0;
-  }
-
-  private ensureTap() {
-    if (this.tap) return this.tap;
-    const bus = window.__blyricsAudio;
-    const context = this.getContext();
-    if (!bus || !context) return null;
-    const tap = context.createAnalyser();
-    tap.fftSize = 32768;
-    bus.source.connect(tap);
-    this.tap = tap;
-    return tap;
-  }
-
-  /**
-   * Measures where the player really is: matches the last ~0.7 s it played
-   * against the decoded tail. Returns null when the audio is too quiet or
-   * ambiguous to match.
-   */
-  private measurePlayerOffset(video: HTMLVideoElement, track: TrackParts) {
-    const tap = this.tap;
-    const context = this.context;
-    if (!tap || !context) return null;
-    const capture = new Float32Array(tap.fftSize);
-    tap.getFloatTimeDomainData(capture);
-    const capturedAt = context.currentTime;
-    const reported = video.currentTime;
-    const span = capture.length / track.tail.sampleRate;
-    const expected = reported + this.playerOffset - span - track.tailStart;
-    const found = locateCapture(
-      capture,
-      track.tail,
-      expected - SYNC_SEARCH_SECONDS,
-      expected + SYNC_SEARCH_SECONDS,
-    );
-    if (!found || found.score < SYNC_MIN_SCORE) return null;
-
-    const position = track.tailStart + found.time + span;
-    const offset = position - reported;
-    if (Math.abs(offset) > SYNC_SEARCH_SECONDS) return null;
-    this.playerOffset = offset;
-    return { position, at: capturedAt, score: found.score };
-  }
-
-  /**
-   * Measures the player offset ahead of the trigger (player still clearly
-   * audible), so a value is cached even if the reading at the trigger
-   * moment fails.
-   */
-  maybeMeasure(videoId: string, video: HTMLVideoElement) {
-    if (!this.available() || this.active) return;
-    const track = this.cache.get(videoId);
-    if (!track) return;
-    const now = Date.now();
-    if (
-      this.lastMeasureAt !== 0 &&
-      now - this.lastMeasureAt < MEASURE_EVERY_MS
-    ) {
-      return;
-    }
-    this.lastMeasureAt = now;
-    this.context ??= this.getContext();
-    if (!this.ensureTap()) return;
-    this.measurePlayerOffset(video, track);
-  }
-
-  /**
-   * Starts the type-2 transition. Returns false when any precondition is
-   * missing, in which case the caller falls back to the type-1 handoff.
-   */
-  begin(opts: BeginOptions): boolean {
-    const context = this.getContext();
-    const bus = window.__blyricsAudio;
-    const from = this.cache.get(opts.currentTrackId);
-    const to = this.cache.get(opts.expectedNextId);
-    if (!context || !bus || !from || !to) return false;
-    if (Math.abs(opts.video.playbackRate - 1) > 0.01) return false;
-    if (opts.video.loop) return false;
-
-    this.context = context;
-    this.ensureTap();
-
-    const now = context.currentTime;
-    const startAt = now + START_LEAD;
-    // Where the player really is, read from its audio when possible — and
-    // extrapolated to the copy's start time, which is START_LEAD ahead: the
-    // player keeps playing while the swap is being scheduled, and starting
-    // the copy at the stale position would replay what it just played.
-    const heard = this.measurePlayerOffset(opts.video, from);
-    const rate = opts.video.playbackRate || 1;
-    const leadS = startAt - now;
-    const sinceHeardS = heard ? startAt - heard.at : leadS;
-    const basePosition = heard
-      ? heard.position
-      : opts.video.currentTime + this.playerOffset;
-    const playbackLeadS = sinceHeardS * rate;
-    const position = basePosition + playbackLeadS;
-    this.log.info(
-      `[Type2] Player position ${position.toFixed(3)}s at the swap (correlated: ${heard ? `${(heard.score * 100).toFixed(0)}%` : 'no — offset estimate'})`,
-    );
-
-    const offsetInTail = position - from.tailStart;
+      const full = await…1685 tokens truncated…il = position - from.tailStart;
     const swapEnd = startAt + SWAP_S;
     // The copy plays the stream that was decoded, so its own length is the
     // honest end of the song

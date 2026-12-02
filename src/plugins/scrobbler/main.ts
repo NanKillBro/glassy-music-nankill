@@ -1,8 +1,8 @@
 import { type BrowserWindow } from 'electron';
 
+import { native } from '@/native';
 import {
   registerCallback,
-  MediaType,
   type SongInfo,
   SongInfoEvent,
 } from '@/providers/song-info';
@@ -73,45 +73,34 @@ export const backend = createBackend<
     this.setConfig = setConfig;
 
     registerCallback((songInfo: SongInfo, event) => {
-      if (event === SongInfoEvent.TimeChanged) return;
-      // Set remove the old scrobble timer
-      clearTimeout(scrobbleTimer);
-      if (!songInfo.isPaused) {
-        const configNonnull = this.config!;
-        // Scrobblers normally have no trouble working with official music videos
-        if (
-          !configNonnull.scrobbleOtherMedia &&
-          songInfo.mediaType !== MediaType.Audio &&
-          songInfo.mediaType !== MediaType.OriginalMusicVideo
-        ) {
-          return;
-        }
+      const config = this.config!;
+      const plan = native.scrobblePlan({
+        isTimeChanged: event === SongInfoEvent.TimeChanged,
+        isPaused: Boolean(songInfo.isPaused),
+        scrobbleOtherMedia: Boolean(config.scrobbleOtherMedia),
+        mediaType: songInfo.mediaType,
+        duration: songInfo.songDuration,
+        elapsedSeconds: songInfo.elapsedSeconds ?? 0,
+      });
+      if (plan.clearTimer) clearTimeout(scrobbleTimer);
+      if (!plan.nowPlaying) return;
 
-        // Scrobble when the song is halfway through, or has passed the 4-minute mark
-        const scrobbleTime = Math.min(
-          Math.ceil(songInfo.songDuration / 2),
-          4 * 60,
-        );
-        if (scrobbleTime > (songInfo.elapsedSeconds ?? 0)) {
-          // Scrobble still needs to happen
-          const timeToWait =
-            (scrobbleTime - (songInfo.elapsedSeconds ?? 0)) * 1000;
-          scrobbleTimer = setTimeout(
-            (info, config) => {
-              this.enabledScrobblers.forEach((scrobbler) =>
-                scrobbler.addScrobble(info, config, setConfig),
-              );
-            },
-            timeToWait,
-            songInfo,
-            configNonnull,
-          );
-        }
-
-        this.enabledScrobblers.forEach((scrobbler) =>
-          scrobbler.setNowPlaying(songInfo, configNonnull, setConfig),
+      if (plan.delayMs != null) {
+        scrobbleTimer = setTimeout(
+          (info, scheduledConfig) => {
+            this.enabledScrobblers.forEach((scrobbler) =>
+              scrobbler.addScrobble(info, scheduledConfig, setConfig),
+            );
+          },
+          plan.delayMs,
+          songInfo,
+          config,
         );
       }
+
+      this.enabledScrobblers.forEach((scrobbler) =>
+        scrobbler.setNowPlaying(songInfo, config, setConfig),
+      );
     });
   },
 
