@@ -28,3 +28,6 @@ build_log.txt
 
 .kilo
 .perf
+/native/target/
+/native/bindings/
+/test-results/

@@ -1,0 +1,18 @@
+[package]
+name = "glassy_music_native"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "GPL-3.0-only"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+napi = { version = "3", default-features = false, features = ["napi8", "dyn-symbols"] }
+napi-derive = "3"
+regex = "1"
+
+[build-dependencies]
+napi-build = "2"

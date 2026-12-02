@@ -14,6 +14,7 @@ import Inspect from 'vite-plugin-inspect';
 import viteResolve from 'vite-plugin-resolve';
 import solidPlugin from 'vite-plugin-solid';
 
+import { buildNative } from './tooling/build-native.mjs';
 import { i18nImporter } from './vite-plugins/i18n-importer.mjs';
 import { pluginVirtualModuleGenerator } from './vite-plugins/plugin-importer.mjs';
 import pluginLoader from './vite-plugins/plugin-loader.mjs';
@@ -31,6 +32,16 @@ export default defineConfig(({ mode }) => {
   const mainAndPreloadExcludes = ['electron', 'custom-electron-prompt', ...builtinModules];
   const mainConfig: MainViteConfig = {
     plugins: [
+      {
+        name: 'glassy-rust-addon',
+        generateBundle() {
+          this.emitFile({
+            type: 'asset',
+            fileName: 'glassy-native.node',
+            source: readFileSync(buildNative()),
+          });
+        },
+      },
       pluginLoader('backend'),
       viteResolve({
         'virtual:i18n': i18nImporter(),

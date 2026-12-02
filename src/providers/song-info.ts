@@ -2,6 +2,7 @@ import { Mutex } from 'async-mutex';
 import { type BrowserWindow, ipcMain, nativeImage, net } from 'electron';
 
 import * as config from '@/config';
+import { native } from '@/native';
 
 import type { GetPlayerResponse } from '@/types/get-player-response';
 
@@ -61,12 +62,6 @@ export const getImage = async (src: string): Promise<Electron.NativeImage> => {
 
 export type ArtworkResolution = 'low' | 'medium' | 'high';
 
-const ARTWORK_RESOLUTIONS = {
-  low: { param: '=w320-h320$1', jpg: '/hqdefault.jpg' },
-  medium: { param: '=w544-h544$1', jpg: '/sddefault.jpg' },
-  high: { param: '=w1024-h1024$1', jpg: '/maxresdefault.jpg' },
-} as const;
-
 const handleData = async (
   data: GetPlayerResponse,
   win: Electron.BrowserWindow,
@@ -98,25 +93,52 @@ const handleData = async (
 
   const microformat = data.microformat?.microformatDataRenderer;
   if (microformat) {
+    const metadata = native.normalizeTrackMicroformat({
+      canonicalUrl: microformat.urlCanonical ?? undefined,
+      ownerChannelId:
+        microformat.pageOwnerDetails?.externalChannelId ?? undefined,
+      alternateTitles: microformat.linkAlternates.map(
+        (link) => link.title || '',
+      ),
+    });
     songInfo.uploadDate = microformat.uploadDate;
-    songInfo.url = microformat.urlCanonical?.split('&')[0];
+    songInfo.url = metadata.url;
     songInfo.playlistId =
       URL.parse(microformat.urlCanonical)?.searchParams?.get('list') ?? '';
-    if (microformat.pageOwnerDetails?.externalChannelId) {
-      songInfo.artistUrl = `https://music.\u0079\u006f\u0075\u0074\u0075\u0062\u0065.com/channel/${microformat.pageOwnerDetails.externalChannelId}`;
-    }
+    songInfo.artistUrl = metadata.artistUrl ?? '';
     // Used for options.resumeOnStart
     config.set('url', microformat.urlCanonical);
-    songInfo.alternativeTitle = microformat.linkAlternates.find(
-      (link) => link.title,
-    )?.title;
+    songInfo.alternativeTitle = metadata.alternativeTitle;
     songInfo.tags = Array.isArray(microformat.tags) ? microformat.tags : [];
   }
 
   const { videoDetails } = data;
   if (videoDetails) {
-    songInfo.title = cleanupName(videoDetails.title);
-    songInfo.artist = cleanupName(videoDetails.author);
+    const thumbnailUrl =
+      videoDetails.thumbnail?.thumbnails?.at(-1)?.url ?? undefined;
+    const podcastTrackingCode = data.responseContext?.serviceTrackingParams
+      ?.at(0)
+      ?.params?.find((it) => it.key === 'ipcc')?.value;
+    const metadata = native.normalizeTrackMetadata({
+      title: videoDetails.title || undefined,
+      artist: videoDetails.author || undefined,
+      ownerName: microformat?.pageOwnerDetails?.name || undefined,
+      musicVideoType: videoDetails.musicVideoType ?? undefined,
+      podcastParticipantAsArtist: !!config.get(
+        'options.usePodcastParticipantAsArtist',
+      ),
+      podcastTrackingCode: podcastTrackingCode ?? undefined,
+      thumbnailUrl,
+      artworkResolution: config.get('options.artworkResolution') ?? undefined,
+    });
+    songInfo.title = metadata.title ?? videoDetails.title;
+    songInfo.artist =
+      metadata.artist ??
+      (metadata.useOwnerName
+        ? data.microformat.microformatDataRenderer.pageOwnerDetails.name
+        : videoDetails.author);
+    songInfo.mediaType = metadata.mediaType;
+    songInfo.imageSrc = metadata.imageSrc;
     songInfo.views = Number(videoDetails.viewCount);
     songInfo.songDuration = Number(videoDetails.lengthSeconds);
     songInfo.elapsedSeconds = videoDetails.elapsedSeconds;
@@ -124,58 +146,11 @@ const handleData = async (
     songInfo.videoId = videoDetails.videoId;
     songInfo.album = videoDetails.album; // Will be undefined if video exist
 
-    switch (videoDetails?.musicVideoType) {
-      case 'MUSIC_VIDEO_TYPE_ATV':
-        songInfo.mediaType = MediaType.Audio;
-        break;
-      case 'MUSIC_VIDEO_TYPE_OMV':
-        songInfo.mediaType = MediaType.OriginalMusicVideo;
-        break;
-      case 'MUSIC_VIDEO_TYPE_UGC':
-        songInfo.mediaType = MediaType.UserGeneratedContent;
-        break;
-      case 'MUSIC_VIDEO_TYPE_PODCAST_EPISODE':
-        songInfo.mediaType = MediaType.PodcastEpisode;
-        // HACK: Podcast's participant is not the artist
-        if (!config.get('options.usePodcastParticipantAsArtist')) {
-          songInfo.artist = cleanupName(
-            data.microformat.microformatDataRenderer.pageOwnerDetails.name,
-          );
-        }
-        break;
-      default:
-        songInfo.mediaType = MediaType.OtherVideo;
-        // HACK: This is a workaround for "podcast" types where "musicVideoType" doesn't exist. Google :facepalm:
-        if (
-          !config.get('options.usePodcastParticipantAsArtist') &&
-          (data.responseContext.serviceTrackingParams
-            ?.at(0)
-            ?.params?.find((it) => it.key === 'ipcc')?.value ?? '1') != '0'
-        ) {
-          songInfo.artist = cleanupName(
-            data.microformat.microformatDataRenderer.pageOwnerDetails.name,
-          );
-        }
-        break;
-    }
-
-    const thumbnails = videoDetails.thumbnail?.thumbnails;
-    let imageSrc = thumbnails?.at(-1)?.url?.split('?')?.at(0);
-    if (imageSrc) {
-      const resolution =
-        config.get('options.artworkResolution') ?? 'medium';
-      const target = ARTWORK_RESOLUTIONS[resolution];
-      imageSrc = imageSrc
-        .replace(/=w\d+-h\d+(-\w+)?/, target.param)
-        .replace(/\/(hq720|maxresdefault|hqdefault|sddefault|default)\.jpg/, target.jpg);
-    }
-    songInfo.imageSrc = imageSrc;
-
     if (
       songInfo.imageSrc &&
       !(await net.fetch(songInfo.imageSrc, { method: 'HEAD' })).ok
     ) {
-      songInfo.imageSrc = thumbnails.at(-1)?.url;
+      songInfo.imageSrc = thumbnailUrl;
     }
 
     if (songInfo.imageSrc) songInfo.image = await getImage(songInfo.imageSrc);
@@ -274,32 +249,8 @@ const registerProvider = (win: BrowserWindow) => {
   });
 };
 
-const suffixesToRemove = [
-  // Artist names
-  /\s*(- topic)$/i,
-  /\s*vevo$/i,
-
-  // Video titles
-  /\s*[(|[]official(.*?)[)|\]]/i, // (Official Music Video), [Official Visualizer], etc...
-  /\s*[(|[]((lyrics?|visualizer|audio)\s*(video)?)[)|\]]/i,
-  /\s*[(|[](performance video)[)|\]]/i,
-  /\s*[(|[](clip official)[)|\]]/i,
-  /\s*[(|[](video version)[)|\]]/i,
-  /\s*[(|[](HD|HQ)\s*?(?:audio)?[)|\]]$/i,
-  /\s*[(|[](live)[)|\]]$/i,
-  /\s*[(|[]4K\s*?(?:upgrade)?[)|\]]$/i,
-];
-
 export function cleanupName(name: string): string {
-  if (!name) {
-    return name;
-  }
-
-  for (const suffix of suffixesToRemove) {
-    name = name.replace(suffix, '');
-  }
-
-  return name;
+  return name ? native.cleanupSongName(name) : name;
 }
 
 export const setupSongInfo = registerProvider;

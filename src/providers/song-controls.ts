@@ -1,151 +1,73 @@
-// This is used for to control the songs
 import { type BrowserWindow, ipcMain } from 'electron';
 
-import { LikeType } from '@/types/datahost-get-state';
+import { native } from '@/native';
 
-// see protocol-handler.ts
+// Protocol callers may supply the argument as a one-element array.
 type ArgsType<T> = T | string[] | undefined;
 
-const parseNumberFromArgsType = (args: ArgsType<number>) => {
-  if (typeof args === 'number') {
-    return args;
-  } else if (Array.isArray(args)) {
-    return Number(args[0]);
-  } else {
-    return null;
-  }
-};
-
-const parseBooleanFromArgsType = (args: ArgsType<boolean>) => {
-  if (typeof args === 'boolean') {
-    return args;
-  } else if (Array.isArray(args)) {
-    return args[0] === 'true';
-  } else {
-    return null;
-  }
-};
-
-const parseStringFromArgsType = (args: ArgsType<string>) => {
-  if (typeof args === 'string') {
-    return args;
-  } else if (Array.isArray(args)) {
-    return args[0];
-  } else {
-    return null;
-  }
-};
-
 export const getSongControls = (win: BrowserWindow) => {
+  const dispatch = (command: string, ...args: unknown[]) => {
+    const effect = native.planPlaybackControl(command, args);
+    if (!effect) return;
+
+    if (effect.fullscreen !== undefined) {
+      win.setFullScreen(effect.fullscreen);
+    }
+    if (effect.openSearchBox) {
+      win.webContents.sendInputEvent({ type: 'keyDown', keyCode: '/' });
+    }
+    if (effect.channel) {
+      win.webContents.send(effect.channel, ...effect.args);
+    }
+  };
+
   return {
-    // Playback
-    previous: () => win.webContents.send('peard:previous-video'),
-    next: () => win.webContents.send('peard:next-video'),
-    play: () => win.webContents.send('peard:play'),
-    pause: () => win.webContents.send('peard:pause'),
-    playPause: () => win.webContents.send('peard:toggle-play'),
-    like: () => win.webContents.send('peard:update-like', LikeType.Like),
-    dislike: () => win.webContents.send('peard:update-like', LikeType.Dislike),
-    seekTo: (seconds: ArgsType<number>) => {
-      const secondsNumber = parseNumberFromArgsType(seconds);
-      if (secondsNumber !== null) {
-        win.webContents.send('peard:seek-to', seconds);
-      }
-    },
-    goBack: (seconds: ArgsType<number>) => {
-      const secondsNumber = parseNumberFromArgsType(seconds);
-      if (secondsNumber !== null) {
-        win.webContents.send('peard:seek-by', -secondsNumber);
-      }
-    },
-    goForward: (seconds: ArgsType<number>) => {
-      const secondsNumber = parseNumberFromArgsType(seconds);
-      if (secondsNumber !== null) {
-        win.webContents.send('peard:seek-by', seconds);
-      }
-    },
-    requestShuffleInformation: () => {
-      win.webContents.send('peard:get-shuffle');
-    },
-    shuffle: (enableShuffle?: boolean) =>
-      win.webContents.send('peard:shuffle', enableShuffle),
-    switchRepeat: (n: ArgsType<number> = 1) => {
-      const repeat = parseNumberFromArgsType(n);
-      if (repeat !== null) {
-        win.webContents.send('peard:switch-repeat', n);
-      }
-    },
-    // General
-    setVolume: (volume: ArgsType<number>) => {
-      const volumeNumber = parseNumberFromArgsType(volume);
-      if (volumeNumber !== null) {
-        win.webContents.send('peard:update-volume', volume);
-      }
-    },
-    setFullscreen: (isFullscreen: ArgsType<boolean>) => {
-      const isFullscreenValue = parseBooleanFromArgsType(isFullscreen);
-      if (isFullscreenValue !== null) {
-        win.setFullScreen(isFullscreenValue);
-        win.webContents.send(
-          'peard:click-fullscreen-button',
-          isFullscreenValue,
-        );
-      }
-    },
-    requestFullscreenInformation: () => {
-      win.webContents.send('peard:get-fullscreen');
-    },
-    requestQueueInformation: () => {
-      win.webContents.send('peard:get-queue');
-    },
-    muteUnmute: () => win.webContents.send('peard:toggle-mute'),
-    openSearchBox: () => {
-      win.webContents.sendInputEvent({
-        type: 'keyDown',
-        keyCode: '/',
-      });
-    },
-    // Queue
-    addSongToQueue: (videoId: string, queueInsertPosition: string) => {
-      const videoIdValue = parseStringFromArgsType(videoId);
-      if (videoIdValue === null) return;
-
-      win.webContents.send(
-        'peard:add-to-queue',
-        videoIdValue,
-        queueInsertPosition,
-      );
-    },
-    moveSongInQueue: (
-      fromIndex: ArgsType<number>,
-      toIndex: ArgsType<number>,
-    ) => {
-      const fromIndexValue = parseNumberFromArgsType(fromIndex);
-      const toIndexValue = parseNumberFromArgsType(toIndex);
-      if (fromIndexValue === null || toIndexValue === null) return;
-
-      win.webContents.send('peard:move-in-queue', fromIndexValue, toIndexValue);
-    },
-    removeSongFromQueue: (index: ArgsType<number>) => {
-      const indexValue = parseNumberFromArgsType(index);
-      if (indexValue === null) return;
-
-      win.webContents.send('peard:remove-from-queue', indexValue);
-    },
-    setQueueIndex: (index: ArgsType<number>) => {
-      const indexValue = parseNumberFromArgsType(index);
-      if (indexValue === null) return;
-
-      win.webContents.send('peard:set-queue-index', indexValue);
-    },
-    clearQueue: () => win.webContents.send('peard:clear-queue'),
-
+    previous: () => dispatch('previous'),
+    next: () => dispatch('next'),
+    play: () => dispatch('play'),
+    pause: () => dispatch('pause'),
+    playPause: () => dispatch('playPause'),
+    like: () => dispatch('like'),
+    dislike: () => dispatch('dislike'),
+    seekTo: (seconds: ArgsType<number>) => dispatch('seekTo', seconds),
+    goBack: (seconds: ArgsType<number>) => dispatch('goBack', seconds),
+    goForward: (seconds: ArgsType<number>) => dispatch('goForward', seconds),
+    requestShuffleInformation: () => dispatch('requestShuffleInformation'),
+    shuffle: (enableShuffle?: boolean) => dispatch('shuffle', enableShuffle),
+    switchRepeat: (...[n]: [n?: ArgsType<number>]) =>
+      dispatch('switchRepeat', n),
+    setVolume: (volume: ArgsType<number>) => dispatch('setVolume', volume),
+    setFullscreen: (isFullscreen: ArgsType<boolean>) =>
+      dispatch('setFullscreen', isFullscreen),
+    requestFullscreenInformation: () =>
+      dispatch('requestFullscreenInformation'),
+    requestQueueInformation: () => dispatch('requestQueueInformation'),
+    muteUnmute: () => dispatch('muteUnmute'),
+    openSearchBox: () => dispatch('openSearchBox'),
+    addSongToQueue: (videoId: string, queueInsertPosition: string) =>
+      dispatch('addSongToQueue', videoId, queueInsertPosition),
+    moveSongInQueue: (fromIndex: ArgsType<number>, toIndex: ArgsType<number>) =>
+      dispatch('moveSongInQueue', fromIndex, toIndex),
+    removeSongFromQueue: (index: ArgsType<number>) =>
+      dispatch('removeSongFromQueue', index),
+    setQueueIndex: (index: ArgsType<number>) =>
+      dispatch('setQueueIndex', index),
+    clearQueue: () => dispatch('clearQueue'),
     search: (query: string, params?: string, continuation?: string) =>
       new Promise((resolve) => {
-        ipcMain.once('peard:search-results', (_, result) => {
+        const effect = native.planPlaybackControl('search', [
+          query,
+          params,
+          continuation,
+        ]);
+        if (!effect?.channel || !effect.replyChannel) {
+          throw new Error('Missing search dispatch plan');
+        }
+
+        ipcMain.once(effect.replyChannel, (_, result) => {
           resolve(result as string);
         });
-        win.webContents.send('peard:search', query, params, continuation);
+        win.webContents.send(effect.channel, ...effect.args);
       }),
   };
 };

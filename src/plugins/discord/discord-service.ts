@@ -1,22 +1,16 @@
 import { Client as DiscordClient } from '@xhayper/discord-rpc';
-import { ActivityType } from 'discord-api-types/v10';
 import is from 'electron-is';
 
 import { t } from '@/i18n';
+import { native } from '@/native';
 import { LoggerPrefix } from '@/utils';
 
 import { clientId, PROGRESS_THROTTLE_MS, TimerKey } from './constants';
 import { TimerManager } from './timer-manager';
-import {
-  buildDiscordButtons,
-  padHangulFields,
-  sanitizeActivityText,
-  isSeek,
-} from './utils';
+import { buildDiscordActivity } from './utils';
 
 import type { DiscordPluginConfig } from './index';
 import type { SongInfo } from '@/providers/song-info';
-import type { SetActivity } from '@xhayper/discord-rpc/dist/structures/ClientUser';
 
 // Public API definition for the Discord Service
 export class DiscordService {
@@ -101,70 +95,24 @@ export class DiscordService {
   }
 
   /**
-   * Builds the SetActivity payload for Discord Rich Presence.
-   * @param songInfo - Current song information.
-   * @param config - Plugin configuration.
-   * @returns The SetActivity object.
-   */
-  private buildActivityInfo(
-    songInfo: SongInfo,
-    config: DiscordPluginConfig,
-  ): SetActivity {
-    padHangulFields(songInfo);
-
-    const activityInfo: SetActivity = {
-      type: ActivityType.Listening,
-      statusDisplayType: config.statusDisplayType,
-      details: sanitizeActivityText(
-        songInfo.alternativeTitle ?? songInfo.title,
-      ), // Song title
-      detailsUrl: songInfo.url ?? undefined,
-      state: sanitizeActivityText(songInfo.tags?.at(0) ?? songInfo.artist), // Artist name
-      stateUrl: songInfo.artistUrl,
-      largeImageKey: songInfo.imageSrc ?? undefined,
-      largeImageText: songInfo.album
-        ? sanitizeActivityText(songInfo.album)
-        : undefined,
-      buttons: buildDiscordButtons(config, songInfo),
-    };
-
-    // Handle paused state display
-    if (songInfo.isPaused) {
-      activityInfo.largeImageText = '⏸︎';
-    } else if (
-      !config.hideDurationLeft &&
-      songInfo.songDuration > 0 &&
-      typeof songInfo.elapsedSeconds === 'number'
-    ) {
-      const songStartTime = Date.now() - (songInfo.elapsedSeconds * 1000);
-      activityInfo.startTimestamp = Math.floor(songStartTime / 1000);
-      activityInfo.endTimestamp = Math.floor(
-        (songStartTime + (songInfo.songDuration * 1000)) / 1000,
-      );
-    }
-
-    return activityInfo;
-  }
-
-  /**
    * Sets a timer to clear Discord activity if the music is paused for too long,
    * based on the plugin configuration.
    */
   private setActivityTimeout() {
     this.timerManager.clear(TimerKey.ClearActivity); // Clear any existing timeout
 
-    if (
-      this.lastSongInfo?.isPaused === true && // Music must be paused
-      this.config?.activityTimeoutEnabled && // Timeout must be enabled in config
-      this.config?.activityTimeoutTime && // Timeout duration must be set
-      this.config.activityTimeoutTime > 0 // Timeout duration must be positive
-    ) {
+    const delay = native.discordClearDelay(
+      this.lastSongInfo?.isPaused === true,
+      Boolean(this.config?.activityTimeoutEnabled),
+      this.config?.activityTimeoutTime ?? 0,
+    );
+    if (delay != null) {
       this.timerManager.set(
         TimerKey.ClearActivity,
         () => {
           this.clearActivity();
         },
-        this.config.activityTimeoutTime,
+        delay,
       );
     }
   }
@@ -309,19 +257,21 @@ export class DiscordService {
     const now = Date.now();
     const elapsedSeconds = songInfo.elapsedSeconds ?? 0;
 
-    const songChanged = songInfo.videoId !== this.lastSongInfo?.videoId;
-    const pauseChanged = songInfo.isPaused !== this.lastSongInfo?.isPaused;
-    const seeked =
-      !songChanged &&
-      isSeek(this.lastSongInfo?.elapsedSeconds ?? 0, elapsedSeconds);
+    const update = native.discordUpdate({
+      hasPrevious: this.lastSongInfo !== undefined,
+      songChanged: songInfo.videoId !== this.lastSongInfo?.videoId,
+      pauseChanged: songInfo.isPaused !== this.lastSongInfo?.isPaused,
+      oldElapsedSeconds: this.lastSongInfo?.elapsedSeconds ?? 0,
+      elapsedSeconds,
+      nowMs: now,
+      lastProgressUpdate: this.lastProgressUpdate,
+      throttleMs: PROGRESS_THROTTLE_MS,
+    });
 
-    if (
-      (songChanged || pauseChanged || seeked) &&
-      this.lastSongInfo !== undefined
-    ) {
+    if (update.mode === 'immediate' && this.lastSongInfo) {
       this.timerManager.clear(TimerKey.UpdateTimeout);
 
-      const activityInfo = this.buildActivityInfo(songInfo, this.config);
+      const activityInfo = buildDiscordActivity(songInfo, this.config);
       this.rpc.user
         ?.setActivity(activityInfo)
         .catch((err) =>
@@ -334,10 +284,10 @@ export class DiscordService {
       this.lastProgressUpdate = now;
 
       this.setActivityTimeout();
-    } else if (now - this.lastProgressUpdate > PROGRESS_THROTTLE_MS) {
+    } else if (update.mode === 'throttled') {
       this.timerManager.clear(TimerKey.UpdateTimeout);
 
-      const activityInfo = this.buildActivityInfo(songInfo, this.config);
+      const activityInfo = buildDiscordActivity(songInfo, this.config);
       this.rpc.user
         ?.setActivity(activityInfo)
         .catch((err) =>
@@ -347,8 +297,6 @@ export class DiscordService {
       this.lastProgressUpdate = now;
       this.setActivityTimeout();
     } else {
-      const remainingThrottle =
-        PROGRESS_THROTTLE_MS - (now - this.lastProgressUpdate);
       const songInfoSnapshot = { ...songInfo };
 
       this.timerManager.set(
@@ -359,7 +307,7 @@ export class DiscordService {
             this.lastSongInfo?.isPaused === songInfoSnapshot.isPaused &&
             this.config
           ) {
-            const activityInfo = this.buildActivityInfo(
+            const activityInfo = buildDiscordActivity(
               songInfoSnapshot,
               this.config,
             );
@@ -370,7 +318,7 @@ export class DiscordService {
             this.setActivityTimeout();
           }
         },
-        remainingThrottle,
+        update.delayMs,
       );
     }
     this.lastSongInfo = { ...songInfo };
