@@ -88,6 +88,34 @@ interface NativeAddon {
     duration: number;
     elapsedSeconds: number;
   }): { clearTimer: boolean; nowPlaying: boolean; delayMs?: number | null };
+  shouldSkipAiTrack(input: {
+    artist: string;
+    title: string;
+    allowedArtists: string[];
+    blockedArtists: string[];
+    blockedKeywords: { value: string; matched: string }[];
+    blockedSongs: {
+      artist: string;
+      title: string;
+      originalArtist: string;
+      originalTitle: string;
+    }[];
+    communityArtists: string[];
+    useCommunityList: boolean;
+    skipCommonKeywords: boolean;
+  }): {
+    skip: boolean;
+    matched?: string | null;
+    reason?: string | null;
+  };
+  sortSponsorSegments(segments: [number, number][]): [number, number][];
+  crossfadeEqualPowerCurve(peak: number, direction: 'in' | 'out'): number[];
+  crossfadeLinearCurve(from: number, to: number): number[];
+  crossfadeMusicalCurve(
+    peak: number,
+    direction: 'in' | 'out',
+    fadeScaling: string | number,
+  ): number[];
 }
 
 const addonPath = join(
