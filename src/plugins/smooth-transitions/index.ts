@@ -554,7 +554,7 @@ function setupSmoothTransitions(
     // or controls - none of them change track.
     if (
       target.closest(
-        'ytmusic-menu-renderer, ytmusic-like-button-renderer, tp-yt-paper-slider, #volume-slider, #progress-bar, ytmusic-toggle-menu-service-item-renderer, button[aria-label*="Menu"], button[aria-label*="More"], .dropdown-trigger, a[href*="/channel/"], a[href*="/browse/"]',
+        'ytmusic-menu-renderer, .ytLockupViewModelMenuButton, ytmusic-like-button-renderer, tp-yt-paper-slider, #volume-slider, #progress-bar, ytmusic-toggle-menu-service-item-renderer, button[aria-label*="Menu"], button[aria-label*="More"], .dropdown-trigger, a[href*="/channel/"], a[href*="/browse/"]',
       )
     ) {
       return;
@@ -580,7 +580,7 @@ function setupSmoothTransitions(
     // change track just dips for ~180ms before scheduleFadeRestore's safety
     // net brings the gain back.
     const playTrigger = target.closest<HTMLElement>(
-      'ytmusic-play-button-renderer, .next-button.ytmusic-player-bar, .previous-button.ytmusic-player-bar, ytmusic-player-queue-item .song-info, ytmusic-player-queue-item ytmusic-thumbnail-renderer, ytmusic-responsive-list-item-renderer .title a, ytmusic-responsive-list-item-renderer ytmusic-thumbnail-renderer, ytmusic-card-shelf-renderer .actions-container yt-button-renderer:first-of-type, ytmusic-card-shelf-renderer .actions-container button.ytSpecButtonShapeNextFilled, a[href*="watch?v="]',
+      'ytmusic-play-button-renderer, .next-button.ytmusic-player-bar, .previous-button.ytmusic-player-bar, ytmusic-player-queue-item .song-info, ytmusic-player-queue-item ytmusic-thumbnail-renderer, ytmusic-responsive-list-item-renderer .title a, ytmusic-responsive-list-item-renderer ytmusic-thumbnail-renderer, ytmusic-card-shelf-renderer .actions-container yt-button-renderer:first-of-type, ytmusic-card-shelf-renderer .actions-container button.ytSpecButtonShapeNextFilled, yt-lockup-view-model .ytLockupViewModelContentImage[role="button"], yt-lockup-view-model .ytLockupMetadataViewModelTitle[role="button"], yt-lockup-view-model, a[href*="watch?v="]',
     );
 
     if (!playTrigger) return;
