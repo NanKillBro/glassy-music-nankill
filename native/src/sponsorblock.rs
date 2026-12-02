@@ -1,6 +1,10 @@
 use napi_derive::napi;
 use std::cmp::Ordering;
 
+fn js_less_than(left: f64, right: f64) -> bool {
+    left.partial_cmp(&right) == Some(Ordering::Less)
+}
+
 #[napi]
 pub fn sort_sponsor_segments(mut segments: Vec<Vec<f64>>) -> Vec<Vec<f64>> {
     segments.sort_by(|left, right| {
@@ -17,7 +21,7 @@ pub fn sort_sponsor_segments(mut segments: Vec<Vec<f64>>) -> Vec<Vec<f64>> {
     let mut compiled: Vec<Vec<f64>> = Vec::with_capacity(segments.len());
     for segment in segments {
         if let Some(current) = compiled.last_mut()
-            && !(current[1] < segment[0])
+            && !js_less_than(current[1], segment[0])
         {
             current[1] = if current[1].is_nan() || segment[1].is_nan() {
                 f64::NAN
