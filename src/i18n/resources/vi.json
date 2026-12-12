@@ -931,8 +931,10 @@
       "name": "TouchBar"
     },
     "transparent-player": {
-      "description": "Làm cho cửa sổ ứng dụng có hiệu ứng trong suốt",
+      "description": "Làm cửa sổ ứng dụng trong suốt với thanh trượt độ mờ riêng cho nền cửa sổ, shader và nền mờ trang chủ",
       "menu": {
+        "open-settings": "Thanh trượt độ mờ…",
+        "transparent-fullscreen": "Giữ trong suốt khi toàn màn hình",
         "opacity": {
           "label": "Độ mờ",
           "submenu": {
@@ -954,7 +956,20 @@
           }
         }
       },
-      "name": "Trình phát trong suốt"
+      "name": "Trình phát trong suốt",
+      "panel": {
+        "close": "Đóng",
+        "homepage-blur-opacity": "Độ mờ nền trang chủ",
+        "homepage-blur-opacity-hint": "Nền ảnh bìa làm mờ trên Trang chủ & Tìm kiếm",
+        "reset": "Đặt lại",
+        "shader-opacity": "Độ mờ Shader",
+        "shader-opacity-hint": "Độ đậm của shader động và nền trang phát nhạc",
+        "title": "Cài đặt độ trong suốt",
+        "transparent-fullscreen": "Giữ trong suốt khi toàn màn hình",
+        "transparent-fullscreen-hint": "Tắt để dùng nền đặc khi vào toàn màn hình",
+        "window-opacity": "Độ mờ nền cửa sổ",
+        "window-opacity-hint": "Lớp phủ tối phía trên màn hình nền / hiệu ứng hệ thống"
+      }
     },
     "tuna-obs": {
       "description": "Tích hợp với plugin Tuna của OBS",

@@ -1098,9 +1098,11 @@
       "name": "TouchBar"
     },
     "transparent-player": {
-      "description": "Makes the app window transparent",
+      "description": "Makes the app window transparent with separate opacity sliders for window tint, shaders, and homepage blur",
       "name": "Transparent Player",
       "menu": {
+        "open-settings": "Opacity Sliders…",
+        "transparent-fullscreen": "Keep transparent in fullscreen",
         "opacity": {
           "label": "Opacity",
           "submenu": {
@@ -1121,6 +1123,19 @@
             "none": "None"
           }
         }
+      },
+      "panel": {
+        "title": "Transparency Settings",
+        "reset": "Reset",
+        "close": "Close",
+        "window-opacity": "Window Tint Opacity",
+        "window-opacity-hint": "Dark backdrop tint over the desktop or OS material",
+        "shader-opacity": "Shader Opacity",
+        "shader-opacity-hint": "Animated shader & player-page background intensity",
+        "homepage-blur-opacity": "Homepage Blur Opacity",
+        "homepage-blur-opacity-hint": "Blurred album-art background on Home & Search",
+        "transparent-fullscreen": "Keep transparent in fullscreen",
+        "transparent-fullscreen-hint": "Turn off to restore an opaque background in fullscreen"
       }
     },
     "tuna-obs": {

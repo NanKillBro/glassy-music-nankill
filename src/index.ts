@@ -148,6 +148,11 @@ if (is.linux()) {
     disabledFeatures.push('MediaSessionService');
   }
 
+  // Keep hardware acceleration enabled so Kawarp/WebGL shaders stay on the GPU.
+  if (await config.plugins.isEnabled('transparent-player')) {
+    app.commandLine.appendSwitch('enable-transparent-visuals');
+  }
+
   // Overrides WM_CLASS for X11 to correspond to icon filename
   app.setName(
     'glassymusic.nankill',
@@ -385,6 +390,8 @@ async function createMainWindow() {
   const windowMaximized = config.get('window-maximized');
   const windowPosition: Electron.Point = config.get('window-position');
   const useInlineMenu = await config.plugins.isEnabled('in-app-menu');
+  const isTransparentPlayerEnabled =
+    await config.plugins.isEnabled('transparent-player');
 
   const defaultTitleBarOverlayOptions: Electron.TitleBarOverlay = {
     color: '#00000000',
@@ -414,7 +421,8 @@ async function createMainWindow() {
     width: windowSize.width,
     height: windowSize.height,
     ...(config.get('options.disableMinSize') ? {} : { minWidth: 1280, minHeight: 720 }),
-    backgroundColor: '#000',
+    backgroundColor: isTransparentPlayerEnabled ? '#00000000' : '#000',
+    ...(is.linux() && isTransparentPlayerEnabled ? { transparent: true } : {}),
     show: false,
     webPreferences: {
       backgroundThrottling: config.get('options.backgroundThrottling') ?? false,

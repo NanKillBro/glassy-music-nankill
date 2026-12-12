@@ -1,0 +1,490 @@
+:root {
+  --ytmd-transparent-player-transparency-color: #0b0b10;
+  --ytmd-transparent-player-transparent-background: rgb(
+    from var(--ytmd-transparent-player-transparency-color) r g b /
+      var(--ytmd-transparent-player-opacity, 0.4)
+  );
+  --ytmd-transparent-player-transparent-background-dark: rgb(
+    from var(--ytmd-transparent-player-transparency-color) r g b / 0.72
+  );
+  --ytmd-transparent-player-backdrop-blur: blur(20px);
+}
+
+html.glassy-transparent-player {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+html.glassy-transparent-player body.transparent-background-color {
+  background: transparent !important;
+  background-color: var(
+    --ytmd-transparent-player-transparent-background
+  ) !important;
+}
+
+html.glassy-transparent-player ytmusic-app {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+body.transparent-player-backdrop-filter {
+  #search-page {
+    #tabs {
+      &.stuck {
+        backdrop-filter: var(
+          --ytmd-transparent-player-backdrop-blur
+        ) !important;
+      }
+    }
+  }
+
+  ytmusic-menu-popup-renderer {
+    backdrop-filter: var(--ytmd-transparent-player-backdrop-blur) !important;
+  }
+
+  #ytmd-title-bar-main-panel {
+    backdrop-filter: var(--ytmd-transparent-player-backdrop-blur) !important;
+  }
+}
+
+html.glassy-transparent-player body.transparent-player {
+  ytmusic-app {
+    #layout {
+      #mini-guide-background,
+      #guide #guide-wrapper {
+        background: transparent !important;
+        border: 0 !important;
+      }
+
+      ytmusic-player-bar,
+      ytmusic-miniplayer,
+      #player-page,
+      ytmusic-player-page {
+        background: transparent !important;
+        background-color: transparent !important;
+      }
+
+      #search-page {
+        #tabs {
+          &.stuck {
+            background: var(
+              --ytmd-transparent-player-transparent-background
+            ) !important;
+          }
+        }
+      }
+
+      #browse-page,
+      #search-page {
+        background: transparent !important;
+        background-color: transparent !important;
+        transition: opacity 180ms ease;
+
+        #background {
+          display: none !important;
+        }
+
+        .background-gradient {
+          background: transparent !important;
+          background-color: transparent !important;
+        }
+      }
+    }
+
+    /* Prevent homepage cards & blur from bleeding behind a translucent player page */
+    ytmusic-app-layout[player-page-open] #browse-page,
+    ytmusic-app-layout[player-page-open] #search-page {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    ytmusic-app-layout[player-page-open] #browse-page::before,
+    ytmusic-app-layout[player-page-open] #search-page::before {
+      opacity: 0 !important;
+    }
+  }
+
+  /* Window Top Panel */
+  nav[data-ytmd-main-panel] {
+    background-color: transparent !important;
+  }
+
+  /* Video Toggle Plugin */
+  .av-toggle.ytmusic-av-toggle {
+    background-color: var(--ytmd-transparent-player-transparent-background);
+  }
+}
+
+/* Match player-page seamless transparency on the top nav bar & bottom player bar.
+   CSS backdrop-filter + gradient masks cannot sample the OS desktop behind a transparent
+   window and instead double-composite the semi-transparent DOM tint into harsh bands. */
+html.glassy-transparent-player
+  body
+  #layout
+  #nav-bar-background.ytmusic-app-layout,
+html.glassy-transparent-player body #layout.content-scrolled #nav-bar-divider,
+html.glassy-transparent-player body #layout ytmusic-nav-bar,
+html.glassy-transparent-player body #layout #player-bar-background,
+html.glassy-transparent-player body #layout ytmusic-player-bar,
+html.glassy-transparent-player body #layout ytmusic-miniplayer {
+  backdrop-filter: none !important;
+  mask-image: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Hoist the homepage/search blurred artwork out of #content onto #layout::before
+   so it stays 100% full-bleed behind the top bar and player bar while #content's
+   scrollable cards fade cleanly at those edges. */
+html.glassy-transparent-player #browse-page::before,
+html.glassy-transparent-player #search-page::before {
+  display: none !important;
+}
+
+html.glassy-transparent-player
+  ytmusic-app-layout:not([player-page-open])::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  height: 120vh;
+  background: var(--blyrics-background-img);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: scale(1.2);
+  z-index: -50;
+  pointer-events: none;
+  filter: blur(60px) saturate(1.5) brightness(0.7);
+  opacity: var(--glassy-transparent-homepage-blur-opacity, 0.45) !important;
+  transition:
+    background 0.4s ease-in-out 0.3s,
+    opacity 120ms ease-out;
+  will-change: background;
+}
+
+/* Bound #layout's scroll viewport between the transparent top nav bar and bottom
+   player bar. All bars, sidebar, and player page are position:fixed so they stay
+   unclipped at the viewport edges while scrolling homepage/search cards never
+   bleed behind the nav bar or player bar. */
+html.glassy-transparent-player ytmusic-app-layout:not([player-page-open]) {
+  --glassy-tp-top-inset: calc(
+    var(--menu-bar-height, 0px) + var(--ytmusic-nav-bar-height, 90px)
+  );
+  margin-top: var(--glassy-tp-top-inset) !important;
+  height: calc(100vh - var(--glassy-tp-top-inset)) !important;
+}
+
+html.glassy-transparent-player
+  ytmusic-app-layout:not([player-page-open]):not([player-ui-state='INACTIVE']) {
+  height: calc(
+    100vh - var(--glassy-tp-top-inset) - var(--ytmusic-player-bar-height, 72px)
+  ) !important;
+}
+
+/* Offset #content back up so initial scrollTop=0 layout matches the normal top spacing */
+html.glassy-transparent-player
+  ytmusic-app-layout:not([player-page-open])
+  > #content {
+  padding-top: 0 !important;
+  margin-top: calc(var(--ytmusic-nav-bar-height, 90px) * -1) !important;
+}
+
+/* Shaders (Kawarp) — clear the solid black #000 backdrop and scale the canvas */
+html.glassy-transparent-player [id^='better-lyrics-kawarp-backdrop-'] {
+  opacity: 0 !important;
+}
+
+html.glassy-transparent-player
+  [id^='better-lyrics-kawarp-']:not([id*='-backdrop-'])
+  canvas {
+  opacity: var(--glassy-transparent-shader-opacity, 0.65) !important;
+  transition: opacity 120ms ease-out;
+}
+
+/* Static Better Lyrics player-page blurred artwork fallback */
+html.glassy-transparent-player[data-glassy-kawarp-active='true']
+  ytmusic-app-layout[player-page-open]
+  ytmusic-player-page::before {
+  opacity: 0 !important;
+}
+
+html.glassy-transparent-player:not([data-glassy-kawarp-active='true'])
+  ytmusic-app-layout[player-page-open]
+  ytmusic-player-page::before {
+  opacity: var(--glassy-transparent-shader-opacity, 0.65) !important;
+}
+
+/* Optional opaque fullscreen mode when "Keep transparent in fullscreen" is OFF */
+html.glassy-transparent-player.glassy-opaque-fullscreen.glassy-is-fullscreen
+  body.transparent-background-color {
+  background-color: #000 !important;
+}
+
+html.glassy-transparent-player.glassy-opaque-fullscreen.glassy-is-fullscreen
+  [id^='better-lyrics-kawarp-backdrop-'] {
+  opacity: 1 !important;
+}
+
+html.glassy-transparent-player.glassy-opaque-fullscreen.glassy-is-fullscreen
+  [id^='better-lyrics-kawarp-']:not([id*='-backdrop-'])
+  canvas {
+  opacity: 1 !important;
+}
+
+html.glassy-transparent-player.glassy-opaque-fullscreen.glassy-is-fullscreen
+  ytmusic-app-layout[player-page-open]
+  ytmusic-player-page::before {
+  opacity: 1 !important;
+}
+
+/* Floating glassy settings panel */
+@keyframes transparent-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.transparent-panel {
+  --tp-accent: #7dd3fc;
+  position: fixed;
+  right: 20px;
+  bottom: 86px;
+  z-index: 10002;
+  width: min(360px, calc(100vw - 32px));
+  padding: 14px 16px 16px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  border: 1px solid rgba(255 255 255 / 16%);
+  background: rgba(16 18 24 / 92%);
+  backdrop-filter: blur(28px) saturate(165%);
+  box-shadow:
+    0 16px 48px rgba(0 0 0 / 52%),
+    inset 0 1px 0 rgba(255 255 255 / 10%);
+  color: var(--ytmusic-text-primary, #f5f7fa);
+  font-family: var(--ytmusic-font-body, Roboto, sans-serif);
+  user-select: none;
+  animation: transparent-panel-in 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.transparent-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  cursor: grab;
+}
+
+.transparent-panel-header:active {
+  cursor: grabbing;
+}
+
+.transparent-panel-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.transparent-panel-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.transparent-panel-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.transparent-panel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid rgba(255 255 255 / 12%);
+  border-radius: 8px;
+  background: rgba(255 255 255 / 7%);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease;
+}
+
+.transparent-panel-btn:hover {
+  background: rgba(255 255 255 / 14%);
+  border-color: rgba(255 255 255 / 22%);
+}
+
+.transparent-panel-btn--icon {
+  width: 26px;
+  padding: 0;
+  font-size: 13px;
+}
+
+.transparent-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.transparent-panel-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.transparent-panel-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.transparent-panel-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255 255 255 / 94%);
+}
+
+.transparent-panel-value {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--tp-accent);
+  min-width: 36px;
+  text-align: right;
+}
+
+.transparent-panel-hint {
+  font-size: 11px;
+  line-height: 1.35;
+  color: rgba(255 255 255 / 58%);
+}
+
+.transparent-panel-slider-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 18px;
+}
+
+.transparent-panel-slider-wrap::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255 255 255 / 14%);
+  pointer-events: none;
+}
+
+.transparent-panel-slider-fill {
+  position: absolute;
+  left: 0;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--tp-accent);
+  pointer-events: none;
+}
+
+.transparent-panel-slider {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.transparent-panel-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--tp-accent);
+  box-shadow: 0 2px 6px rgba(0 0 0 / 45%);
+  transition: transform 0.12s ease;
+}
+
+.transparent-panel-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.transparent-panel-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255 255 255 / 10%);
+  cursor: pointer;
+}
+
+.transparent-panel-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.transparent-panel-switch {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+}
+
+.transparent-panel-switch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.transparent-panel-switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(255 255 255 / 18%);
+  transition: background-color 0.16s ease;
+}
+
+.transparent-panel-switch-track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0 0 0 / 40%);
+  transition: transform 0.16s ease;
+}
+
+.transparent-panel-switch input:checked + .transparent-panel-switch-track {
+  background: var(--tp-accent);
+}
+
+.transparent-panel-switch
+  input:checked
+  + .transparent-panel-switch-track::after {
+  transform: translateX(16px);
+}
