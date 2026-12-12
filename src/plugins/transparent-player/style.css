@@ -191,6 +191,28 @@ html.glassy-transparent-player
   margin-top: calc(var(--ytmusic-nav-bar-height, 90px) * -1) !important;
 }
 
+/* Hide the background homepage/search scrollbar while the transparent player page is open */
+html.glassy-transparent-player:has(ytmusic-app-layout[player-page-open]),
+html.glassy-transparent-player:has(ytmusic-app-layout[player-page-open]) body,
+html.glassy-transparent-player ytmusic-app-layout[player-page-open],
+html.glassy-transparent-player ytmusic-app-layout[player-page-open] > #content {
+  scrollbar-width: none !important;
+}
+
+html.glassy-transparent-player:has(
+    ytmusic-app-layout[player-page-open]
+  )::-webkit-scrollbar,
+html.glassy-transparent-player:has(ytmusic-app-layout[player-page-open])
+  body::-webkit-scrollbar,
+html.glassy-transparent-player
+  ytmusic-app-layout[player-page-open]::-webkit-scrollbar,
+html.glassy-transparent-player
+  ytmusic-app-layout[player-page-open]
+  > #content::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+}
+
 /* Shaders (Kawarp) — clear the solid black #000 backdrop and scale the canvas */
 html.glassy-transparent-player [id^='better-lyrics-kawarp-backdrop-'] {
   opacity: 0 !important;
