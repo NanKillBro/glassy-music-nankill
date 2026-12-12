@@ -58,6 +58,167 @@ type AudioCanPlayDetail = {
   video: HTMLVideoElement;
 };
 
+type LockupCommand = {
+  watchEndpoint?: unknown;
+  watchPlaylistEndpoint?: unknown;
+};
+
+type LockupViewModelData = {
+  metadata?: {
+    lockupMetadataViewModel?: {
+      title?: { content?: string };
+    };
+  };
+  contentImage?: {
+    thumbnailViewModel?: {
+      overlays?: Array<{
+        thumbnailHoverOverlayViewModel?: {
+          rendererContext?: {
+            commandContext?: {
+              onTap?: { innertubeCommand?: LockupCommand };
+            };
+          };
+        };
+      }>;
+    };
+  };
+  rendererContext?: {
+    commandContext?: {
+      onTap?: { innertubeCommand?: LockupCommand };
+    };
+  };
+};
+
+type LockupShelfData = {
+  contents?: Array<{ lockupViewModel?: LockupViewModelData }>;
+};
+
+type LockupShelfElement = HTMLElement & {
+  componentProps?: {
+    data?: (() => LockupShelfData | undefined) | LockupShelfData;
+  };
+  rawProps?: {
+    data?: (() => LockupShelfData | undefined) | LockupShelfData;
+  };
+  data?: LockupShelfData;
+};
+
+const isPlaybackCommand = (cmd?: LockupCommand): boolean =>
+  Boolean(cmd?.watchEndpoint || cmd?.watchPlaylistEndpoint);
+
+const readShelfData = (shelf: LockupShelfElement): LockupShelfData | null => {
+  try {
+    const fromComponent =
+      typeof shelf.componentProps?.data === 'function'
+        ? shelf.componentProps.data()
+        : shelf.componentProps?.data;
+    if (fromComponent) return fromComponent;
+    const fromRaw =
+      typeof shelf.rawProps?.data === 'function'
+        ? shelf.rawProps.data()
+        : shelf.rawProps?.data;
+    return fromRaw ?? shelf.data ?? null;
+  } catch {
+    return null;
+  }
+};
+
+// yt-lockup-view-model renders identical DOM for songs, artists, albums, and
+// playlists, and yt-action fires ~1-11ms before YTM synchronously calls
+// video.load() (too late for a fade). Reading the enclosing shelf's model lets
+// pointerdown distinguish watch endpoints from browse endpoints upfront.
+const getLockupViewModel = (
+  lockup: HTMLElement,
+): LockupViewModelData | null => {
+  const directData = (
+    lockup as HTMLElement & {
+      data?: LockupViewModelData | { lockupViewModel?: LockupViewModelData };
+    }
+  ).data;
+  if (directData && typeof directData === 'object') {
+    if ('lockupViewModel' in directData && directData.lockupViewModel) {
+      return directData.lockupViewModel;
+    }
+    if ('rendererContext' in directData) {
+      return directData;
+    }
+  }
+
+  const shelf = lockup.closest<LockupShelfElement>(
+    'ytmusic-grid-carousel-shelf',
+  );
+  if (!shelf) return null;
+
+  const contents = readShelfData(shelf)?.contents;
+  if (!Array.isArray(contents) || contents.length === 0) return null;
+
+  const models: LockupViewModelData[] = [];
+  for (const item of contents) {
+    if (item?.lockupViewModel) models.push(item.lockupViewModel);
+  }
+  if (models.length === 0) return null;
+
+  const cards = shelf.querySelectorAll('yt-lockup-view-model');
+  if (models.length === cards.length) {
+    for (let i = 0; i < cards.length; i++) {
+      if (cards[i] === lockup) return models[i];
+    }
+    return null;
+  }
+
+  const domTitle =
+    lockup
+      .querySelector('h3.ytLockupMetadataViewModelHeadingReset')
+      ?.getAttribute('title') ??
+    lockup
+      .querySelector('.ytLockupMetadataViewModelTitle')
+      ?.textContent?.trim() ??
+    '';
+
+  if (domTitle) {
+    let matched: LockupViewModelData | null = null;
+    for (const model of models) {
+      if (
+        model.metadata?.lockupMetadataViewModel?.title?.content === domTitle
+      ) {
+        if (matched) return null;
+        matched = model;
+      }
+    }
+    return matched;
+  }
+
+  return null;
+};
+
+const isLockupPlaybackTrigger = (
+  target: HTMLElement,
+  lockup: HTMLElement,
+): boolean => {
+  const vm = getLockupViewModel(lockup);
+  if (!vm) return false;
+
+  if (target.closest('thumbnail-hover-overlay-view-model')) {
+    const overlays = vm.contentImage?.thumbnailViewModel?.overlays;
+    if (Array.isArray(overlays)) {
+      for (const overlay of overlays) {
+        if (
+          isPlaybackCommand(
+            overlay?.thumbnailHoverOverlayViewModel?.rendererContext
+              ?.commandContext?.onTap?.innertubeCommand,
+          )
+        ) {
+          return true;
+        }
+      }
+    }
+  }
+
+  return isPlaybackCommand(
+    vm.rendererContext?.commandContext?.onTap?.innertubeCommand,
+  );
+};
+
 /**
  * Fades are driven exclusively by a Web Audio GainNode - never by
  * video.volume. This is deliberate: video.volume is a shared property that
@@ -534,9 +695,9 @@ function setupSmoothTransitions(
   // so keyboard activation, which fires no pointerdown, still fades.
   // fadeToSilencePending() collapses the pair: the click that follows a
   // pointerdown sees a fade already heading to 0 and does nothing.
-  const onSkipGesture = (event: MouseEvent) => {
+  const onSkipGesture = (event: Event) => {
     // Secondary buttons open context menus rather than changing track.
-    if (event.button !== 0) return;
+    if ('button' in event && event.button !== 0) return;
 
     const config = getConfig();
     if (
@@ -547,49 +708,80 @@ function setupSmoothTransitions(
     )
       return;
 
-    const target = event.target as HTMLElement | null;
-    if (!target) return;
+    // Fallback for keyboard activation or lockup containers whose model cannot
+    // be read on pointerdown; mouse presses on watch lockups already start the
+    // fade at pointerdown and are deduplicated by fadeToSilencePending().
+    if (event.type === 'yt-action') {
+      const actionName = (event as CustomEvent<{ actionName?: string }>).detail
+        ?.actionName;
+      if (
+        actionName !== 'yt-watch-endpoint' &&
+        actionName !== 'yt-watch-playlist-endpoint'
+      ) {
+        return;
+      }
+    } else if (event.type === 'yt-navigate') {
+      const endpoint = (
+        event as CustomEvent<{
+          endpoint?: {
+            watchEndpoint?: unknown;
+            watchPlaylistEndpoint?: unknown;
+          };
+        }>
+      ).detail?.endpoint;
+      if (!endpoint?.watchEndpoint && !endpoint?.watchPlaylistEndpoint) return;
+    } else {
+      const target = event.target as HTMLElement | null;
+      if (!target?.closest) return;
 
-    // Do not fade for menus, like buttons, sliders, channels, browse links,
-    // or controls - none of them change track.
-    if (
-      target.closest(
-        'ytmusic-menu-renderer, .ytLockupViewModelMenuButton, ytmusic-like-button-renderer, tp-yt-paper-slider, #volume-slider, #progress-bar, ytmusic-toggle-menu-service-item-renderer, button[aria-label*="Menu"], button[aria-label*="More"], .dropdown-trigger, a[href*="/channel/"], a[href*="/browse/"]',
-      )
-    ) {
-      return;
-    }
+      // Do not fade for menus, like buttons, sliders, channels, browse links,
+      // or controls - none of them change track.
+      if (
+        target.closest(
+          'ytmusic-menu-renderer, .ytLockupMetadataViewModelMenuButton, .ytLockupViewModelMenuButton, ytmusic-like-button-renderer, tp-yt-paper-slider, #volume-slider, #progress-bar, ytmusic-toggle-menu-service-item-renderer, button[aria-label*="Menu"], button[aria-label*="More"], .dropdown-trigger, a[href*="/channel/"], a[href*="/browse/"]',
+        )
+      ) {
+        return;
+      }
 
-    // Only fade for specific, verified play triggers (play buttons, thumbnails, song title links, queue items, skip buttons)
-    //
-    // The card shelf - search's "top result" card - is the one place that
-    // starts playback from a plain yt-button-renderer rather than a
-    // ytmusic-play-button-renderer, so its primary action needs naming
-    // separately or clicking Play there changes track with no fade at all.
-    // Its own thumbnail and title links are already covered by the
-    // watch?v= rule; only the button in .actions-container is not.
-    // It's matched two ways because neither signal alone is durable: the
-    // button carries no stable identity of its own, and its aria-label is
-    // localised ("Phát", "Play", ...), so matching that would work in one
-    // UI language and silently stop in every other. Position picks the
-    // first action, which is Play; the filled style picks the card's
-    // primary action, which is what distinguishes it from the outlined
-    // Save button beside it. Either one alone breaks on a reorder or a
-    // restyle, and breaking means the silent no-fade this is fixing.
-    // Over-matching is the cheap direction: a button that turns out not to
-    // change track just dips for ~180ms before scheduleFadeRestore's safety
-    // net brings the gain back.
-    const playTrigger = target.closest<HTMLElement>(
-      'ytmusic-play-button-renderer, .next-button.ytmusic-player-bar, .previous-button.ytmusic-player-bar, ytmusic-player-queue-item .song-info, ytmusic-player-queue-item ytmusic-thumbnail-renderer, ytmusic-responsive-list-item-renderer .title a, ytmusic-responsive-list-item-renderer ytmusic-thumbnail-renderer, ytmusic-card-shelf-renderer .actions-container yt-button-renderer:first-of-type, ytmusic-card-shelf-renderer .actions-container button.ytSpecButtonShapeNextFilled, yt-lockup-view-model .ytLockupViewModelContentImage[role="button"], yt-lockup-view-model .ytLockupMetadataViewModelTitle[role="button"], yt-lockup-view-model, a[href*="watch?v="]',
-    );
+      const lockup = target.closest<HTMLElement>('yt-lockup-view-model');
+      if (lockup) {
+        if (
+          lockup.getAttribute('aria-disabled') === 'true' ||
+          !isLockupPlaybackTrigger(target, lockup)
+        ) {
+          return;
+        }
+      } else {
+        // Only fade for specific, verified play triggers (play buttons, thumbnails, song title links, queue items, skip buttons)
+        //
+        // The card shelf - search's "top result" card - is the one place that
+        // starts playback from a plain yt-button-renderer rather than a
+        // ytmusic-play-button-renderer, so its primary action needs naming
+        // separately or clicking Play there changes track with no fade at all.
+        // Its own thumbnail and title links are already covered by the
+        // watch?v= rule; only the button in .actions-container is not.
+        // It's matched two ways because neither signal alone is durable: the
+        // button carries no stable identity of its own, and its aria-label is
+        // localised ("Phát", "Play", ...), so matching that would work in one
+        // UI language and silently stop in every other. Position picks the
+        // first action, which is Play; the filled style picks the card's
+        // primary action, which is what distinguishes it from the outlined
+        // Save button beside it. Either one alone breaks on a reorder or a
+        // restyle, and breaking means the silent no-fade this is fixing.
+        const playTrigger = target.closest<HTMLElement>(
+          'ytmusic-play-button-renderer, .next-button.ytmusic-player-bar, .previous-button.ytmusic-player-bar, ytmusic-player-queue-item .song-info, ytmusic-player-queue-item ytmusic-thumbnail-renderer, ytmusic-responsive-list-item-renderer .title a, ytmusic-responsive-list-item-renderer ytmusic-thumbnail-renderer, ytmusic-card-shelf-renderer .actions-container yt-button-renderer:first-of-type, ytmusic-card-shelf-renderer .actions-container button.ytSpecButtonShapeNextFilled, a[href*="watch?v="]',
+        );
 
-    if (!playTrigger) return;
+        if (!playTrigger) return;
 
-    if (
-      (playTrigger as HTMLButtonElement).disabled ||
-      playTrigger.getAttribute('aria-disabled') === 'true'
-    ) {
-      return;
+        if (
+          (playTrigger as HTMLButtonElement).disabled ||
+          playTrigger.getAttribute('aria-disabled') === 'true'
+        ) {
+          return;
+        }
+      }
     }
 
     const token = ++skipFadeToken;
@@ -694,9 +886,13 @@ function setupSmoothTransitions(
   const skipGestureOptions = { capture: true, passive: true } as const;
   document.addEventListener('pointerdown', onSkipGesture, skipGestureOptions);
   document.addEventListener('click', onSkipGesture, skipGestureOptions);
+  document.addEventListener('yt-navigate', onSkipGesture, skipGestureOptions);
+  document.addEventListener('yt-action', onSkipGesture, skipGestureOptions);
   skipTeardowns.push(() => {
     document.removeEventListener('pointerdown', onSkipGesture, true);
     document.removeEventListener('click', onSkipGesture, true);
+    document.removeEventListener('yt-navigate', onSkipGesture, true);
+    document.removeEventListener('yt-action', onSkipGesture, true);
   });
 
   return () => {
