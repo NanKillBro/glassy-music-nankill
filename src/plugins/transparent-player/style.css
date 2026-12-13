@@ -115,9 +115,9 @@ html.glassy-transparent-player body.transparent-player {
   }
 }
 
-/* Match player-page seamless transparency on the top nav bar & bottom player bar.
-   CSS backdrop-filter + gradient masks cannot sample the OS desktop behind a transparent
-   window and instead double-composite the semi-transparent DOM tint into harsh bands. */
+/* Clear CSS backdrop-filter & mask-image on the top nav bar and bottom player bar.
+   CSS backdrop-filter cannot sample the OS desktop behind a transparent window and
+   instead double-composites the semi-transparent DOM tint into harsh bands. */
 html.glassy-transparent-player
   body
   #layout
@@ -135,9 +135,39 @@ html.glassy-transparent-player body #layout ytmusic-miniplayer {
   box-shadow: none !important;
 }
 
-/* Hoist the homepage/search blurred artwork out of #content onto #layout::before
-   so it stays 100% full-bleed behind the top bar and player bar while #content's
-   scrollable cards fade cleanly at those edges. */
+/* Translucent black gradient fade on the top nav bar outside the player page.
+   Feathers past the bar with pointer-events: none so artist hero banners stay
+   full-bleed uncut and scrolled cards never hit a hard edge. */
+html.glassy-transparent-player
+  body
+  ytmusic-app-layout#layout:not([player-page-open])
+  #nav-bar-background.ytmusic-app-layout {
+  opacity: 1 !important;
+  height: calc(
+    var(--ytmusic-nav-bar-height, 90px) + var(--menu-bar-height, 0px) + 28px
+  ) !important;
+  pointer-events: none !important;
+  background: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.5) 0%,
+    rgb(0 0 0 / 0.41) 58%,
+    rgb(0 0 0 / 0.18) 82%,
+    transparent 100%
+  ) !important;
+}
+
+/* Clip #layout at the top of the bottom player bar (keeping the top full-bleed) so
+   the bottom player bar stays seamlessly transparent over #layout::before with zero
+   overlapping page cards/text behind it. */
+html.glassy-transparent-player
+  ytmusic-app-layout#layout:not([player-page-open]):not(
+    [player-ui-state='INACTIVE']
+  ) {
+  height: calc(100vh - var(--ytmusic-player-bar-height, 72px)) !important;
+}
+
+/* Hoist the homepage/search blurred artwork onto #layout::before so it stays
+   100% full-bleed behind the top bar and player bar. */
 html.glassy-transparent-player #browse-page::before,
 html.glassy-transparent-player #search-page::before {
   display: none !important;
@@ -162,33 +192,6 @@ html.glassy-transparent-player
     background 0.4s ease-in-out 0.3s,
     opacity 120ms ease-out;
   will-change: background;
-}
-
-/* Bound #layout's scroll viewport between the transparent top nav bar and bottom
-   player bar. All bars, sidebar, and player page are position:fixed so they stay
-   unclipped at the viewport edges while scrolling homepage/search cards never
-   bleed behind the nav bar or player bar. */
-html.glassy-transparent-player ytmusic-app-layout:not([player-page-open]) {
-  --glassy-tp-top-inset: calc(
-    var(--menu-bar-height, 0px) + var(--ytmusic-nav-bar-height, 90px)
-  );
-  margin-top: var(--glassy-tp-top-inset) !important;
-  height: calc(100vh - var(--glassy-tp-top-inset)) !important;
-}
-
-html.glassy-transparent-player
-  ytmusic-app-layout:not([player-page-open]):not([player-ui-state='INACTIVE']) {
-  height: calc(
-    100vh - var(--glassy-tp-top-inset) - var(--ytmusic-player-bar-height, 72px)
-  ) !important;
-}
-
-/* Offset #content back up so initial scrollTop=0 layout matches the normal top spacing */
-html.glassy-transparent-player
-  ytmusic-app-layout:not([player-page-open])
-  > #content {
-  padding-top: 0 !important;
-  margin-top: calc(var(--ytmusic-nav-bar-height, 90px) * -1) !important;
 }
 
 /* Hide the background homepage/search scrollbar while the transparent player page is open */
