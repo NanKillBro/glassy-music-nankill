@@ -2,7 +2,15 @@
 
 All notable changes to this project will be documented in this file. Dates are displayed in UTC.
 
+#### [v4.4.0](https://github.com/NanKillBro/glassy-music-nankill/compare/v4.3.0...v4.4.0)
+
+- feat(equalizer): fix clipping distortion and add 10-band graphic EQ [`1060105`](https://github.com/NanKillBro/glassy-music-nankill/commit/106010515fa265fcf2082349e8026a9c0ba43e28)
+- feat(transparent-player): restore transparency with layered opacity sliders and Wayland support [`9b4b837`](https://github.com/NanKillBro/glassy-music-nankill/commit/9b4b837eeb01f308884b6a058a3a642647855301)
+- refactor(audio-line): unify shared Web Audio chain and effects bus [`fc3c7ba`](https://github.com/NanKillBro/glassy-music-nankill/commit/fc3c7ba5ca8e00f0dd84695281b45d8fa12b90f1)
+
 #### [v4.3.0](https://github.com/NanKillBro/glassy-music-nankill/compare/v4.2.0...v4.3.0)
+
+> 28 November 2026
 
 - fix: bump deps [`21a5303`](https://github.com/NanKillBro/glassy-music-nankill/commit/21a5303041706d3b9709e31b04c65055f2614258)
 - feat(fullscreen-window): promote lyrics window to core app feature [`c83c814`](https://github.com/NanKillBro/glassy-music-nankill/commit/c83c814d7acdef16aeedb2eda5c8fd3c036bd0aa)
