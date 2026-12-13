@@ -1035,13 +1035,12 @@ function superviseSmoothTransitions(
     }
   };
 
-  const onAudioCanPlay = (event: Event) => {
+  const attachAudioBus = (
+    audioContext: AudioContext,
+    audioSource: MediaElementAudioSourceNode,
+    sourceVideo: HTMLVideoElement,
+  ) => {
     if (fader || disabled) return;
-    const {
-      audioContext,
-      audioSource,
-      video: sourceVideo,
-    } = (event as CustomEvent<AudioCanPlayDetail>).detail;
     const video = getPlayerVideo();
     sharedAudioContext = audioContext;
 
@@ -1090,7 +1089,31 @@ function superviseSmoothTransitions(
       fader.rampTo(1, 150);
     }
   };
+
+  const onAudioCanPlay = (event: Event) => {
+    const {
+      audioContext,
+      audioSource,
+      video: sourceVideo,
+    } = (event as CustomEvent<AudioCanPlayDetail>).detail;
+    attachAudioBus(audioContext, audioSource, sourceVideo);
+  };
   document.addEventListener('peard:audio-can-play', onAudioCanPlay);
+
+  // Adopt an already-published shared bus (e.g. if shaders-glassy or renderer.ts
+  // initialized before this listener was attached, or after dynamic plugin enable).
+  const existingBus = window.__blyricsAudio;
+  if (
+    existingBus?.context &&
+    existingBus.source &&
+    existingBus.element instanceof HTMLVideoElement
+  ) {
+    attachAudioBus(
+      existingBus.context,
+      existingBus.source,
+      existingBus.element,
+    );
+  }
 
   // Tracks the video element across calls independently of debug.video,
   // which only reflects whether setupSmoothTransitions is *currently*

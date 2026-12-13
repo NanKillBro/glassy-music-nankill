@@ -481,18 +481,32 @@ async function onApiLoaded() {
 
   if (video) {
     try {
-      audioContext = new AudioContext();
-      audioSource = audioContext.createMediaElementSource(video);
-      audioSource.connect(audioContext.destination);
-      registerMediaSource(video, audioSource);
+      // Extensions (e.g. shaders-glassy audioGraph) can capture <video> before onApiLoaded()
+      // and publish the shared bus on window.__blyricsAudio; adopt it instead of throwing
+      // InvalidStateError from a duplicate createMediaElementSource().
+      const existingBus = window.__blyricsAudio;
+      if (
+        existingBus?.element === video &&
+        existingBus.context &&
+        existingBus.source
+      ) {
+        audioContext = existingBus.context;
+        audioSource = existingBus.source;
+        registerMediaSource(video, audioSource);
+      } else {
+        audioContext = new AudioContext();
+        audioSource = audioContext.createMediaElementSource(video);
+        audioSource.connect(audioContext.destination);
+        registerMediaSource(video, audioSource);
 
-      // Expose the audio bus for extensions that need to share the player's audio graph
-      window.__blyricsAudio = {
-        version: 1,
-        context: audioContext,
-        source: audioSource,
-        element: video,
-      };
+        // Expose the audio bus for extensions that need to share the player's audio graph
+        window.__blyricsAudio = {
+          version: 1,
+          context: audioContext,
+          source: audioSource,
+          element: video,
+        };
+      }
     } catch (error) {
       console.error(
         '[YTMusic] Failed to initialize renderer audio graph:',
@@ -544,6 +558,10 @@ async function onApiLoaded() {
 
     if (video.readyState === 4 /* HAVE_ENOUGH_DATA (loaded) */) {
       audioCanPlayEventDispatcher();
+    } else if (video.readyState > 0) {
+      video.addEventListener('canplaythrough', audioCanPlayEventDispatcher, {
+        once: true,
+      });
     }
 
     video.addEventListener('loadstart', loadstartListener, { passive: true });
