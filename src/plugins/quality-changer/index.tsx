@@ -43,6 +43,8 @@ export default createPlugin({
 
   renderer: {
     qualitySettingsButtonContainer: document.createElement('div'),
+    mountRetryTimer: null as number | null,
+    disposeButton: null as (() => void) | null,
     onPlayerApiReady(api: MusicPlayer, context) {
       const chooseQuality = async (e: MouseEvent) => {
         e.stopPropagation();
@@ -68,7 +70,9 @@ export default createPlugin({
         api.setPlaybackQuality(newQuality);
       };
 
-      render(
+      this.disposeButton?.();
+      this.qualitySettingsButtonContainer.replaceChildren();
+      this.disposeButton = render(
         () => (
           <QualitySettingButton
             label={t(
@@ -80,18 +84,45 @@ export default createPlugin({
         this.qualitySettingsButtonContainer,
       );
 
-      const setup = () => {
-        document
-          .querySelector('.top-row-buttons.ytmusic-player')
-          ?.prepend(this.qualitySettingsButtonContainer);
+      if (this.mountRetryTimer !== null) {
+        window.clearTimeout(this.mountRetryTimer);
+        this.mountRetryTimer = null;
+      }
+
+      const maxAttempts = 15;
+      const retryDelayMs = 300;
+      const setup = (attempt = 1) => {
+        const target = document.querySelector(
+          '.top-row-buttons.ytmusic-player',
+        );
+        if (target) {
+          target.prepend(this.qualitySettingsButtonContainer);
+          this.mountRetryTimer = null;
+          return;
+        }
+        if (attempt < maxAttempts) {
+          this.mountRetryTimer = window.setTimeout(
+            () => setup(attempt + 1),
+            retryDelayMs,
+          );
+          return;
+        }
+        this.mountRetryTimer = null;
+        console.error(
+          `[YTMusic] Plugin "quality-changer" failed to find .top-row-buttons.ytmusic-player after ${maxAttempts} attempts`,
+        );
       };
 
       setup();
     },
     stop() {
-      document
-        .querySelector('.top-row-buttons.ytmusic-player')
-        ?.removeChild(this.qualitySettingsButtonContainer);
+      if (this.mountRetryTimer !== null) {
+        window.clearTimeout(this.mountRetryTimer);
+        this.mountRetryTimer = null;
+      }
+      this.disposeButton?.();
+      this.disposeButton = null;
+      this.qualitySettingsButtonContainer.remove();
     },
   },
 });

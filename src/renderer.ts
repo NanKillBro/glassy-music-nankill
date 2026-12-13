@@ -36,17 +36,125 @@ setTheme('dark');
 let api: (Element & MusicPlayer) | null = null;
 let isPluginLoaded = false;
 let isApiLoaded = false;
+let isSongInfoAttached = false;
 let firstDataLoaded = false;
+
+const PLUGIN_API_READY_RETRY_DELAYS = [300, 800] as const;
+const VIDEO_WAIT_TIMEOUT_MS = 5000;
+const VIDEO_WAIT_POLL_MS = 250;
 
 registerWindowDefaultTrustedTypePolicy();
 
+const sleep = (ms: number) =>
+  new Promise<void>((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+
+const waitForVideoElement = async (
+  playerApi: Element,
+): Promise<HTMLVideoElement | null> => {
+  const find = () =>
+    playerApi.querySelector('video') ?? document.querySelector('video');
+
+  const immediate = find();
+  if (immediate) return immediate;
+
+  return await new Promise<HTMLVideoElement | null>((resolve) => {
+    let settled = false;
+    const finish = (el: HTMLVideoElement | null) => {
+      if (settled) return;
+      settled = true;
+      observer.disconnect();
+      window.clearInterval(pollTimer);
+      window.clearTimeout(timeoutTimer);
+      resolve(el);
+    };
+
+    const observer = new MutationObserver(() => {
+      const found = find();
+      if (found) finish(found);
+    });
+    observer.observe(playerApi, { childList: true, subtree: true });
+
+    const pollTimer = window.setInterval(() => {
+      const found = find();
+      if (found) finish(found);
+    }, VIDEO_WAIT_POLL_MS);
+
+    const timeoutTimer = window.setTimeout(() => {
+      finish(find());
+    }, VIDEO_WAIT_TIMEOUT_MS);
+  });
+};
+
+const invokePluginOnPlayerApiReady = async (
+  id: string,
+  plugin: ReturnType<typeof getAllLoadedRendererPlugins>[string],
+  playerApi: Element & MusicPlayer,
+) => {
+  if (typeof plugin.renderer === 'function') return;
+  const hook = plugin.renderer?.onPlayerApiReady;
+  if (!hook) return;
+
+  const maxAttempts = PLUGIN_API_READY_RETRY_DELAYS.length + 1;
+  let lastError: unknown;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      await hook.call(plugin.renderer, playerApi, createContext(id));
+      return;
+    } catch (error) {
+      lastError = error;
+      if (attempt < maxAttempts) {
+        const delay = PLUGIN_API_READY_RETRY_DELAYS[attempt - 1];
+        console.warn(
+          `[YTMusic] Plugin "${id}" onPlayerApiReady failed (attempt ${attempt}/${maxAttempts}), retrying in ${delay}ms:`,
+          error,
+        );
+        await sleep(delay);
+      }
+    }
+  }
+
+  console.error(
+    `[YTMusic] Plugin "${id}" onPlayerApiReady failed after ${maxAttempts} attempts:`,
+    lastError,
+  );
+};
+
+const registerPlayerApi = (playerApi: Element & MusicPlayer) => {
+  if (isSongInfoAttached) return;
+  isSongInfoAttached = true;
+
+  // Inject song-info provider
+  setupSongInfo(playerApi);
+  if (playerApi.getPlayerResponse?.()?.videoDetails?.videoId) {
+    firstDataLoaded = true;
+  } else {
+    const dataLoadedListener = (name: string) => {
+      if (!firstDataLoaded && name === 'dataloaded') {
+        firstDataLoaded = true;
+        playerApi.removeEventListener('videodatachange', dataLoadedListener);
+      }
+    };
+    playerApi.addEventListener('videodatachange', dataLoadedListener);
+  }
+};
+
+const triggerApiLoaded = async (playerApi: Element & MusicPlayer) => {
+  registerPlayerApi(playerApi);
+  if (!isPluginLoaded || isApiLoaded) return;
+  api = playerApi;
+  isApiLoaded = true;
+  await onApiLoaded();
+};
+
 async function listenForApiLoad() {
   if (!isApiLoaded) {
-    api = document.querySelector('#movie_player');
-    if (api) {
-      await onApiLoaded();
-
-      return;
+    const found =
+      document.querySelector<Element & MusicPlayer>('#movie_player');
+    if (found) {
+      await triggerApiLoaded(found);
     }
   }
 }
@@ -367,60 +475,79 @@ async function onApiLoaded() {
     },
   );
 
-  const video = document.querySelector('video')!;
-  const audioContext = new AudioContext();
-  const audioSource = audioContext.createMediaElementSource(video);
-  audioSource.connect(audioContext.destination);
-  registerMediaSource(video, audioSource);
+  const video = await waitForVideoElement(api!);
+  let audioContext: AudioContext | null = null;
+  let audioSource: MediaElementAudioSourceNode | null = null;
 
-  // Expose the audio bus for extensions that need to share the player's audio graph
-  window.__blyricsAudio = {
-    version: 1,
-    context: audioContext,
-    source: audioSource,
-    element: video,
-  };
+  if (video) {
+    try {
+      audioContext = new AudioContext();
+      audioSource = audioContext.createMediaElementSource(video);
+      audioSource.connect(audioContext.destination);
+      registerMediaSource(video, audioSource);
 
-  for (const [id, plugin] of Object.entries(getAllLoadedRendererPlugins())) {
-    if (typeof plugin.renderer !== 'function') {
-      await plugin.renderer?.onPlayerApiReady?.call(
-        plugin.renderer,
-        api!,
-        createContext(id),
+      // Expose the audio bus for extensions that need to share the player's audio graph
+      window.__blyricsAudio = {
+        version: 1,
+        context: audioContext,
+        source: audioSource,
+        element: video,
+      };
+    } catch (error) {
+      console.error(
+        '[YTMusic] Failed to initialize renderer audio graph:',
+        error,
       );
+      audioContext = null;
+      audioSource = null;
     }
+  } else {
+    console.error(
+      `[YTMusic] Timed out waiting for <video> after ${VIDEO_WAIT_TIMEOUT_MS}ms; skipping audio graph setup`,
+    );
   }
 
-  if (firstDataLoaded) {
+  for (const [id, plugin] of Object.entries(getAllLoadedRendererPlugins())) {
+    await invokePluginOnPlayerApiReady(id, plugin, api!);
+  }
+
+  if (
+    firstDataLoaded ||
+    Boolean(api?.getPlayerResponse?.()?.videoDetails?.videoId)
+  ) {
     document.dispatchEvent(
       new CustomEvent('videodatachange', { detail: { name: 'dataloaded' } }),
     );
   }
 
-  const audioCanPlayEventDispatcher = () => {
-    document.dispatchEvent(
-      new CustomEvent('peard:audio-can-play', {
-        detail: {
-          audioContext,
-          audioSource,
-          video,
-        },
-      }),
-    );
-  };
+  if (video && audioContext && audioSource) {
+    const readyAudioContext = audioContext;
+    const readyAudioSource = audioSource;
+    const audioCanPlayEventDispatcher = () => {
+      document.dispatchEvent(
+        new CustomEvent('peard:audio-can-play', {
+          detail: {
+            audioContext: readyAudioContext,
+            audioSource: readyAudioSource,
+            video,
+          },
+        }),
+      );
+    };
 
-  const loadstartListener = () => {
-    // Emit "audioCanPlay" for each video
-    video.addEventListener('canplaythrough', audioCanPlayEventDispatcher, {
-      once: true,
-    });
-  };
+    const loadstartListener = () => {
+      // Emit "audioCanPlay" for each video
+      video.addEventListener('canplaythrough', audioCanPlayEventDispatcher, {
+        once: true,
+      });
+    };
 
-  if (video.readyState === 4 /* HAVE_ENOUGH_DATA (loaded) */) {
-    audioCanPlayEventDispatcher();
+    if (video.readyState === 4 /* HAVE_ENOUGH_DATA (loaded) */) {
+      audioCanPlayEventDispatcher();
+    }
+
+    video.addEventListener('loadstart', loadstartListener, { passive: true });
   }
-
-  video.addEventListener('loadstart', loadstartListener, { passive: true });
 
   window.ipcRenderer.send('peard:player-api-loaded');
 
@@ -623,12 +750,8 @@ const main = async () => {
     await forceLoadRendererPlugin(id);
     if (api) {
       const plugin = getLoadedRendererPlugin(id);
-      if (plugin && typeof plugin.renderer !== 'function') {
-        await plugin.renderer?.onPlayerApiReady?.call(
-          plugin.renderer,
-          api,
-          createContext(id),
-        );
+      if (plugin) {
+        await invokePluginOnPlayerApiReady(id, plugin, api);
       }
     }
   });
@@ -669,31 +792,27 @@ const initObserver = async () => {
     }
   });
 
+  const handlePlayerFound = (playerApi: Element & MusicPlayer) => {
+    observer.disconnect();
+    triggerApiLoaded(playerApi).catch((error) => {
+      console.error('[YTMusic] Failed to initialize player API:', error);
+    });
+  };
+
   const observer = new MutationObserver(() => {
-    const playerApi = document.querySelector<Element & MusicPlayer>(
-      '#movie_player',
-    );
+    const playerApi =
+      document.querySelector<Element & MusicPlayer>('#movie_player');
     if (playerApi) {
-      observer.disconnect();
-
-      // Inject song-info provider
-      setupSongInfo(playerApi);
-      const dataLoadedListener = (name: string) => {
-        if (!firstDataLoaded && name === 'dataloaded') {
-          firstDataLoaded = true;
-          playerApi.removeEventListener('videodatachange', dataLoadedListener);
-        }
-      };
-      playerApi.addEventListener('videodatachange', dataLoadedListener);
-
-      if (isPluginLoaded && !isApiLoaded) {
-        api = playerApi;
-        isApiLoaded = true;
-
-        onApiLoaded();
-      }
+      handlePlayerFound(playerApi);
     }
   });
+
+  const existing =
+    document.querySelector<Element & MusicPlayer>('#movie_player');
+  if (existing) {
+    handlePlayerFound(existing);
+    return;
+  }
 
   observer.observe(document.documentElement, {
     childList: true,
