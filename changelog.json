@@ -1,8 +1,53 @@
 {
   "$schema": "./changelog.schema.json",
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28",
+  "updatedAt": "2026-12-14",
   "entries": [
+    {
+      "version": "4.4.0",
+      "tag": "release",
+      "intro": "First release this month! The last release created some new issues, so this update fixes them and adds some extra features!",
+      "sections": [
+        {
+          "title": "🔄 Updates",
+          "items": [
+            "Upstreamed to commit `5ef196f`",
+            "Updated Better Lyrics to commit `ea23b9b`"
+          ]
+        },
+        {
+          "title": "✨ New Features & UI",
+          "items": [
+            "Frameless PiP!",
+            "Added a new equalizer setting.",
+            "Added back the transparency plugin! [#38](https://github.com/NanKillBro/glassy-music-nankill/issues/38)",
+            "Adapted to the new YTM UI.",
+            "The performance improvement plugin now actually improves performance. ^(1)"
+          ]
+        },
+        {
+          "title": "🐛 Bug Fixes",
+          "items": [
+            "Fixed PiP not working in the last release. [#33](https://github.com/NanKillBro/glassy-music-nankill/issues/33)",
+            "Fixed subpixel background reveal jumps.",
+            "Fixed pre-scroll text sharpening pops.",
+            "Fixed audio distortion. [#34](https://github.com/NanKillBro/glassy-music-nankill/issues/34)",
+            "Fixed \"Disable Autoplay\" not working. [#34](https://github.com/NanKillBro/glassy-music-nankill/issues/34)",
+            "Fixed the skip-ai-music list.",
+            "Fixed album-color sometimes not working (hopefully)."
+          ]
+        },
+        {
+          "title": "📜 Other Changes",
+          "items": [
+            "Refactored the audio line."
+          ]
+        }
+      ],
+      "footnotes": [
+        "**(1)** Adapted PRs from pear-desktop: [#4845](https://github.com/pear-devs/pear-desktop/pull/4845), [#4883](https://github.com/pear-devs/pear-desktop/pull/4883)."
+      ]
+    },
     {
       "version": "4.3.0",
       "tag": "release",
