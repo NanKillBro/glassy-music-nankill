@@ -760,6 +760,15 @@
     },
     "performance-improvement": {
       "description": "Improve performance by enabling experimental scripts",
+      "menu": {
+        "content-visibility-list-items": "Skip offscreen playlist layout (content-visibility)",
+        "defer-offscreen-redux": "Defer offscreen Redux store updates",
+        "remove-touch-overlay-will-change": "Remove will-change from button overlays",
+        "rewrite-expensive-has-selectors": "Rewrite expensive YTM :has() selectors",
+        "rm3": "Recycle detached Polymer components (RM3)",
+        "skip-list-item-padding-reflow": "Skip playlist menu padding reflow",
+        "skip-visibility-logging": "Skip impression visibility observers"
+      },
       "name": "Performance improvement [Beta]"
     },
     "picture-in-picture": {

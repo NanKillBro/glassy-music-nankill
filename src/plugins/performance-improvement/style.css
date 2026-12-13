@@ -1,0 +1,16 @@
+/* Hidden hover/tap overlays: will-change promotes thousands of layers in long playlists. */
+html[data-pi-no-overlay-will-change] .ytSpecTouchFeedbackShapeStroke,
+html[data-pi-no-overlay-will-change] .ytSpecTouchFeedbackShapeFill,
+html[data-pi-no-overlay-will-change] yt-interaction > .stroke,
+html[data-pi-no-overlay-will-change] yt-interaction > .fill {
+  will-change: auto !important;
+}
+
+/* Skip style, layout and paint for browse list rows outside the viewport.
+ * Scoped to ytmusic-browse-response so search suggestion dropdown rows stay unaffected. */
+html[data-pi-list-content-visibility]
+  ytmusic-browse-response
+  ytmusic-responsive-list-item-renderer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}

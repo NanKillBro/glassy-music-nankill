@@ -106,9 +106,9 @@ html {
  * size for skipped rows so scrollbar length/position stay accurate;
  * `auto` remembers each row's real size after its first paint.
  */
-ytmusic-browse-response .ytmusic-responsive-list-item-renderer {
+ytmusic-browse-response ytmusic-responsive-list-item-renderer {
   content-visibility: auto;
-  contain-intrinsic-size: auto 48px;
+  contain-intrinsic-size: auto 64px;
 }
 
 /* skip layout and IO work for offscreen queue and sidebar rows */
