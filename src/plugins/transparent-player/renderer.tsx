@@ -38,6 +38,8 @@ let persistTimer: number | null = null;
 let lastSelfWriteKey: string | null = null;
 let playerPageObserver: MutationObserver | null = null;
 let playerPageWaitObserver: MutationObserver | null = null;
+let layoutObserver: MutationObserver | null = null;
+let layoutWaitObserver: MutationObserver | null = null;
 
 const serializeStateKey = (
   nextOpacity: number,
@@ -105,6 +107,45 @@ const attachPlayerPageObserver = () => {
   syncKawarpState();
   syncFullscreenClass();
   return true;
+};
+
+const syncPlayerPageOpenClass = () => {
+  const layout = document.querySelector('ytmusic-app-layout#layout');
+  document.documentElement.classList.toggle(
+    'glassy-player-page-open',
+    Boolean(layout?.hasAttribute('player-page-open')),
+  );
+};
+
+const attachLayoutObserver = () => {
+  const layout = document.querySelector('ytmusic-app-layout#layout');
+  if (!layout) return false;
+
+  layoutObserver?.disconnect();
+  layoutObserver = new MutationObserver(() => {
+    syncPlayerPageOpenClass();
+  });
+  layoutObserver.observe(layout, {
+    attributes: true,
+    attributeFilter: ['player-page-open'],
+  });
+  syncPlayerPageOpenClass();
+  return true;
+};
+
+const watchLayout = () => {
+  if (attachLayoutObserver()) return;
+
+  layoutWaitObserver?.disconnect();
+  const root = document.querySelector('ytmusic-app') ?? document.body;
+  if (!root) return;
+  layoutWaitObserver = new MutationObserver(() => {
+    if (attachLayoutObserver()) {
+      layoutWaitObserver?.disconnect();
+      layoutWaitObserver = null;
+    }
+  });
+  layoutWaitObserver.observe(root, { childList: true, subtree: true });
 };
 
 const watchPlayerPage = () => {
@@ -278,7 +319,9 @@ export const onRendererStart = async (
     applyCssVariables();
     syncKawarpState();
     syncFullscreenClass();
+    syncPlayerPageOpenClass();
     watchPlayerPage();
+    watchLayout();
   }
 
   document.addEventListener('fullscreenchange', onFullscreenChange);
@@ -294,6 +337,7 @@ export const onRendererStart = async (
 export const onPlayerApiReady = () => {
   if (!isRunning) return;
   watchPlayerPage();
+  watchLayout();
   mountPanelRoot();
 };
 
@@ -319,6 +363,10 @@ export const onRendererStop = (
   playerPageObserver = null;
   playerPageWaitObserver?.disconnect();
   playerPageWaitObserver = null;
+  layoutObserver?.disconnect();
+  layoutObserver = null;
+  layoutWaitObserver?.disconnect();
+  layoutWaitObserver = null;
 
   document.removeEventListener('fullscreenchange', onFullscreenChange);
   context.ipc.removeAllListeners(IPC_TOGGLE_PANEL);
@@ -331,6 +379,7 @@ export const onRendererStop = (
     'glassy-transparent-player',
     'glassy-opaque-fullscreen',
     'glassy-is-fullscreen',
+    'glassy-player-page-open',
   );
   delete root.dataset.glassyKawarpActive;
   root.style.removeProperty('--ytmd-transparent-player-opacity');

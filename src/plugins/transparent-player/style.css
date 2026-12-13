@@ -191,22 +191,20 @@ html.glassy-transparent-player
   transition:
     background 0.4s ease-in-out 0.3s,
     opacity 120ms ease-out;
-  will-change: background;
+  will-change: opacity;
 }
 
-/* Hide the background homepage/search scrollbar while the transparent player page is open */
-html.glassy-transparent-player:has(ytmusic-app-layout[player-page-open]),
-html.glassy-transparent-player:has(ytmusic-app-layout[player-page-open]) body,
+/* Hide the background homepage/search scrollbar while the transparent player page is open.
+   Uses JS-stamped html.glassy-player-page-open instead of :has() to avoid root recalcs. */
+html.glassy-transparent-player.glassy-player-page-open,
+html.glassy-transparent-player.glassy-player-page-open body,
 html.glassy-transparent-player ytmusic-app-layout[player-page-open],
 html.glassy-transparent-player ytmusic-app-layout[player-page-open] > #content {
   scrollbar-width: none !important;
 }
 
-html.glassy-transparent-player:has(
-    ytmusic-app-layout[player-page-open]
-  )::-webkit-scrollbar,
-html.glassy-transparent-player:has(ytmusic-app-layout[player-page-open])
-  body::-webkit-scrollbar,
+html.glassy-transparent-player.glassy-player-page-open::-webkit-scrollbar,
+html.glassy-transparent-player.glassy-player-page-open body::-webkit-scrollbar,
 html.glassy-transparent-player
   ytmusic-app-layout[player-page-open]::-webkit-scrollbar,
 html.glassy-transparent-player
@@ -217,13 +215,15 @@ html.glassy-transparent-player
 }
 
 /* Shaders (Kawarp) — clear the solid black #000 backdrop and scale the canvas */
-html.glassy-transparent-player [id^='better-lyrics-kawarp-backdrop-'] {
+html.glassy-transparent-player #better-lyrics-kawarp-backdrop-player,
+html.glassy-transparent-player #better-lyrics-kawarp-backdrop-homepage,
+html.glassy-transparent-player #better-lyrics-kawarp-backdrop-search {
   opacity: 0 !important;
 }
 
-html.glassy-transparent-player
-  [id^='better-lyrics-kawarp-']:not([id*='-backdrop-'])
-  canvas {
+html.glassy-transparent-player #better-lyrics-kawarp-player > canvas,
+html.glassy-transparent-player #better-lyrics-kawarp-homepage > canvas,
+html.glassy-transparent-player #better-lyrics-kawarp-search > canvas {
   opacity: var(--glassy-transparent-shader-opacity, 0.65) !important;
   transition: opacity 120ms ease-out;
 }
@@ -248,13 +248,23 @@ html.glassy-transparent-player.glassy-opaque-fullscreen.glassy-is-fullscreen
 }
 
 html.glassy-transparent-player.glassy-opaque-fullscreen.glassy-is-fullscreen
-  [id^='better-lyrics-kawarp-backdrop-'] {
+  #better-lyrics-kawarp-backdrop-player,
+html.glassy-transparent-player.glassy-opaque-fullscreen.glassy-is-fullscreen
+  #better-lyrics-kawarp-backdrop-homepage,
+html.glassy-transparent-player.glassy-opaque-fullscreen.glassy-is-fullscreen
+  #better-lyrics-kawarp-backdrop-search {
   opacity: 1 !important;
 }
 
 html.glassy-transparent-player.glassy-opaque-fullscreen.glassy-is-fullscreen
-  [id^='better-lyrics-kawarp-']:not([id*='-backdrop-'])
-  canvas {
+  #better-lyrics-kawarp-player
+  > canvas,
+html.glassy-transparent-player.glassy-opaque-fullscreen.glassy-is-fullscreen
+  #better-lyrics-kawarp-homepage
+  > canvas,
+html.glassy-transparent-player.glassy-opaque-fullscreen.glassy-is-fullscreen
+  #better-lyrics-kawarp-search
+  > canvas {
   opacity: 1 !important;
 }
 
