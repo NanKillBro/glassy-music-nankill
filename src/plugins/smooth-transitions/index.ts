@@ -769,8 +769,10 @@ function setupSmoothTransitions(
         // primary action, which is what distinguishes it from the outlined
         // Save button beside it. Either one alone breaks on a reorder or a
         // restyle, and breaking means the silent no-fade this is fixing.
+        // Queue rows drag-reorder from .song-info (clicking it does not play);
+        // queue playback starts from the thumbnail's ytmusic-play-button-renderer.
         const playTrigger = target.closest<HTMLElement>(
-          'ytmusic-play-button-renderer, .next-button.ytmusic-player-bar, .previous-button.ytmusic-player-bar, ytmusic-player-queue-item .song-info, ytmusic-player-queue-item ytmusic-thumbnail-renderer, ytmusic-responsive-list-item-renderer .title a, ytmusic-responsive-list-item-renderer ytmusic-thumbnail-renderer, ytmusic-card-shelf-renderer .actions-container yt-button-renderer:first-of-type, ytmusic-card-shelf-renderer .actions-container button.ytSpecButtonShapeNextFilled, a[href*="watch?v="]',
+          'ytmusic-play-button-renderer, .next-button.ytmusic-player-bar, .previous-button.ytmusic-player-bar, ytmusic-player-queue-item ytmusic-thumbnail-renderer, ytmusic-responsive-list-item-renderer .title a, ytmusic-responsive-list-item-renderer ytmusic-thumbnail-renderer, ytmusic-card-shelf-renderer .actions-container yt-button-renderer:first-of-type, ytmusic-card-shelf-renderer .actions-container button.ytSpecButtonShapeNextFilled, a[href*="watch?v="]',
         );
 
         if (!playTrigger) return;
