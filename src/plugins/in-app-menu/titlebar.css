@@ -119,6 +119,7 @@ ytmusic-browse-response ytmusic-responsive-list-item-renderer {
   > ytmusic-playlist-panel-video-wrapper-renderer {
   content-visibility: auto;
   contain-intrinsic-block-size: auto 56px;
+  overflow-clip-margin: 32px;
 }
 
 ytmusic-guide-renderer ytmusic-guide-entry-renderer {
