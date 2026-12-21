@@ -58,6 +58,16 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
+      - name: Setup Rust WASM toolchain (for Better Lyrics theme-compiler)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm-pack (for Better Lyrics theme-compiler)
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.15.1
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
