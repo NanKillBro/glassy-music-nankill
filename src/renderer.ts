@@ -1,7 +1,6 @@
 import i18next from 'i18next';
 import { setTheme } from 'mdui/functions/setTheme.js';
 import 'mdui/mdui.css';
-import 'mdui';
 
 import { setupFullscreenControls } from '@/fullscreen-lyrics-window/controls';
 import { loadI18n, setLanguage, t as i18t } from '@/i18n';
@@ -521,9 +520,11 @@ async function onApiLoaded() {
     );
   }
 
-  for (const [id, plugin] of Object.entries(getAllLoadedRendererPlugins())) {
-    await invokePluginOnPlayerApiReady(id, plugin, api!);
-  }
+  await Promise.allSettled(
+    Object.entries(getAllLoadedRendererPlugins()).map(([id, plugin]) =>
+      invokePluginOnPlayerApiReady(id, plugin, api!),
+    ),
+  );
 
   if (
     firstDataLoaded ||
@@ -749,9 +750,6 @@ const preload = async () => {
     t: i18t.bind(i18next),
   };
   definePearTransElements();
-  if (document.body?.dataset?.os) {
-    document.body.dataset.os = navigator.userAgent;
-  }
 };
 
 const main = async () => {
@@ -798,9 +796,8 @@ const main = async () => {
   }
 };
 
-const initObserver = async () => {
-  // check document.documentElement is ready
-  await new Promise<void>((resolve) => {
+const waitForDomContentLoaded = (): Promise<void> =>
+  new Promise<void>((resolve) => {
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => resolve(), {
         once: true,
@@ -809,6 +806,11 @@ const initObserver = async () => {
       resolve();
     }
   });
+
+const attachPlayerObserver = () => {
+  if (document.body?.dataset?.os) {
+    document.body.dataset.os = navigator.userAgent;
+  }
 
   const handlePlayerFound = (playerApi: Element & MusicPlayer) => {
     observer.disconnect();
@@ -838,4 +840,7 @@ const initObserver = async () => {
   });
 };
 
-initObserver().then(preload).then(main);
+Promise.all([waitForDomContentLoaded(), preload()]).then(() => {
+  attachPlayerObserver();
+  return main();
+});

@@ -1,3 +1,5 @@
+import 'mdui/components/button-icon.js';
+import 'mdui/components/tooltip.js';
 import { IconChevronLeft } from '@mdui/icons/chevron-left.js';
 import { IconChevronRight } from '@mdui/icons/chevron-right.js';
 import { render } from 'solid-js/web';

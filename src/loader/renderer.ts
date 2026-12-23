@@ -68,9 +68,12 @@ export const forceUnloadRendererPlugin = async (id: string) => {
   }
 };
 
-export const forceLoadRendererPlugin = async (id: string) => {
+export const forceLoadRendererPlugin = async (
+  id: string,
+  deferStylesheets = false,
+): Promise<CSSStyleSheet[]> => {
   const plugin = (await rendererPlugins())[id];
-  if (!plugin) return;
+  if (!plugin) return [];
 
   const hasEvaled = await startPlugin(id, plugin, {
     ctx: 'renderer',
@@ -86,45 +89,66 @@ export const forceLoadRendererPlugin = async (id: string) => {
   ) {
     loadedPluginMap[id] = plugin;
 
+    let styleSheetList: CSSStyleSheet[] = [];
     if (plugin?.stylesheets) {
-      const styleSheetList = plugin.stylesheets.map((style) => {
+      styleSheetList = plugin.stylesheets.map((style) => {
         const styleSheet = new CSSStyleSheet();
         styleSheet.replaceSync(style);
 
         return styleSheet;
       });
 
-      document.adoptedStyleSheets = [
-        ...document.adoptedStyleSheets,
-        ...styleSheetList,
-      ];
+      if (!deferStylesheets) {
+        document.adoptedStyleSheets = [
+          ...document.adoptedStyleSheets,
+          ...styleSheetList,
+        ];
+      }
     }
 
     console.log(
       LoggerPrefix,
       t('common.console.plugins.loaded', { pluginName: id }),
     );
+    return styleSheetList;
   } else {
     console.log(
       LoggerPrefix,
       t('common.console.plugins.initialize-failed', { pluginName: id }),
     );
+    return [];
   }
 };
 
 export const loadAllRendererPlugins = async () => {
   const pluginConfigs = window.mainConfig.plugins.getPlugins();
+  const entries = Object.entries(await rendererPlugins());
+  const tasks: Promise<CSSStyleSheet[]>[] = [];
 
-  for (const [pluginId, pluginDef] of Object.entries(await rendererPlugins())) {
+  for (const [pluginId, pluginDef] of entries) {
     const config = deepmerge(pluginDef.config, pluginConfigs[pluginId] ?? {});
 
     if (config.enabled) {
-      await forceLoadRendererPlugin(pluginId);
-    } else {
-      if (loadedPluginMap[pluginId]) {
-        await forceUnloadRendererPlugin(pluginId);
-      }
+      tasks.push(forceLoadRendererPlugin(pluginId, true));
+    } else if (loadedPluginMap[pluginId]) {
+      tasks.push(
+        forceUnloadRendererPlugin(pluginId).then(() => [] as CSSStyleSheet[]),
+      );
     }
+  }
+
+  const results = await Promise.allSettled(tasks);
+  const batchedSheets: CSSStyleSheet[] = [];
+  for (const result of results) {
+    if (result.status === 'fulfilled' && result.value.length > 0) {
+      batchedSheets.push(...result.value);
+    }
+  }
+  if (batchedSheets.length > 0) {
+    document.adoptedStyleSheets = [
+      ...document.adoptedStyleSheets,
+      ...batchedSheets,
+    ];
   }
 };
 

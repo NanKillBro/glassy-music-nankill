@@ -26,24 +26,35 @@ import unhandled from 'electron-unhandled';
 import electronUpdater from 'electron-updater';
 import { deepEqual } from 'fast-equals';
 import { parse } from 'node-html-parser';
-import { availableLanguages } from 'virtual:i18n';
-import { allPlugins, mainPlugins } from 'virtual:plugins';
+import { availableLanguages, loadLanguageResource } from 'virtual:i18n';
+import { allPlugins, mainPluginIds } from 'virtual:plugins';
 
 import { refreshChangelog } from '@/changelog';
 import * as config from '@/config';
 import { setupFullscreenLyricsWindow } from '@/fullscreen-lyrics-window';
-import { APPLICATION_NAME, loadI18n, setLanguage, t } from '@/i18n';
+import {
+  APPLICATION_NAME,
+  getLoadedLanguageResources,
+  loadI18n,
+  setLanguage,
+  t,
+} from '@/i18n';
 import {
   forceLoadMainPlugin,
   forceUnloadMainPlugin,
   getAllLoadedMainPlugins,
   loadAllMainPlugins,
 } from '@/loader/main';
-import { openAboutWindow, refreshMenu, setApplicationMenu } from '@/menu';
+import { openAboutWindow, refreshMenu } from '@/menu';
 import musicPlayerCss from '@/music-player.css?inline';
 import { defaultAuthProxyConfig } from '@/plugins/auth-proxy-adapter/config';
+import { isGlassyMergeTheme } from '@/plugins/better-lyrics/theme';
 import { fileExists, injectCSS, injectCSSAsFile } from '@/plugins/utils/main';
 import { restart, setupAppControls } from '@/providers/app-controls';
+import {
+  loadExtensionOnce,
+  resolveBundledExtensionDir,
+} from '@/providers/extension-loader';
 import {
   hideMainWindow,
   showMainWindow,
@@ -64,7 +75,10 @@ import {
 } from '@/providers/splash';
 import { setUpTray } from '@/tray';
 import { LoggerPrefix } from '@/utils';
+import { benchMark, isStartupBenchEnabled } from '@/utils/startup-bench';
 import { isTesting } from '@/utils/testing';
+
+benchMark('main:entry');
 
 import type { PluginConfig } from '@/types/plugins';
 
@@ -144,12 +158,12 @@ const disableHardwareAcceleration = config.get(
 // Linux specific fixes
 if (is.linux()) {
   // Stops chromium from launching its own MPRIS service
-  if (await config.plugins.isEnabled('shortcuts')) {
+  if (config.plugins.isEnabledSync('shortcuts')) {
     disabledFeatures.push('MediaSessionService');
   }
 
   // Keep hardware acceleration enabled so Kawarp/WebGL shaders stay on the GPU.
-  if (await config.plugins.isEnabled('transparent-player')) {
+  if (config.plugins.isEnabledSync('transparent-player')) {
     app.commandLine.appendSwitch('enable-transparent-visuals');
   }
 
@@ -174,7 +188,7 @@ app.commandLine.appendSwitch('enable-features', enabledFeatures.join(','));
 app.commandLine.appendSwitch('disable-features', disabledFeatures.join(','));
 
 if (config.get('options.proxy')) {
-  const authProxyEnabled = await config.plugins.isEnabled('auth-proxy-adapter');
+  const authProxyEnabled = config.plugins.isEnabledSync('auth-proxy-adapter');
 
   let proxyToUse = '';
   if (authProxyEnabled) {
@@ -216,8 +230,9 @@ function onClosed() {
   closeSplashWindow();
 }
 
-ipcMain.handle('peard:get-main-plugin-names', async () =>
-  Object.keys(await mainPlugins()),
+ipcMain.handle('peard:get-main-plugin-names', () => mainPluginIds());
+ipcMain.handle('peard:get-i18n-resource', (_, lang: string) =>
+  loadLanguageResource(lang),
 );
 
 const warnedOrphanPluginIds = new Set<string>();
@@ -468,6 +483,7 @@ async function createMainWindow() {
 
   setSplashStatus('Loading plugins…');
   await loadAllMainPlugins(win);
+  benchMark('main:plugins-loaded');
 
   if (windowPosition) {
     const { x: windowX, y: windowY } = windowPosition;
@@ -579,6 +595,7 @@ async function createMainWindow() {
 
   const revealMainWindow = () => {
     clearTimeout(splashFallbackTimeout);
+    benchMark('main:ready-to-show');
     if (config.get('options.appVisible')) {
       win.show();
     }
@@ -604,7 +621,12 @@ async function createMainWindow() {
 
   removeContentSecurityPolicy();
 
+  let domReadyMarked = false;
   win.webContents.on('dom-ready', () => {
+    if (!domReadyMarked) {
+      domReadyMarked = true;
+      benchMark('main:dom-ready');
+    }
     setSplashStatus('Loading interface…');
 
     if (useInlineMenu && is.windows()) {
@@ -635,6 +657,7 @@ async function createMainWindow() {
   });
 
   setSplashStatus('Connecting…');
+  benchMark('main:load-url');
   win.webContents.loadURL(urlToLoad);
 
   return win;
@@ -765,7 +788,9 @@ app.on('activate', async () => {
 const getDefaultLocale = (locale: string) =>
   availableLanguages.includes(locale) ? locale : null;
 
+benchMark('main:before-when-ready');
 app.whenReady().then(async () => {
+  benchMark('main:when-ready');
   blockWebAnimationsPolyfill();
 
   // First, before anything else in here: the earliest moment a window can exist
@@ -832,15 +857,79 @@ app.whenReady().then(async () => {
 
   setSplashStatus('Loading language…');
 
+  const initialUrlToLoad = config.get('options.resumeOnStart')
+    ? config.get('url')
+    : config.defaultConfig.url;
+
+  // Warm DNS/TCP/TLS sockets for YouTube Music while i18n, extensions, and
+  // the BrowserWindow initialize (no navigation or script race).
+  try {
+    session.defaultSession.preconnect({
+      url: initialUrlToLoad,
+      numSockets: 2,
+    });
+  } catch {}
+
   if (!config.get('options.language')) {
     const locale = getDefaultLocale(app.getLocale());
     if (locale) {
       config.set('options.language', locale);
     }
   }
+  const activeLanguage = config.get('options.language') ?? 'en';
+
+  // Overlap renderer script disk read and Chrome extension loading with i18n
+  // so extensions are ready before loadURL() and get-renderer-script hits RAM.
+  let cachedRendererScript: [string, string] | null = null;
+  const rendererPath = path.join(__dirname, '..', 'renderer');
+  const preloadRendererScript = async (): Promise<void> => {
+    if (is.dev() && process.env.ELECTRON_RENDERER_URL) return;
+    try {
+      const html = await fs.promises.readFile(
+        path.join(rendererPath, 'index.html'),
+        'utf-8',
+      );
+      const scriptSrc = parse(html).querySelector('script');
+      const srcAttr = scriptSrc?.getAttribute('src');
+      if (!srcAttr) return;
+      const scriptPath = path.join(rendererPath, srcAttr);
+      const scriptString = await fs.promises.readFile(scriptPath, 'utf-8');
+      cachedRendererScript = [
+        url.pathToFileURL(scriptPath).toString(),
+        scriptString + ';0',
+      ];
+    } catch {}
+  };
+  void preloadRendererScript();
+
+  const blEnabled = config.plugins.isEnabledSync('better-lyrics');
+  if (blEnabled) {
+    void loadExtensionOnce(
+      resolveBundledExtensionDir('bl-dev'),
+      'Better Lyrics',
+    );
+    const blCfg = config.plugins.getOptions<{ activeTheme?: string }>(
+      'better-lyrics',
+    );
+    if (
+      config.plugins.isEnabledSync('better-lyrics-shaders') ||
+      isGlassyMergeTheme(blCfg?.activeTheme)
+    ) {
+      void loadExtensionOnce(
+        resolveBundledExtensionDir('bls'),
+        'Better Lyrics Shaders',
+      );
+    }
+  } else if (config.plugins.isEnabledSync('better-lyrics-shaders')) {
+    void loadExtensionOnce(
+      resolveBundledExtensionDir('bls'),
+      'Better Lyrics Shaders',
+    );
+  }
 
   await loadI18n().then(async () => {
-    await setLanguage(config.get('options.language') ?? 'en');
+    await setLanguage(activeLanguage);
+    benchMark('main:i18n-ready');
     console.log(LoggerPrefix, t('main.console.i18n.loaded'));
   });
 
@@ -859,55 +948,64 @@ app.whenReady().then(async () => {
     }, 20_000);
   }
 
-  // Register appID on windows
-  if (is.windows()) {
-    const appID =
-      'glassy-music-nankill';
-    app.setAppUserModelId(appID);
-    const appLocation = process.execPath;
-    const appData = app.getPath('appData');
-    // Check shortcut validity if not in dev mode / running portable app
-    if (
-      !is.dev() &&
-      !appLocation.startsWith(path.join(appData, '..', 'Local', 'Temp'))
-    ) {
-      const shortcutPath = path.join(
-        appData,
-        'Microsoft',
-        'Windows',
-        'Start Menu',
-        'Programs',
-        `${APPLICATION_NAME}.lnk`,
-      );
-      try {
-        // Check if shortcut is registered and valid
-        const shortcutDetails = shell.readShortcutLink(shortcutPath); // Throw error if it doesn't exist yet
-        if (
-          shortcutDetails.target !== appLocation ||
-          shortcutDetails.appUserModelId !== appID
-        ) {
-          // oxlint-disable-next-line typescript/only-throw-error
-          throw 'needUpdate';
-        }
-      } catch (error) {
-        // If not valid -> Register shortcut
-        shell.writeShortcutLink(
-          shortcutPath,
-          error === 'needUpdate' ? 'update' : 'create',
-          {
-            target: appLocation,
-            cwd: path.dirname(appLocation),
-            description: `${APPLICATION_NAME} - Custom mod by NanKill`,
-            appUserModelId: appID,
-          },
+  const runDeferredHousekeeping = () => {
+    // Register appID on windows
+    if (is.windows()) {
+      const appID = 'glassy-music-nankill';
+      app.setAppUserModelId(appID);
+      const appLocation = process.execPath;
+      const appData = app.getPath('appData');
+      // Check shortcut validity if not in dev mode / running portable app
+      if (
+        !is.dev() &&
+        !appLocation.startsWith(path.join(appData, '..', 'Local', 'Temp'))
+      ) {
+        const shortcutPath = path.join(
+          appData,
+          'Microsoft',
+          'Windows',
+          'Start Menu',
+          'Programs',
+          `${APPLICATION_NAME}.lnk`,
         );
+        try {
+          // Check if shortcut is registered and valid
+          const shortcutDetails = shell.readShortcutLink(shortcutPath); // Throw error if it doesn't exist yet
+          if (
+            shortcutDetails.target !== appLocation ||
+            shortcutDetails.appUserModelId !== appID
+          ) {
+            // oxlint-disable-next-line typescript/only-throw-error
+            throw 'needUpdate';
+          }
+        } catch (error) {
+          // If not valid -> Register shortcut
+          shell.writeShortcutLink(
+            shortcutPath,
+            error === 'needUpdate' ? 'update' : 'create',
+            {
+              target: appLocation,
+              cwd: path.dirname(appLocation),
+              description: `${APPLICATION_NAME} - Custom mod by NanKill`,
+              appUserModelId: appID,
+            },
+          );
+        }
       }
     }
-  }
+
+    // Autostart at login
+    app.setLoginItemSettings({
+      openAtLogin: config.get('options.startAtLogin'),
+    });
+  };
 
   ipcMain.on('get-renderer-script', (event) => {
+    const initialI18n = getLoadedLanguageResources(
+      config.get('options.language') ?? 'en',
+    );
     // Inject index.html file as string using insertAdjacentHTML
-    // In dev mode, get string from process.env.VITE_DEV_SERVER_URL, else use fs.readFileSync
+    // In dev mode, get string from process.env.VITE_DEV_SERVER_URL, else use cached/sync read
     if (is.dev() && process.env.ELECTRON_RENDERER_URL) {
       // HACK: to make vite work with electron renderer (supports hot reload)
       event.returnValue = [
@@ -934,28 +1032,111 @@ app.whenReady().then(async () => {
         })();
         0
       `,
+        initialI18n,
       ];
     } else {
-      const rendererPath = path.join(__dirname, '..', 'renderer');
-      const indexHTML = parse(
-        fs.readFileSync(path.join(rendererPath, 'index.html'), 'utf-8'),
-      );
-      const scriptSrc = indexHTML.querySelector('script')!;
-      const scriptPath = path.join(
-        rendererPath,
-        scriptSrc.getAttribute('src')!,
-      );
-      const scriptString = fs.readFileSync(scriptPath, 'utf-8');
-      event.returnValue = [
-        url.pathToFileURL(scriptPath).toString(),
-        scriptString + ';0',
-      ];
+      const readStart = performance.now();
+      if (!cachedRendererScript) {
+        const indexHTML = parse(
+          fs.readFileSync(path.join(rendererPath, 'index.html'), 'utf-8'),
+        );
+        const scriptSrc = indexHTML.querySelector('script')!;
+        const scriptPath = path.join(
+          rendererPath,
+          scriptSrc.getAttribute('src')!,
+        );
+        const scriptString = fs.readFileSync(scriptPath, 'utf-8');
+        cachedRendererScript = [
+          url.pathToFileURL(scriptPath).toString(),
+          scriptString + ';0',
+        ];
+      }
+      const [scriptUrl, payload] = cachedRendererScript;
+      benchMark('main:get-renderer-script', {
+        handlerMs: Number((performance.now() - readStart).toFixed(2)),
+        bytes: Buffer.byteLength(payload, 'utf8'),
+      });
+      event.returnValue = [scriptUrl, payload, initialI18n];
     }
   });
 
+  let benchReadyToShow = false;
+  let benchMenuReady = false;
+  let benchApiLoaded = false;
+  let benchDone = false;
+  const maybeFinishBench = async (win: BrowserWindow) => {
+    if (!isStartupBenchEnabled() || benchDone) return;
+    if (!benchReadyToShow || !benchMenuReady || !benchApiLoaded) return;
+    benchDone = true;
+    if (process.env.GLASSY_STARTUP_BENCH_SETTLE_MS) {
+      const settleMs = Number(process.env.GLASSY_STARTUP_BENCH_SETTLE_MS) || 0;
+      if (settleMs > 0) {
+        await new Promise((r) => setTimeout(r, settleMs));
+      }
+    }
+    try {
+      const extensions = session.defaultSession
+        .getAllExtensions()
+        .map((e) => e.name)
+        .sort();
+      const domCheck = await win.webContents.executeJavaScript(`(() => ({
+        url: location.href,
+        hasMoviePlayer: !!document.querySelector('#movie_player'),
+        hasVideo: !!document.querySelector('video'),
+        hasAudioBus: !!window.__blyricsAudio?.source,
+        hasGlassyFlowAttr: document.documentElement.getAttribute('data-glassyflow-enabled') === 'true',
+        hasThemeLockAttr: document.documentElement.getAttribute('data-bls-glassy-lock') === '1',
+        hasInAppMenu: !!document.querySelector('.titlebar, [data-macos]'),
+        hasNavButtons: document.querySelectorAll('mdui-button-icon').length,
+        hasQualityBtn: !!document.querySelector('.ytmusic-quality-changer-button, .quality-changer-button'),
+        loadedScripts: {
+          bl: !!document.querySelector('#blyrics-wrapper, link[href*="better-lyrics"], style[id*="blyrics"]'),
+        },
+      }))()`);
+      benchMark('bench:complete', { extensions, domCheck });
+    } catch (err) {
+      benchMark('bench:complete', { error: String(err) });
+    }
+    app.quit();
+  };
+
+  if (isStartupBenchEnabled()) {
+    ipcMain.once('peard:player-api-loaded', () => {
+      benchMark('main:player-api-loaded');
+      benchApiLoaded = true;
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        void maybeFinishBench(mainWindow);
+      }
+    });
+  }
+
   mainWindow = await createMainWindow();
-  await setApplicationMenu(mainWindow);
+  let housekeepingRan = false;
+  const triggerHousekeepingOnce = () => {
+    if (housekeepingRan) return;
+    housekeepingRan = true;
+    runDeferredHousekeeping();
+  };
+  mainWindow.once('ready-to-show', triggerHousekeepingOnce);
+  setTimeout(triggerHousekeepingOnce, 3000);
+
+  if (isStartupBenchEnabled()) {
+    mainWindow.once('ready-to-show', () => {
+      benchReadyToShow = true;
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        void maybeFinishBench(mainWindow);
+      }
+    });
+    if (mainWindow.isVisible()) {
+      benchReadyToShow = true;
+    }
+  }
   await refreshMenu(mainWindow);
+  benchMark('main:menu-ready');
+  if (isStartupBenchEnabled()) {
+    benchMenuReady = true;
+    void maybeFinishBench(mainWindow);
+  }
   setUpTray(app, mainWindow);
   setupFullscreenLyricsWindow(mainWindow);
 
@@ -991,10 +1172,7 @@ app.whenReady().then(async () => {
     mainWindow.focus();
   });
 
-  // Autostart at login
-  app.setLoginItemSettings({
-    openAtLogin: config.get('options.startAtLogin'),
-  });
+  // Autostart at login is handled in runDeferredHousekeeping() after ready-to-show.
 
   if (!is.dev() && config.get('options.autoUpdates')) {
     const updateTimeout = setTimeout(() => {

@@ -1,6 +1,6 @@
 import { deepmerge } from 'deepmerge-ts';
 import { type BrowserWindow, ipcMain } from 'electron';
-import { allPlugins, mainPlugins } from 'virtual:plugins';
+import { allPlugins, loadMainPlugin, mainPluginIds } from 'virtual:plugins';
 
 import * as config from '@/config';
 import { t } from '@/i18n';
@@ -98,8 +98,8 @@ export const forceLoadMainPlugin = async (
   id: string,
   win: BrowserWindow,
 ): Promise<void> => {
-  const plugin = (await mainPlugins())[id];
-  if (!plugin) return;
+  const plugin = await loadMainPlugin(id);
+  if (!plugin || !plugin.backend) return;
 
   try {
     const hasStarted = await startPlugin(id, plugin, {
@@ -133,11 +133,17 @@ export const forceLoadMainPlugin = async (
 export const loadAllMainPlugins = async (win: BrowserWindow) => {
   console.log(LoggerPrefix, t('common.console.plugins.load-all'));
   const pluginConfigs = config.plugins.getPlugins();
+  const stubs = await allPlugins();
   const queue: Promise<void>[] = [];
 
-  for (const [plugin, pluginDef] of Object.entries(await mainPlugins())) {
-    const config = deepmerge(pluginDef.config, pluginConfigs[plugin] ?? {});
-    if (config.enabled) {
+  for (const plugin of mainPluginIds()) {
+    const stub = stubs[plugin];
+    if (!stub) continue;
+    const merged = deepmerge(
+      stub.config ?? { enabled: false },
+      pluginConfigs[plugin] ?? {},
+    );
+    if (merged.enabled) {
       queue.push(forceLoadMainPlugin(plugin, win));
     } else if (loadedPluginMap[plugin]) {
       queue.push(forceUnloadMainPlugin(plugin, win));

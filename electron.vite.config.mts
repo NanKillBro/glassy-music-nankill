@@ -33,7 +33,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       pluginLoader('backend'),
       viteResolve({
-        'virtual:i18n': i18nImporter(),
+        'virtual:i18n': i18nImporter('bundle'),
         'virtual:plugins': pluginVirtualModuleGenerator('main'),
       }),
     ],
@@ -80,7 +80,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       pluginLoader('preload'),
       viteResolve({
-        'virtual:i18n': i18nImporter(),
+        'virtual:i18n': i18nImporter('ipc'),
         'virtual:plugins': pluginVirtualModuleGenerator('preload'),
       }),
       {
@@ -125,7 +125,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       pluginLoader('renderer'),
       viteResolve({
-        'virtual:i18n': i18nImporter(),
+        'virtual:i18n': i18nImporter('ipc'),
         'virtual:plugins': pluginVirtualModuleGenerator('renderer'),
       }),
       withFilter(solidPlugin(), {

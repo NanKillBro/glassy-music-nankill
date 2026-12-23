@@ -6,13 +6,16 @@ import {
   BrowserWindow,
   dialog,
   ipcMain,
-  session,
   webFrame,
   type MenuItemConstructorOptions,
 } from 'electron';
 
 import * as config from '@/config';
 import { restart } from '@/providers/app-controls';
+import {
+  loadExtensionOnce,
+  resolveBundledExtensionDir,
+} from '@/providers/extension-loader';
 import { openFontSettingsWindow } from '@/providers/font-settings';
 import { createPlugin } from '@/utils';
 
@@ -34,10 +37,11 @@ const FALLBACK_SETTINGS_PAGES = {
 } as const;
 
 function extensionDir(): string {
-  const basePath = app.isPackaged
-    ? process.resourcesPath
-    : path.join(__dirname, '../../');
-  return path.join(basePath, 'extensions', 'bl-dev');
+  return resolveBundledExtensionDir('bl-dev');
+}
+
+function ensureBetterLyricsExtensionLoaded(): Promise<Electron.Extension | null> {
+  return loadExtensionOnce(extensionDir(), 'Better Lyrics');
 }
 
 // Reads the settings page paths out of the extension's own manifest so an upstream
@@ -304,7 +308,6 @@ export default createPlugin({
   backend: {
     async start({ getConfig, setConfig, window }) {
       const pluginConfig = await getConfig();
-      const extensionPath = extensionDir();
       const isGlassyTheme = isGlassyMergeTheme(pluginConfig.activeTheme);
 
       console.log(
@@ -338,16 +341,7 @@ export default createPlugin({
         );
       }
 
-      console.log('Loading Better Lyrics from:', extensionPath);
-
-      session.defaultSession
-        .loadExtension(extensionPath)
-        .then((ext) => {
-          console.log('Better Lyrics loaded! ID:', ext.id);
-        })
-        .catch((err) => {
-          console.error('Failed to load Better Lyrics:', err);
-        });
+      await ensureBetterLyricsExtensionLoaded();
 
       // (The merge theme and scroll scripts have been moved to the preload script for instant execution without IPC delay)
 
@@ -426,6 +420,14 @@ export default createPlugin({
         }
       };
 
+      const runOnDomReady = (fn: () => void) => {
+        if (document.readyState !== 'loading') {
+          fn();
+        } else {
+          window.addEventListener('DOMContentLoaded', fn, { once: true });
+        }
+      };
+
       publishThemeLock();
       // YouTube Music replaces the document element during its own boot, which
       // would drop the attribute set above.
@@ -437,24 +439,11 @@ export default createPlugin({
       }
 
       const blExtRoot = path.join(basePath, 'extensions', 'bl-dev');
-      const scriptsToInject: string[] = [];
+      const scriptFileNames: string[] = [];
 
       // 1. Eagerly read theme files only if Glassy Merge Theme is active
       if (isGlassyTheme) {
-        const mergeThemeFiles = ['mergetheme.js', 'fix.js'];
-        for (const fileName of mergeThemeFiles) {
-          try {
-            const jsPath = path.join(blExtRoot, fileName);
-            if (fs.existsSync(jsPath)) {
-              scriptsToInject.push(fs.readFileSync(jsPath, 'utf8'));
-            }
-          } catch (err) {
-            console.error(
-              `[BetterLyrics Preload] Failed to read ${fileName}:`,
-              err,
-            );
-          }
-        }
+        scriptFileNames.push('mergetheme.js', 'fix.js');
       }
 
       // 2. Which scroll script to inject, for ANY theme. 'smooth' means the
@@ -506,38 +495,51 @@ export default createPlugin({
       });
 
       if (pluginConfig.enableV4Scroll !== false && scrollScript) {
-        try {
-          const jsPath = path.join(blExtRoot, scrollScript);
-          if (fs.existsSync(jsPath)) {
-            scriptsToInject.push(fs.readFileSync(jsPath, 'utf8'));
-          }
-        } catch (err) {
-          console.error(
-            `[BetterLyrics Preload] Failed to read ${scrollScript}:`,
-            err,
-          );
-        }
+        scriptFileNames.push(scrollScript);
       }
 
-      // 3. Inject natively via webFrame instantly upon DOMContentLoaded
-      if (scriptsToInject.length > 0) {
-        window.addEventListener('DOMContentLoaded', async () => {
-          for (const scriptCode of scriptsToInject) {
+      // Read scripts asynchronously in parallel so preload never blocks on sync disk I/O,
+      // while preserving exact sequential execution order once the DOM is ready.
+      if (scriptFileNames.length > 0) {
+        const scriptsPromise = Promise.all(
+          scriptFileNames.map(async (fileName) => {
             try {
-              await webFrame.executeJavaScript(scriptCode);
+              return await fs.promises.readFile(
+                path.join(blExtRoot, fileName),
+                'utf8',
+              );
             } catch (err) {
               console.error(
-                '[BetterLyrics Preload] Failed to execute injected script via webFrame:',
+                `[BetterLyrics Preload] Failed to read ${fileName}:`,
                 err,
               );
+              return null;
             }
-          }
-          console.log(
-            '[BetterLyrics Preload] Successfully injected scripts securely via webFrame.',
-          );
-          if (usesGlassyFlowScroll) {
-            window.dispatchEvent(new CustomEvent('blyrics-glassyflow-ready'));
-          }
+          }),
+        );
+
+        runOnDomReady(() => {
+          void (async () => {
+            const scriptsToInject = (await scriptsPromise).filter(
+              (code): code is string => typeof code === 'string' && code.length > 0,
+            );
+            for (const scriptCode of scriptsToInject) {
+              try {
+                await webFrame.executeJavaScript(scriptCode);
+              } catch (err) {
+                console.error(
+                  '[BetterLyrics Preload] Failed to execute injected script via webFrame:',
+                  err,
+                );
+              }
+            }
+            console.log(
+              '[BetterLyrics Preload] Successfully injected scripts securely via webFrame.',
+            );
+            if (usesGlassyFlowScroll) {
+              window.dispatchEvent(new CustomEvent('blyrics-glassyflow-ready'));
+            }
+          })();
         });
       }
     },

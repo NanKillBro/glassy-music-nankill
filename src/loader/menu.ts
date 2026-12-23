@@ -1,5 +1,5 @@
 import { deepmerge } from 'deepmerge-ts';
-import { allPlugins } from 'virtual:plugins';
+import { allPlugins, hasMenuPlugin, loadMainPlugin } from 'virtual:plugins';
 
 import * as config from '@/config';
 import { t } from '@/i18n';
@@ -39,7 +39,8 @@ const createContext = (
 
 export const forceLoadMenuPlugin = async (id: string, win: BrowserWindow) => {
   try {
-    const plugin = (await allPlugins())[id];
+    if (!hasMenuPlugin(id)) return;
+    const plugin = await loadMainPlugin(id);
     if (!plugin) return;
 
     const menu = plugin.menu?.(createContext(id, win));
@@ -69,17 +70,21 @@ export const forceLoadMenuPlugin = async (id: string, win: BrowserWindow) => {
 
 export const loadAllMenuPlugins = async (win: BrowserWindow) => {
   const pluginConfigs = config.plugins.getPlugins();
+  const queue: Promise<void>[] = [];
 
   for (const [pluginId, pluginDef] of Object.entries(await allPlugins())) {
-    const config = deepmerge(
+    if (!hasMenuPlugin(pluginId)) continue;
+    const merged = deepmerge(
       pluginDef.config ?? { enabled: false },
       pluginConfigs[pluginId] ?? {},
     );
 
-    if (config.enabled) {
-      await forceLoadMenuPlugin(pluginId, win);
+    if (merged.enabled) {
+      queue.push(forceLoadMenuPlugin(pluginId, win));
     }
   }
+
+  await Promise.allSettled(queue);
 };
 
 export const getMenuTemplate = (

@@ -1,5 +1,6 @@
 import { deepmerge } from 'deepmerge-ts';
-import { allPlugins } from 'virtual:plugins';
+import { deepEqual } from 'fast-equals';
+import { allPlugins, getPluginStubSync } from 'virtual:plugins';
 
 import { restart } from '@/providers/app-controls';
 
@@ -9,6 +10,14 @@ import type { PluginConfig } from '@/types/plugins';
 
 export function getPlugins() {
   return store.get('plugins') as Record<string, PluginConfig>;
+}
+
+export function isEnabledSync(plugin: string): boolean {
+  const stubConfig = getPluginStubSync(plugin)?.config ?? { enabled: false };
+  const stored =
+    (store.get('plugins') as Record<string, PluginConfig>)[plugin] ?? {};
+  const pluginConfig = deepmerge(stubConfig, stored);
+  return pluginConfig !== undefined && Boolean(pluginConfig.enabled);
 }
 
 export async function isEnabled(plugin: string) {
@@ -37,12 +46,16 @@ export function setOptions<T>(
       delete options[key as keyof T];
     }
   });
+  const nextPluginConfig = {
+    ...plugins[plugin],
+    ...options,
+  };
+  if (deepEqual(plugins[plugin], nextPluginConfig)) {
+    return;
+  }
   store.set('plugins', {
     ...plugins,
-    [plugin]: {
-      ...plugins[plugin],
-      ...options,
-    },
+    [plugin]: nextPluginConfig,
   });
 }
 

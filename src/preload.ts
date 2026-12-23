@@ -56,9 +56,24 @@ new MutationObserver((mutations, observer) => {
   }
 }).observe(document, { subtree: true, childList: true });
 
+const [rendererScriptPath, rendererScript, initialI18n] = ipcRenderer.sendSync(
+  'get-renderer-script',
+) as [string | null, string, Record<string, unknown> | undefined];
+
+if (initialI18n) {
+  (
+    globalThis as typeof globalThis & {
+      __glassyI18nResources?: Record<string, unknown>;
+    }
+  ).__glassyI18nResources = initialI18n;
+  contextBridge.exposeInMainWorld('__glassyI18nResources', initialI18n);
+}
+
+// Start preload plugins immediately without gating on i18n so document-start
+// hooks and DOMContentLoaded listeners never race early page load.
+void loadAllPreloadPlugins();
 loadI18n().then(async () => {
   await setLanguage(config.get('options.language') ?? 'en');
-  await loadAllPreloadPlugins();
 });
 
 const getFullscreenPostOrigin = (): string =>
@@ -196,25 +211,21 @@ if (config.get('options.disableWebAnimationsPolyfill') ?? true) {
   while (lockPending);
 }
 
-const [path, script] = ipcRenderer.sendSync('get-renderer-script') as [
-  string | null,
-  string,
-];
 let blocked = true;
-if (path) {
+if (rendererScriptPath) {
   webFrame.executeJavaScriptInIsolatedWorld(
     0,
     [
       {
-        code: script,
-        url: path,
+        code: rendererScript,
+        url: rendererScriptPath,
       },
     ],
     true,
     () => (blocked = false),
   );
 } else {
-  webFrame.executeJavaScript(script, true, () => (blocked = false));
+  webFrame.executeJavaScript(rendererScript, true, () => (blocked = false));
 }
 
 // HACK: Wait for the script to be executed

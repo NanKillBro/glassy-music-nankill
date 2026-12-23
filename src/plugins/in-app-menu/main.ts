@@ -8,6 +8,7 @@ import {
 } from 'electron';
 import { register } from 'electron-localshortcut';
 
+import { waitForApplicationMenu } from '@/menu';
 import { minimizeMainWindow } from '@/providers/main-window-visibility';
 
 import type { InAppMenuConfig } from './constants';
@@ -27,13 +28,14 @@ export const onMainLoad = ({
     });
   });
 
-  handle('get-menu', () =>
-    JSON.parse(
+  handle('get-menu', async () => {
+    await waitForApplicationMenu();
+    return JSON.parse(
       JSON.stringify(Menu.getApplicationMenu(), (key: string, value: unknown) =>
         key !== 'commandsMap' && key !== 'menu' ? value : undefined,
       ),
-    ),
-  );
+    );
+  });
 
   const getMenuItemById = (commandId: number): MenuItem | null => {
     const menu = Menu.getApplicationMenu();
@@ -65,7 +67,8 @@ export const onMainLoad = ({
       )(undefined, BrowserWindow.fromWebContents(event.sender), event.sender);
   });
 
-  handle('get-menu-by-id', (commandId: number) => {
+  handle('get-menu-by-id', async (commandId: number) => {
+    await waitForApplicationMenu();
     const result = getMenuItemById(commandId);
 
     return JSON.parse(

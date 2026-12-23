@@ -39,8 +39,22 @@ import packageJson from '../package.json';
 
 export type MenuTemplate = Electron.MenuItemConstructorOptions[];
 
-// True only if in-app-menu was loaded on launch
-const inAppMenuActive = await config.plugins.isEnabled('in-app-menu');
+// Evaluated lazily on first use (avoids top-level await before app.whenReady())
+let inAppMenuActive: boolean | null = null;
+const isInAppMenuActive = (): boolean => {
+  if (inAppMenuActive === null) {
+    inAppMenuActive = config.plugins.isEnabledSync('in-app-menu');
+  }
+  return inAppMenuActive;
+};
+
+let resolveInitialMenuReady: (() => void) | null = null;
+const initialMenuReadyPromise = new Promise<void>((resolve) => {
+  resolveInitialMenuReady = resolve;
+});
+
+export const waitForApplicationMenu = (): Promise<void> =>
+  initialMenuReadyPromise;
 
 const pluginEnabledMenu = async (
   plugin: string,
@@ -63,7 +77,7 @@ const pluginEnabledMenu = async (
 
   // 2. Logic "Hardcore": Nếu bị khóa, ép config luôn bật ngay lập tức
   // (Đề phòng trường hợp file config.json cũ đang lưu là false)
-  if (isLocked) {
+  if (isLocked && !config.plugins.isEnabledSync(plugin)) {
     config.plugins.enable(plugin);
   }
 
@@ -99,7 +113,7 @@ const pluginEnabledMenu = async (
 
 export const refreshMenu = async (win: BrowserWindow) => {
   await setApplicationMenu(win);
-  if (inAppMenuActive) {
+  if (isInAppMenuActive()) {
     win.webContents.send('refresh-in-app-menu');
   }
 };
@@ -1078,6 +1092,8 @@ export const setApplicationMenu = async (win: Electron.BrowserWindow) => {
 
   const menu = Menu.buildFromTemplate(menuTemplate);
   Menu.setApplicationMenu(menu);
+  resolveInitialMenuReady?.();
+  resolveInitialMenuReady = null;
 };
 
 async function setProxy(item: Electron.MenuItem, win: BrowserWindow) {
