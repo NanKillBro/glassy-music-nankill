@@ -61,9 +61,14 @@ function run(command, args, cwd) {
 
 function runPackageManager(args, cwd, isPnpm = false) {
   const cmd = isPnpm ? 'pnpm' : 'npm';
+  // Host RUSTFLAGS (e.g. -C target-cpu=native from makepkg.conf) break wasm32-unknown-unknown builds
+  // by dropping default Wasm target features such as reference-types.
+  const env = { ...process.env };
+  delete env.RUSTFLAGS;
+  delete env.CARGO_ENCODED_RUSTFLAGS;
   const result = spawnSync(cmd, args, {
     cwd,
-    env: process.env,
+    env,
     shell: true,
     stdio: 'inherit',
   });
