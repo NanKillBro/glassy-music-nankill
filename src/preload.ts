@@ -56,9 +56,17 @@ new MutationObserver((mutations, observer) => {
   }
 }).observe(document, { subtree: true, childList: true });
 
-const [rendererScriptPath, rendererScript, initialI18n] = ipcRenderer.sendSync(
-  'get-renderer-script',
-) as [string | null, string, Record<string, unknown> | undefined];
+const [rendererScriptPath, rendererScript, initialI18n, skipStartingPage] =
+  ipcRenderer.sendSync('get-renderer-script') as [
+    string | null,
+    string,
+    Record<string, unknown> | undefined,
+    boolean | undefined,
+  ];
+
+if (skipStartingPage) {
+  contextBridge.exposeInMainWorld('__glassySkipStartingPage', true);
+}
 
 if (initialI18n) {
   (

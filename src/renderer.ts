@@ -570,9 +570,12 @@ async function onApiLoaded() {
 
   window.ipcRenderer.send('peard:player-api-loaded');
 
-  // Navigate to "Starting page"
+  // Navigate to "Starting page" unless this load was triggered by an external link
+  const skipStartingPage = (
+    window as Window & { __glassySkipStartingPage?: boolean }
+  ).__glassySkipStartingPage;
   const startingPage: string = window.mainConfig.get('options.startingPage');
-  if (startingPage && startingPages[startingPage]) {
+  if (!skipStartingPage && startingPage && startingPages[startingPage]) {
     document
       .querySelector<MusicPlayerAppElement>('ytmusic-app')
       ?.navigate(startingPages[startingPage]);

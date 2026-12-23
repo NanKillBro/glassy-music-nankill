@@ -837,6 +837,16 @@ export const mainMenuTemplate = async (
             },
             {
               label: t(
+                'main.menu.options.submenu.advanced-options.submenu.handle-external-links',
+              ),
+              type: 'checkbox',
+              checked: config.get('options.handleExternalLinks') ?? true,
+              click(item: MenuItem) {
+                config.setMenuOption('options.handleExternalLinks', item.checked);
+              },
+            },
+            {
+              label: t(
                 'main.menu.options.submenu.advanced-options.submenu.restart-on-config-changes',
               ),
               type: 'checkbox',

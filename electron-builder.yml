@@ -1,5 +1,9 @@
 appId: "glassy-music-nankill"
 productName: "Glassy Music"
+protocols:
+  - name: "Glassy Music"
+    schemes:
+      - glassymusic
 publish:
   provider: github
   owner: NanKillBro

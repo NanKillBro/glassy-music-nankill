@@ -56,12 +56,17 @@ import {
   resolveBundledExtensionDir,
 } from '@/providers/extension-loader';
 import {
+  extractExternalActionFromArgv,
+  normalizeMusicUrl,
+  parseExternalInput,
+  type ExternalAction,
+} from '@/providers/external-url';
+import {
   hideMainWindow,
   showMainWindow,
   trackPictureInPictureWindow,
 } from '@/providers/main-window-visibility';
 import {
-  APP_PROTOCOL,
   handleProtocol,
   setupProtocolHandler,
 } from '@/providers/protocol-handler';
@@ -98,6 +103,101 @@ const SPLASH_REVEAL_TIMEOUT = 20_000;
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
   app.exit();
+}
+
+let pendingOpenUrl: string | null = null;
+let suppressStartingPageForNextLoad = false;
+let hasCreatedInitialWindow = false;
+
+const isExternalLinkHandlingEnabled = () =>
+  config.get('options.handleExternalLinks') ?? true;
+
+const getDefaultStartUrl = () =>
+  config.get('options.resumeOnStart')
+    ? config.get('url')
+    : config.defaultConfig.url;
+
+const resolveInitialUrl = (): string => {
+  if (isExternalLinkHandlingEnabled()) {
+    if (pendingOpenUrl) {
+      const urlToOpen = pendingOpenUrl;
+      pendingOpenUrl = null;
+      suppressStartingPageForNextLoad = true;
+      return urlToOpen;
+    }
+
+    const argvAction = extractExternalActionFromArgv(process.argv);
+    if (argvAction?.type === 'url') {
+      suppressStartingPageForNextLoad = true;
+      return argvAction.url;
+    }
+  }
+
+  return getDefaultStartUrl();
+};
+
+const focusMainWindow = (win: BrowserWindow) => {
+  if (win.isMinimized()) {
+    win.restore();
+  }
+  if (!win.isVisible()) {
+    showMainWindow(win);
+  }
+  win.focus();
+};
+
+const handleExternalAction = async (
+  action: ExternalAction | null,
+  focusWhenNoAction = true,
+) => {
+  if (action?.type === 'command') {
+    const command = [action.command, ...action.args].join(' ');
+    if (is.dev()) {
+      console.debug(
+        LoggerPrefix,
+        t('main.console.second-instance.receive-command', { command }),
+      );
+    }
+
+    handleProtocol(action.command, ...action.args);
+    return;
+  }
+
+  if (action?.type === 'url' && isExternalLinkHandlingEnabled()) {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      suppressStartingPageForNextLoad = true;
+      mainWindow.webContents.loadURL(action.url).catch(console.error);
+      focusMainWindow(mainWindow);
+    } else if (hasCreatedInitialWindow && app.isReady()) {
+      suppressStartingPageForNextLoad = true;
+      mainWindow = await createMainWindow(action.url);
+      await refreshMenu(mainWindow);
+      setupFullscreenLyricsWindow(mainWindow);
+      setupProtocolHandler(mainWindow);
+    } else {
+      pendingOpenUrl = action.url;
+    }
+    return;
+  }
+
+  if (focusWhenNoAction && mainWindow && !mainWindow.isDestroyed()) {
+    focusMainWindow(mainWindow);
+  }
+};
+
+if (gotTheLock) {
+  app.on('open-url', (event, incomingUrl) => {
+    event.preventDefault();
+    handleExternalAction(parseExternalInput(incomingUrl), true).catch(
+      console.error,
+    );
+  });
+
+  app.on('second-instance', (_, commandLine) => {
+    handleExternalAction(extractExternalActionFromArgv(commandLine), true).catch(
+      console.error,
+    );
+  });
 }
 
 protocol.registerSchemesAsPrivileged([
@@ -398,7 +498,7 @@ function blockWebAnimationsPolyfill() {
   );
 }
 
-async function createMainWindow() {
+async function createMainWindow(initialUrl?: string) {
   blockWebAnimationsPolyfill();
 
   const windowSize = config.get('window-size');
@@ -531,9 +631,7 @@ async function createMainWindow() {
     win.setAlwaysOnTop(true);
   }
 
-  const urlToLoad = config.get('options.resumeOnStart')
-    ? config.get('url')
-    : config.defaultConfig.url;
+  const urlToLoad = initialUrl ?? getDefaultStartUrl();
   win.on('closed', onClosed);
 
   win.on('move', () => {
@@ -780,6 +878,7 @@ app.on('activate', async () => {
   if (mainWindow === null) {
     mainWindow = await createMainWindow();
     setupFullscreenLyricsWindow(mainWindow);
+    setupProtocolHandler(mainWindow);
   } else if (!mainWindow.isVisible()) {
     showMainWindow(mainWindow);
   }
@@ -857,9 +956,7 @@ app.whenReady().then(async () => {
 
   setSplashStatus('Loading language…');
 
-  const initialUrlToLoad = config.get('options.resumeOnStart')
-    ? config.get('url')
-    : config.defaultConfig.url;
+  const initialUrlToLoad = resolveInitialUrl();
 
   // Warm DNS/TCP/TLS sockets for YouTube Music while i18n, extensions, and
   // the BrowserWindow initialize (no navigation or script race).
@@ -1004,6 +1101,14 @@ app.whenReady().then(async () => {
     const initialI18n = getLoadedLanguageResources(
       config.get('options.language') ?? 'en',
     );
+    let skipStartingPage = false;
+    if (
+      suppressStartingPageForNextLoad &&
+      normalizeMusicUrl(event.sender.getURL()) !== null
+    ) {
+      suppressStartingPageForNextLoad = false;
+      skipStartingPage = true;
+    }
     // Inject index.html file as string using insertAdjacentHTML
     // In dev mode, get string from process.env.VITE_DEV_SERVER_URL, else use cached/sync read
     if (is.dev() && process.env.ELECTRON_RENDERER_URL) {
@@ -1033,6 +1138,7 @@ app.whenReady().then(async () => {
         0
       `,
         initialI18n,
+        skipStartingPage,
       ];
     } else {
       const readStart = performance.now();
@@ -1056,7 +1162,7 @@ app.whenReady().then(async () => {
         handlerMs: Number((performance.now() - readStart).toFixed(2)),
         bytes: Buffer.byteLength(payload, 'utf8'),
       });
-      event.returnValue = [scriptUrl, payload, initialI18n];
+      event.returnValue = [scriptUrl, payload, initialI18n, skipStartingPage];
     }
   });
 
@@ -1110,7 +1216,8 @@ app.whenReady().then(async () => {
     });
   }
 
-  mainWindow = await createMainWindow();
+  mainWindow = await createMainWindow(initialUrlToLoad);
+  hasCreatedInitialWindow = true;
   let housekeepingRan = false;
   const triggerHousekeepingOnce = () => {
     if (housekeepingRan) return;
@@ -1142,35 +1249,13 @@ app.whenReady().then(async () => {
 
   setupProtocolHandler(mainWindow);
 
-  app.on('second-instance', (_, commandLine) => {
-    const uri = `${APP_PROTOCOL}://`;
-    const protocolArgv = commandLine.find((arg) => arg.startsWith(uri));
-    if (protocolArgv) {
-      const lastIndex = protocolArgv.endsWith('/') ? -1 : undefined;
-      const command = protocolArgv.slice(uri.length, lastIndex);
-      if (is.dev()) {
-        console.debug(
-          LoggerPrefix,
-          t('main.console.second-instance.receive-command', { command }),
-        );
-      }
-
-      const splited = decodeURIComponent(command).split(' ');
-
-      handleProtocol(splited.shift()!, ...splited);
-      return;
-    }
-
-    if (!mainWindow) {
-      return;
-    }
-
-    if (!mainWindow.isVisible()) {
-      showMainWindow(mainWindow);
-    }
-
-    mainWindow.focus();
-  });
+  // Flush any URL that arrived via open-url/second-instance while mainWindow was initializing.
+  if (pendingOpenUrl && isExternalLinkHandlingEnabled()) {
+    const urlToOpen = pendingOpenUrl;
+    pendingOpenUrl = null;
+    suppressStartingPageForNextLoad = true;
+    mainWindow.webContents.loadURL(urlToOpen).catch(console.error);
+  }
 
   // Autostart at login is handled in runDeferredHousekeeping() after ready-to-show.
 

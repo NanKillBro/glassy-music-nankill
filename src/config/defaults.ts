@@ -58,6 +58,7 @@ export interface DefaultConfig {
     disableSplash?: boolean;
     backgroundThrottling?: boolean;
     disableWebAnimationsPolyfill?: boolean;
+    handleExternalLinks?: boolean;
     fullscreenWindow?: FullscreenLyricsWindowConfig;
   };
   'plugins': Record<string, unknown>;
@@ -118,6 +119,8 @@ export const defaultConfig: DefaultConfig = {
     // Super's startTime handling. Existing profiles already read undefined as
     // true (see the read-site fallbacks).
     disableWebAnimationsPolyfill: true,
+    // On by default: existing profiles read undefined as true at read sites.
+    handleExternalLinks: true,
     fullscreenWindow: {
       alwaysOnTop: false,
       rememberBounds: true,
