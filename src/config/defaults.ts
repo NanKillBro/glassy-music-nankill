@@ -24,6 +24,14 @@ export interface CustomFontsConfig {
   lyrics: FontSettingConfig;
 }
 
+export interface LinuxWebgpuConfig {
+  enabled: boolean;
+  gpuId?: string;
+  confirmed?: boolean;
+  bootPending?: boolean;
+  autoReverted?: 'crash' | 'self-test' | 'unconfirmed' | 'gpu-crashed';
+}
+
 export interface DefaultConfig {
   'window-size': WindowSizeConfig;
   'window-maximized': boolean;
@@ -59,6 +67,7 @@ export interface DefaultConfig {
     backgroundThrottling?: boolean;
     disableWebAnimationsPolyfill?: boolean;
     handleExternalLinks?: boolean;
+    linuxWebgpu?: LinuxWebgpuConfig;
     fullscreenWindow?: FullscreenLyricsWindowConfig;
   };
   'plugins': Record<string, unknown>;

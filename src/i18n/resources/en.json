@@ -48,6 +48,49 @@
         "message": "Hide Menu is enabled",
         "title": "Hide Menu Enabled"
       },
+      "linux-webgpu": {
+        "buttons": {
+          "cancel": "Cancel",
+          "enable-and-restart": "Enable & Restart",
+          "enable-later": "Enable (Restart Later)",
+          "restart-later": "Restart Later",
+          "restart-now": "Restart Now"
+        },
+        "disabled-message": "Experimental Linux WebGPU has been disabled. Restart the app for the change to take effect.",
+        "restart-title": "Restart Required"
+      },
+      "linux-webgpu-confirm": {
+        "buttons": {
+          "keep": "Keep Enabled",
+          "revert": "Revert & Restart"
+        },
+        "detail": "Detected WebGPU adapter: {{adapter}} (self-test passed).\n\nIf the window looks glitched or black, wait {{seconds}} seconds and the app will automatically revert and restart.",
+        "message": "Keep Experimental Linux WebGPU enabled?",
+        "title": "Confirm Linux WebGPU"
+      },
+      "linux-webgpu-enable": {
+        "detail-gpu": "Detected GPU: {{gpu}}",
+        "detail-safety": "Uses Chromium's GL-Vulkan WebGPU interop (--ignore-gpu-blocklist) while keeping WebGL2/Shaders on OpenGL ES. Automatically reverts on crash, failed pixel self-test, or if not confirmed within 15 seconds on next launch. Escape hatch: launch with --disable-webgpu or GLASSY_DISABLE_WEBGPU=1.",
+        "ha-disabled": "Hardware acceleration is currently disabled. Re-enable hardware acceleration and restart before enabling Linux WebGPU.",
+        "message": "Enable experimental hardware WebGPU on Linux?",
+        "software-renderer": "Software rendering was detected, so hardware WebGPU is not available on this session.",
+        "title": "Enable Linux WebGPU (Experimental)",
+        "unknown-gpu": "Unknown GPU",
+        "warn-no-icd": "Warning: No Vulkan ICD files were found in /usr/share/vulkan/icd.d or /etc/vulkan/icd.d. WebGPU may fail to initialize and auto-revert.",
+        "warn-no-mesa-layer": "Warning: Multiple GPUs were detected, but Mesa's VkLayer_MESA_device_select layer was not found. If WebGPU picks the wrong GPU, the self-test will auto-revert."
+      },
+      "linux-webgpu-failed": {
+        "detail": "Reason: {{reason}}\n\nThe setting has been turned off automatically. Restart to resume normal startup flags.",
+        "message": "Experimental Linux WebGPU self-test failed and was disabled.",
+        "title": "Linux WebGPU Disabled"
+      },
+      "linux-webgpu-reverted": {
+        "detail-crash": "The previous launch did not finish cleanly while Experimental Linux WebGPU was enabled, so it was turned off automatically.",
+        "detail-gpu-crash": "The GPU process crashed repeatedly while Experimental Linux WebGPU was enabled, so it was turned off automatically.",
+        "detail-unconfirmed": "Experimental Linux WebGPU was not confirmed within 15 seconds on the previous launch, so it was turned off automatically.",
+        "message": "Experimental Linux WebGPU was automatically disabled.",
+        "title": "Linux WebGPU Reverted"
+      },
       "need-to-restart": {
         "buttons": {
           "later": "Later",
@@ -106,6 +149,7 @@
               },
               "disable-background-throttling": "Disable background throttling",
               "disable-hardware-acceleration": "Disable hardware acceleration",
+              "enable-linux-webgpu": "Enable WebGPU (Experimental)",
               "handle-external-links": "Open external music links",
               "edit-config-json": "Edit config.json",
               "override-user-agent": "Override User-Agent",

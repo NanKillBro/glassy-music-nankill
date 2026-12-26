@@ -48,9 +48,9 @@ import {
 import { openAboutWindow, refreshMenu } from '@/menu';
 import musicPlayerCss from '@/music-player.css?inline';
 import { defaultAuthProxyConfig } from '@/plugins/auth-proxy-adapter/config';
-import { isGlassyMergeTheme } from '@/plugins/better-lyrics/theme';
 import { fileExists, injectCSS, injectCSSAsFile } from '@/plugins/utils/main';
 import { restart, setupAppControls } from '@/providers/app-controls';
+import { isGlassyMergeTheme } from '@/plugins/better-lyrics/theme';
 import {
   loadExtensionOnce,
   resolveBundledExtensionDir,
@@ -61,6 +61,11 @@ import {
   parseExternalInput,
   type ExternalAction,
 } from '@/providers/external-url';
+import {
+  applyLinuxWebgpuStartup,
+  setupLinuxWebgpuRuntime,
+  type LinuxWebgpuStartupState,
+} from '@/providers/linux-webgpu';
 import {
   hideMainWindow,
   showMainWindow,
@@ -174,6 +179,9 @@ const handleExternalAction = async (
       await refreshMenu(mainWindow);
       setupFullscreenLyricsWindow(mainWindow);
       setupProtocolHandler(mainWindow);
+  setupLinuxWebgpuRuntime(mainWindow, linuxWebgpuStartup, () =>
+    refreshMenu(mainWindow!),
+  );
     } else {
       pendingOpenUrl = action.url;
     }
@@ -255,8 +263,19 @@ const disableHardwareAcceleration = config.get(
   'options.disableHardwareAcceleration',
 );
 
+let linuxWebgpuStartup: LinuxWebgpuStartupState = {
+  active: false,
+  reexecing: false,
+  bypassed: false,
+  needsConfirmation: false,
+};
+
 // Linux specific fixes
 if (is.linux()) {
+  if (gotTheLock) {
+    linuxWebgpuStartup = applyLinuxWebgpuStartup(disableHardwareAcceleration);
+  }
+
   // Stops chromium from launching its own MPRIS service
   if (config.plugins.isEnabledSync('shortcuts')) {
     disabledFeatures.push('MediaSessionService');
@@ -879,6 +898,9 @@ app.on('activate', async () => {
     mainWindow = await createMainWindow();
     setupFullscreenLyricsWindow(mainWindow);
     setupProtocolHandler(mainWindow);
+  setupLinuxWebgpuRuntime(mainWindow, linuxWebgpuStartup, () =>
+    refreshMenu(mainWindow!),
+  );
   } else if (!mainWindow.isVisible()) {
     showMainWindow(mainWindow);
   }
@@ -1248,6 +1270,9 @@ app.whenReady().then(async () => {
   setupFullscreenLyricsWindow(mainWindow);
 
   setupProtocolHandler(mainWindow);
+  setupLinuxWebgpuRuntime(mainWindow, linuxWebgpuStartup, () =>
+    refreshMenu(mainWindow!),
+  );
 
   // Flush any URL that arrived via open-url/second-instance while mainWindow was initializing.
   if (pendingOpenUrl && isExternalLinkHandlingEnabled()) {

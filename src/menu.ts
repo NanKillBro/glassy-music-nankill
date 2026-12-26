@@ -33,6 +33,11 @@ import { getAllMenuTemplate, loadAllMenuPlugins } from './loader/menu';
 import { isGlassyMergeTheme } from './plugins/better-lyrics/theme';
 import { restart } from './providers/app-controls';
 import { startingPages } from './providers/extracted-data';
+import {
+  clearManagedLinuxWebgpuEnv,
+  getLinuxWebgpuConfig,
+  handleLinuxWebgpuMenuToggle,
+} from './providers/linux-webgpu';
 import promptOptions from './providers/prompt-options';
 
 import packageJson from '../package.json';
@@ -671,12 +676,33 @@ export const mainMenuTemplate = async (
               type: 'checkbox',
               checked: config.get('options.disableHardwareAcceleration'),
               click(item: MenuItem) {
+                if (item.checked) {
+                  clearManagedLinuxWebgpuEnv();
+                }
                 config.setMenuOption(
                   'options.disableHardwareAcceleration',
                   item.checked,
                 );
               },
             },
+            ...(is.linux()
+              ? [
+                  {
+                    label: t(
+                      'main.menu.options.submenu.advanced-options.submenu.enable-linux-webgpu',
+                    ),
+                    type: 'checkbox' as const,
+                    checked: getLinuxWebgpuConfig().enabled,
+                    click(item: MenuItem) {
+                      handleLinuxWebgpuMenuToggle(
+                        win,
+                        item.checked,
+                        innerRefreshMenu,
+                      ).catch(console.error);
+                    },
+                  },
+                ]
+              : []),
             {
               label: 'Disable Minimum Window Size',
               type: 'checkbox',
