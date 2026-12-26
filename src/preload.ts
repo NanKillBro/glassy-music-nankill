@@ -105,7 +105,21 @@ const onFullscreenVideoPort = (event: IpcRendererEvent) => {
     event.ports,
   );
 };
+const FULLSCREEN_WINDOW_VISIBLE_ATTR = 'data-blfw-visible';
+
+const syncFullscreenVisibleAttr = (visible: boolean): void => {
+  if (visible) {
+    document.documentElement?.setAttribute(
+      FULLSCREEN_WINDOW_VISIBLE_ATTR,
+      'true',
+    );
+  } else {
+    document.documentElement?.removeAttribute(FULLSCREEN_WINDOW_VISIBLE_ATTR);
+  }
+};
+
 const onFullscreenWindowClosed = () => {
+  syncFullscreenVisibleAttr(false);
   window.postMessage(
     { type: FULLSCREEN_WINDOW_CLOSED_MESSAGE },
     getFullscreenPostOrigin(),
@@ -115,10 +129,12 @@ const onFullscreenWindowVisibility = (
   _event: IpcRendererEvent,
   visible: unknown,
 ) => {
+  const isVisible = visible === true;
+  syncFullscreenVisibleAttr(isVisible);
   window.postMessage(
     {
       type: FULLSCREEN_WINDOW_VISIBILITY_MESSAGE,
-      visible: visible === true,
+      visible: isVisible,
     },
     getFullscreenPostOrigin(),
   );
