@@ -74,9 +74,9 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
             border: 1px solid rgba(255, 255, 255, 0.12);
             overflow: hidden;
             display: flex;
-            justify-content: center;
-            align-items: center;
-            -webkit-app-region: drag;
+            flex-direction: column;
+            -webkit-app-region: no-drag;
+            z-index: 1;
             box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
             clip-path: inset(0 round 16px);
             animation: windowAppear 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -92,6 +92,7 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
             background: radial-gradient(circle, rgba(123, 97, 255, 0.18) 0%, rgba(123, 97, 255, 0) 70%);
             z-index: -1;
             pointer-events: none;
+            -webkit-app-region: no-drag !important;
             filter: blur(40px);
         }
 
@@ -105,6 +106,7 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
             background: radial-gradient(circle, rgba(0, 242, 254, 0.12) 0%, rgba(0, 242, 254, 0) 70%);
             z-index: -1;
             pointer-events: none;
+            -webkit-app-region: no-drag !important;
             filter: blur(40px);
         }
 
@@ -134,8 +136,20 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
             pointer-events: none;
         }
 
-        .container, .close-btn, button, input, select, label {
+        .container, .close-btn, button, input, select, label, details, summary {
             -webkit-app-region: no-drag;
+        }
+
+        .drag-bar {
+            width: 100%;
+            height: 36px;
+            flex-shrink: 0;
+            background: rgba(20, 20, 25, 0.5);
+            -webkit-app-region: drag;
+        }
+
+        .header-drag {
+            -webkit-app-region: drag;
         }
 
         .close-btn {
@@ -151,6 +165,7 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
             align-items: center;
             cursor: pointer;
             z-index: 100;
+            -webkit-app-region: no-drag !important;
             transition: all 0.3s;
             border: 1px solid rgba(255, 255, 255, 0.2);
             backdrop-filter: blur(10px);
@@ -163,11 +178,12 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
 
         .container {
             width: 100%;
-            height: 100%;
+            flex: 1;
+            min-height: 0;
             background: rgba(20, 20, 25, 0.5);
             display: flex;
             flex-direction: column;
-            padding: 35px 40px;
+            padding: 0 40px 35px;
             position: relative;
             overflow-y: auto;
             box-sizing: border-box;
@@ -498,13 +514,13 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
 </head>
 <body>
     <div class="window-wrapper" id="windowWrapper">
-        <div class="close-btn" id="closeBtn" title="Close">
-            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-        </div>
+        <div class="drag-bar"></div>
 
         <div class="container">
-            <h1>Font Settings</h1>
-            <div class="subtitle">Customize fonts for YouTube Music UI and Lyrics</div>
+            <div class="header-drag">
+                <h1>Font Settings</h1>
+                <div class="subtitle">Customize fonts for YouTube Music UI and Lyrics</div>
+            </div>
 
             <!-- Help Docs -->
             <details class="help-box">
@@ -621,6 +637,9 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
             </div>
 
             <button class="save-btn" id="saveBtn">Save & Apply</button>
+        </div>
+        <div class="close-btn" id="closeBtn" title="Close">
+            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
         </div>
         <div class="toast" id="toast"></div>
     </div>
