@@ -32,6 +32,7 @@ import * as config from './config';
 import { getAllMenuTemplate, loadAllMenuPlugins } from './loader/menu';
 import { isGlassyMergeTheme } from './plugins/better-lyrics/theme';
 import { restart } from './providers/app-controls';
+import { openCustomCssWindow } from './providers/custom-css';
 import { startingPages } from './providers/extracted-data';
 import {
   clearManagedLinuxWebgpuEnv,
@@ -496,6 +497,22 @@ export const mainMenuTemplate = async (
                 },
               ],
             },
+            ...(isGlassyMergeTheme(
+              config.plugins.getOptions<{ activeTheme?: string }>(
+                'better-lyrics',
+              )?.activeTheme,
+            )
+              ? [
+                  {
+                    label: t(
+                      'main.menu.options.submenu.visual-tweaks.submenu.custom-css',
+                    ),
+                    click() {
+                      openCustomCssWindow(win);
+                    },
+                  },
+                ]
+              : []),
           ],
         },
         {

@@ -225,6 +225,7 @@
                 }
               },
               "remove-upgrade-button": "Remove upgrade button",
+              "custom-css": "Custom CSS...",
               "theme": {
                 "dialog": {
                   "button": {

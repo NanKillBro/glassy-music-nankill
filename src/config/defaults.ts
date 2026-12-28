@@ -24,6 +24,11 @@ export interface CustomFontsConfig {
   lyrics: FontSettingConfig;
 }
 
+export interface CustomCssConfig {
+  enabled: boolean;
+  css: string;
+}
+
 export interface LinuxWebgpuConfig {
   enabled: boolean;
   gpuId?: string;
@@ -60,6 +65,7 @@ export interface DefaultConfig {
     overrideUserAgent: boolean;
     usePodcastParticipantAsArtist: boolean;
     themes: string[];
+    customCss?: CustomCssConfig;
     customWindowTitle?: string;
     customFonts: CustomFontsConfig;
     disableMinSize?: boolean;
@@ -109,6 +115,10 @@ export const defaultConfig: DefaultConfig = {
     overrideUserAgent: false,
     usePodcastParticipantAsArtist: false,
     themes: [],
+    customCss: {
+      enabled: true,
+      css: '',
+    },
     customFonts: {
       youtubeUI: { enabled: false, useGoogleFont: false, family: 'Inter', size: 14, sizeUnit: 'px', weight: 400 },
       lyrics: { enabled: false, useGoogleFont: false, family: 'Satoshi', size: 3, sizeUnit: 'rem', weight: 700 },

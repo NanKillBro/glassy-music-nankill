@@ -51,6 +51,7 @@ import { defaultAuthProxyConfig } from '@/plugins/auth-proxy-adapter/config';
 import { fileExists, injectCSS, injectCSSAsFile } from '@/plugins/utils/main';
 import { restart, setupAppControls } from '@/providers/app-controls';
 import { isGlassyMergeTheme } from '@/plugins/better-lyrics/theme';
+import { attachCustomCss } from '@/providers/custom-css';
 import {
   loadExtensionOnce,
   resolveBundledExtensionDir,
@@ -599,6 +600,7 @@ async function createMainWindow(initialUrl?: string) {
 
   await initHook(win);
   initTheme(win);
+  attachCustomCss(win);
 
   setSplashStatus('Loading plugins…');
   await loadAllMainPlugins(win);
