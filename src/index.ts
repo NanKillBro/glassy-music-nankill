@@ -527,6 +527,13 @@ async function createMainWindow(initialUrl?: string) {
   const useInlineMenu = await config.plugins.isEnabled('in-app-menu');
   const isTransparentPlayerEnabled =
     await config.plugins.isEnabled('transparent-player');
+  const betterLyricsOptions = config.plugins.getOptions<{
+    activeTheme?: string;
+  }>('better-lyrics');
+  const hasSmallWindowLayout =
+    config.plugins.isEnabledSync('small-windows') &&
+    config.plugins.isEnabledSync('better-lyrics') &&
+    isGlassyMergeTheme(betterLyricsOptions?.activeTheme);
 
   const defaultTitleBarOverlayOptions: Electron.TitleBarOverlay = {
     color: '#00000000',
@@ -555,7 +562,13 @@ async function createMainWindow(initialUrl?: string) {
     icon,
     width: windowSize.width,
     height: windowSize.height,
-    ...(config.get('options.disableMinSize') ? {} : { minWidth: 1280, minHeight: 720 }),
+    ...(config.get('options.disableMinSize')
+      ? {}
+      : hasSmallWindowLayout
+        ? is.linux()
+          ? { minWidth: 160, minHeight: 64 }
+          : { minWidth: 300, minHeight: 152 }
+        : { minWidth: 1280, minHeight: 720 }),
     backgroundColor: isTransparentPlayerEnabled ? '#00000000' : '#000',
     ...(is.linux() && isTransparentPlayerEnabled ? { transparent: true } : {}),
     show: false,
@@ -656,7 +669,7 @@ async function createMainWindow(initialUrl?: string) {
   win.on('closed', onClosed);
 
   win.on('move', () => {
-    if (win.isMaximized()) {
+    if (win.isMaximized() || win.isFullScreen()) {
       return;
     }
 
@@ -667,6 +680,10 @@ async function createMainWindow(initialUrl?: string) {
   let winWasMaximized: boolean;
 
   win.on('resize', () => {
+    if (win.isFullScreen()) {
+      return;
+    }
+
     const [width, height] = win.getSize();
     const isMaximized = win.isMaximized();
 

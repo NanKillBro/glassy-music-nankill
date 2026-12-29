@@ -922,6 +922,10 @@
         "instrumental": "⚠️ - Đây là một bài hát không lời"
       }
     },
+    "small-windows": {
+      "description": "Bố cục thích ứng và trình phát mini nổi cho cửa sổ nhỏ (Glassy theme). Tự động hạ kích thước cửa sổ tối thiểu.",
+      "name": "Small Windows (Beta)"
+    },
     "taskbar-mediacontrol": {
       "description": "Điều khiển nhạc từ cửa sổ xem trước trên thanh tác vụ Windows của bạn",
       "name": "Điều khiển phương tiện trên thanh tác vụ"

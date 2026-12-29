@@ -482,7 +482,7 @@ export const TitleBar = (props: TitleBarProps) => {
 
   return (
     <>
-      <div class={topDragAreaStyle()} />
+      <div class={topDragAreaStyle()} data-ytmd-drag-area={true} />
       <nav
         class={titleStyle()}
         data-fullscreen={isPlayerFullscreen()}

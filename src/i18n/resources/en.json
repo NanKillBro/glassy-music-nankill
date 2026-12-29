@@ -1045,6 +1045,10 @@
       "description": "Automatically skip silences sections in songs",
       "name": "Skip Silences"
     },
+    "small-windows": {
+      "description": "Responsive layouts and floating mini-player for small windows (Glassy theme). Automatically lowers the minimum window size.",
+      "name": "Small Windows (Beta)"
+    },
     "smooth-transitions": {
       "name": "Smooth Transitions",
       "description": "Fade the volume smoothly when pausing, resuming, or manually switching songs, instead of an abrupt stop. Does not cover the click/cut when switching the system audio output device - that happens below the browser's audio layer and can't be smoothed from here.",
