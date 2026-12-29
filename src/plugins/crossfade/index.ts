@@ -52,27 +52,11 @@ const DOWNLOAD_TIMEOUT_MS = 60_000;
 const HANDOFF_CROSSFADE_MS = 300;
 
 const setupPlatformShimEval = () => {
-  if (!Platform.shim.eval) {
-    Platform.shim.eval = (
-      data: Types.BuildScriptResult,
-      env: Record<string, Types.VMPrimative>,
-    ) => {
-      const properties = [];
-
-      if (env.n) {
-        properties.push(`n: exportedVars.nFunction("${env.n}")`);
-      }
-
-      if (env.sig) {
-        properties.push(`sig: exportedVars.sigFunction("${env.sig}")`);
-      }
-
-      const code = `${data.output}\nreturn { ${properties.join(', ')} }`;
-
-      // oxlint-disable-next-line typescript/no-unsafe-return,typescript/no-implied-eval,typescript/no-unsafe-call
-      return new Function(code)();
-    };
-  }
+  // youtubei.js initializes Platform.shim.eval to a throwing stub, so assign unconditionally.
+  Platform.shim.eval = (data: Types.BuildScriptResult) => {
+    // oxlint-disable-next-line typescript/no-unsafe-return,typescript/no-implied-eval,typescript/no-unsafe-call
+    return new Function(data.output)();
+  };
 };
 
 const getCookieFromWindow = async (win?: BrowserWindow) => {

@@ -55,6 +55,7 @@ let mainWindowRef: BrowserWindow | null = null;
 let isOpening = false;
 let hasFullscreenLoaded = false;
 let pendingVideoPortRequest = false;
+let lastNotifiedVisibility: boolean | null = null;
 let isSetup = false;
 
 type LegacyConfig = Partial<FullscreenLyricsWindowConfig> & {
@@ -159,6 +160,8 @@ function notifyFullscreenVisibility(
   win: BrowserWindow,
   visible: boolean,
 ): void {
+  if (lastNotifiedVisibility === visible) return;
+  lastNotifiedVisibility = visible;
   if (isAlive(win) && !win.webContents.isDestroyed()) {
     win.webContents.send(FULLSCREEN_WINDOW_VISIBILITY, visible);
   }
@@ -269,6 +272,9 @@ async function openFullscreenWindow(
   if (isAlive(fullscreenWindow)) {
     if (fullscreenWindow.isMinimized()) fullscreenWindow.restore();
     fullscreenWindow.focus();
+    if (fullscreenWindow.isVisible() && !fullscreenWindow.isMinimized()) {
+      notifyFullscreenVisibility(fullscreenWindow, true);
+    }
     return;
   }
 
@@ -295,6 +301,7 @@ async function openFullscreenWindow(
 
   hasFullscreenLoaded = false;
   pendingVideoPortRequest = false;
+  lastNotifiedVisibility = null;
 
   const win = new BrowserWindow({
     x: hasBounds ? configValues.windowX : undefined,
@@ -312,7 +319,7 @@ async function openFullscreenWindow(
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
-      backgroundThrottling: false,
+      backgroundThrottling: true,
       preload: getFullscreenPreloadPath(),
     },
   });
@@ -324,6 +331,7 @@ async function openFullscreenWindow(
 
   win.webContents.on('did-start-loading', () => {
     hasFullscreenLoaded = false;
+    lastNotifiedVisibility = null;
   });
 
   win.webContents.on('did-finish-load', () => {
@@ -363,16 +371,34 @@ async function openFullscreenWindow(
     if (configValues.alwaysOnTop) win.focus();
   });
 
+  // On Windows, unminimizing a frameless fullscreen window after Win+D (Show
+  // Desktop) often skips BrowserWindow 'restore'/'show', leaving page.ts and
+  // Kawarp stuck in visibility=false until we resync on focus/bounds events.
+  const syncFullscreenVisibility = (): void => {
+    if (!isAlive(win)) return;
+    notifyFullscreenVisibility(win, win.isVisible() && !win.isMinimized());
+  };
+  const syncIfHidden = (): void => {
+    if (lastNotifiedVisibility === false) {
+      syncFullscreenVisibility();
+    }
+  };
+
   win.on('minimize', () => notifyFullscreenVisibility(win, false));
   win.on('hide', () => notifyFullscreenVisibility(win, false));
   win.on('restore', () => notifyFullscreenVisibility(win, true));
-  win.on('show', () => {
-    if (!win.isMinimized()) {
-      notifyFullscreenVisibility(win, true);
-    }
+  win.on('show', syncFullscreenVisibility);
+  win.on('focus', syncFullscreenVisibility);
+  win.on('resize', syncIfHidden);
+  win.on('move', syncIfHidden);
+  win.on('enter-full-screen', () => {
+    notifyWindowFullscreen(win, true);
+    syncFullscreenVisibility();
   });
-  win.on('enter-full-screen', () => notifyWindowFullscreen(win, true));
-  win.on('leave-full-screen', () => notifyWindowFullscreen(win, false));
+  win.on('leave-full-screen', () => {
+    notifyWindowFullscreen(win, false);
+    syncFullscreenVisibility();
+  });
 
   win.on('close', () => {
     if (!win.webContents.isDestroyed()) win.webContents.setZoomFactor(1);
@@ -394,6 +420,7 @@ async function openFullscreenWindow(
     }
     hasFullscreenLoaded = false;
     pendingVideoPortRequest = false;
+    lastNotifiedVisibility = null;
     notifyMainWindowClosed();
     notifyMainWindowNoticeState();
   });
@@ -485,12 +512,20 @@ export function setupFullscreenLyricsWindow(win: BrowserWindow): void {
   mainWindowRef = win;
   win.webContents.on('did-finish-load', () => {
     notifyMainWindowNoticeState();
+    const visible =
+      isAlive(fullscreenWindow) &&
+      fullscreenWindow.isVisible() &&
+      !fullscreenWindow.isMinimized();
+    if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
+      win.webContents.send(FULLSCREEN_WINDOW_VISIBILITY, visible);
+    }
   });
   win.once('closed', () => {
     if (isAlive(fullscreenWindow)) fullscreenWindow.destroy();
     fullscreenWindow = null;
     hasFullscreenLoaded = false;
     pendingVideoPortRequest = false;
+    lastNotifiedVisibility = null;
     if (mainWindowRef === win) {
       mainWindowRef = null;
     }
