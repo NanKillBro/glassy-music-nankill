@@ -14,9 +14,7 @@
       rgba(var(--ytmusic-album-color, 255, 255, 255), 0.015)
     ),
     rgba(var(--ytmusic-album-color-dark, 18, 18, 21), 0.93);
-  box-shadow:
-    0 20px 54px rgba(var(--ytmusic-album-color-dark, 0, 0, 0), 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 54px rgba(var(--ytmusic-album-color-dark, 0, 0, 0), 0.55);
   backdrop-filter: blur(26px) saturate(1.5);
   color: #f5f5f7;
   font-family: Roboto, Arial, sans-serif;

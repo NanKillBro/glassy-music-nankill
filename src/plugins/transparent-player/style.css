@@ -299,9 +299,7 @@ html.glassy-transparent-player.glassy-opaque-fullscreen.glassy-is-fullscreen
   border: 1px solid rgba(255 255 255 / 16%);
   background: rgba(16 18 24 / 92%);
   backdrop-filter: blur(28px) saturate(165%);
-  box-shadow:
-    0 16px 48px rgba(0 0 0 / 52%),
-    inset 0 1px 0 rgba(255 255 255 / 10%);
+  box-shadow: 0 16px 48px rgba(0 0 0 / 52%);
   color: var(--ytmusic-text-primary, #f5f7fa);
   font-family: var(--ytmusic-font-body, Roboto, sans-serif);
   user-select: none;

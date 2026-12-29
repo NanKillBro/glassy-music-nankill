@@ -98,7 +98,7 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
             flex-direction: column;
             -webkit-app-region: no-drag;
             z-index: 1;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
             clip-path: inset(0 round 16px);
             animation: windowAppear 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
