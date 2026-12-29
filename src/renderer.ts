@@ -20,6 +20,7 @@ import {
 } from './loader/renderer';
 import { startingPages } from './providers/extracted-data';
 import { setupFullscreenLyricsNotice } from './providers/fullscreen-lyrics-notice';
+import { isAppOffline, setupOfflineShell } from './providers/offline-shell';
 import { setupSongInfo } from './providers/song-info-front';
 import { setupVideoSurfaceKeeper } from './providers/video-surface-keeper-front';
 
@@ -577,7 +578,12 @@ async function onApiLoaded() {
     window as Window & { __glassySkipStartingPage?: boolean }
   ).__glassySkipStartingPage;
   const startingPage: string = window.mainConfig.get('options.startingPage');
-  if (!skipStartingPage && startingPage && startingPages[startingPage]) {
+  if (
+    !isAppOffline() &&
+    !skipStartingPage &&
+    startingPage &&
+    startingPages[startingPage]
+  ) {
     document
       .querySelector<MusicPlayerAppElement>('ytmusic-app')
       ?.navigate(startingPages[startingPage]);
@@ -759,6 +765,7 @@ const preload = async () => {
 
 const main = async () => {
   syncOsAttribute();
+  setupOfflineShell();
   await loadAllRendererPlugins();
   setupFullscreenControls();
   setupVideoSurfaceKeeper();

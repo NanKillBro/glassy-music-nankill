@@ -30,24 +30,41 @@ export const loadTrackerBlockerEngine = async (
           write: promises.writeFile,
         }
       : undefined;
-  const tbSources = TbSourcesSchema.safeParse(
-    await (
-      await net.fetch(
-        'https://raw.githubusercontent.com/organization/tb-list/refs/heads/main/tb.json',
-      )
-    ).json(),
-  );
-  const lists = [
-    ...((disableDefaultLists && !Array.isArray(disableDefaultLists)) ||
-    (Array.isArray(disableDefaultLists) && disableDefaultLists.length > 0)
-      ? []
-      : tbSources.success
-        ? tbSources.data.tb
-        : []),
-    ...additionalBlockLists,
-  ];
-
   try {
+    let defaultLists: string[] = [];
+    if (
+      !(
+        (disableDefaultLists && !Array.isArray(disableDefaultLists)) ||
+        (Array.isArray(disableDefaultLists) && disableDefaultLists.length > 0)
+      )
+    ) {
+      try {
+        const tbSources = TbSourcesSchema.safeParse(
+          await (
+            await net.fetch(
+              'https://raw.githubusercontent.com/organization/tb-list/refs/heads/main/tb.json',
+            )
+          ).json(),
+        );
+        if (tbSources.success) {
+          defaultLists = tbSources.data.tb;
+        }
+      } catch (error) {
+        if (cachingOptions && fs.existsSync(cachingOptions.path)) {
+          blocker = ElectronBlocker.deserialize(
+            await promises.readFile(cachingOptions.path),
+          );
+          if (session) {
+            blocker.enableBlockingInSession(session);
+          }
+          return;
+        }
+        throw error;
+      }
+    }
+
+    const lists = [...defaultLists, ...additionalBlockLists];
+
     blocker = await ElectronBlocker.fromLists(
       (url: string) => net.fetch(url),
       lists,

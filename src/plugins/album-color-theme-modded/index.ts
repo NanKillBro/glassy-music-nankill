@@ -110,12 +110,77 @@ export default createPlugin({
           playerResponse?.videoDetails?.thumbnail?.thumbnails?.at(0);
         if (!thumbnail) return;
 
-        const albumColor = await fastAverageColor
+        let albumColor = await fastAverageColor
           .getColorAsync(thumbnail.url)
-          .catch((err) => {
-            console.error(err);
-            return null;
-          });
+          .catch(() => null);
+
+        // Offline fallback: read CORS-clean blob from YTM's yt-player-local-img cache first,
+        // then fall back to a same-origin blob: DOM <img> (never a cross-origin no-cors <img>).
+        if (!albumColor && 'caches' in window) {
+          const basePrefix = (u: string) => {
+            const idx = u.indexOf('=w');
+            return idx > 0 ? u.slice(0, idx) : u;
+          };
+          const targetBase = basePrefix(thumbnail.url);
+          let cachedBlobUrl: string | null = null;
+          try {
+            const cacheNames = (await window.caches.keys()).filter((n) =>
+              n.startsWith('yt-player-local-img'),
+            );
+            for (const name of cacheNames) {
+              const cache = await window.caches.open(name);
+              const exact = await cache.match(thumbnail.url);
+              if (exact?.ok) {
+                cachedBlobUrl = URL.createObjectURL(await exact.blob());
+                break;
+              }
+              const keys = await cache.keys();
+              const match = keys.find((k) => basePrefix(k.url) === targetBase);
+              if (match) {
+                const res = await cache.match(match);
+                if (res?.ok) {
+                  cachedBlobUrl = URL.createObjectURL(await res.blob());
+                  break;
+                }
+              }
+            }
+            if (cachedBlobUrl) {
+              albumColor = await fastAverageColor
+                .getColorAsync(cachedBlobUrl)
+                .catch(() => null);
+            }
+          } catch {
+          } finally {
+            if (cachedBlobUrl) URL.revokeObjectURL(cachedBlobUrl);
+          }
+        }
+
+        if (!albumColor) {
+          const findLoadedBlobImg = () =>
+            Array.from(
+              document.querySelectorAll<HTMLImageElement>(
+                '#song-image img#img, #song-image img, ytmusic-player-bar img.image',
+              ),
+            ).find(
+              (img) =>
+                img.complete &&
+                img.naturalWidth > 1 &&
+                img.naturalHeight > 1 &&
+                img.src.startsWith('blob:'),
+            );
+
+          let domImg = findLoadedBlobImg();
+          for (let i = 0; !domImg && i < 10; i++) {
+            await new Promise((r) => window.setTimeout(r, 200));
+            domImg = findLoadedBlobImg();
+          }
+
+          if (domImg) {
+            albumColor = await fastAverageColor
+              .getColorAsync(domImg)
+              .catch(() => null);
+          }
+        }
 
         if (albumColor) {
           const target = Color(albumColor.hex);

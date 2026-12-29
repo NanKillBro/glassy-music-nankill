@@ -514,7 +514,16 @@ function blockWebAnimationsPolyfill() {
 
   session.defaultSession.webRequest.onBeforeRequest(
     { urls: ['*://*.youtube.com/*web-animations*'] },
-    (_details, callback) => callback({ cancel: true }),
+    (details, callback) => {
+      // Allow Service Worker precache (no webContentsId) so sw.js finishes caching
+      // /app_shell_home for offline mode; renderer replaces the cached copy with an empty stub.
+      if (details.webContentsId === undefined) {
+        callback({});
+        return;
+      }
+
+      callback({ cancel: true });
+    },
   );
 }
 
@@ -847,6 +856,14 @@ app.on('browser-window-created', (_event, win) => {
   setupSongInfo(win);
   setupAppControls();
 
+  const defaultMusicUrl = config.defaultConfig.url;
+  const defaultMusicOrigin = URL.parse(defaultMusicUrl)?.origin;
+  let triedOfflineShellFallback = false;
+
+  win.webContents.on('did-finish-load', () => {
+    triedOfflineShellFallback = false;
+  });
+
   win.webContents.on(
     'did-fail-load',
     (
@@ -876,14 +893,32 @@ app.on('browser-window-created', (_event, win) => {
       }
 
       if (
-        errorCode !== -3 &&
+        !isMainFrame ||
+        errorCode === -3 ||
         // Workaround for #2435
-        !URL.parse(validatedURL)?.hostname?.includes('doubleclick.net')
+        URL.parse(validatedURL)?.hostname?.includes('doubleclick.net')
       ) {
-        // -3 is a false positive
-        win.webContents.send('log', log);
-        win.webContents.loadFile(ErrorHtmlAsset);
+        return;
       }
+
+      // sw.js only serves /app_shell_home offline for `/` and `/feed/downloads`.
+      // Fall back once to `/` when a saved sub-route (e.g. resumeOnStart `/watch?...`) fails.
+      const parsedUrl = URL.parse(validatedURL);
+      if (
+        !triedOfflineShellFallback &&
+        defaultMusicOrigin &&
+        parsedUrl?.origin === defaultMusicOrigin &&
+        parsedUrl.pathname !== '/' &&
+        parsedUrl.pathname !== '/feed/downloads'
+      ) {
+        triedOfflineShellFallback = true;
+        win.webContents.loadURL(defaultMusicUrl).catch(console.error);
+        return;
+      }
+
+      // -3 is a false positive
+      win.webContents.send('log', log);
+      win.webContents.loadFile(ErrorHtmlAsset);
     },
   );
 
