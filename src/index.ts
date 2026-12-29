@@ -17,6 +17,7 @@ import {
   shell,
   dialog,
   ipcMain,
+  nativeTheme,
   protocol,
   type BrowserWindowConstructorOptions,
 } from 'electron';
@@ -251,14 +252,13 @@ app.commandLine.appendSwitch('disable-renderer-accessibility');
 // Kept as an array because appendSwitch('enable-features', ...) overwrites
 // rather than merges — a second call anywhere would silently drop all of these.
 const enabledFeatures = [
-  'OverlayScrollbar',
+  'OverlayScrollbar:mode/overlay',
   'SharedArrayBuffer',
   'UseOzonePlatform',
   'WaylandWindowDecorations',
 ];
 
-// Disable Fluent Scrollbar (for OverlayScrollbar)
-const disabledFeatures = ['FluentScrollbar'];
+const disabledFeatures: string[] = [];
 
 const disableHardwareAcceleration = config.get(
   'options.disableHardwareAcceleration',
@@ -305,7 +305,9 @@ if (disableHardwareAcceleration) {
 
 // Apply features
 app.commandLine.appendSwitch('enable-features', enabledFeatures.join(','));
-app.commandLine.appendSwitch('disable-features', disabledFeatures.join(','));
+if (disabledFeatures.length > 0) {
+  app.commandLine.appendSwitch('disable-features', disabledFeatures.join(','));
+}
 
 if (config.get('options.proxy')) {
   const authProxyEnabled = config.plugins.isEnabledSync('auth-proxy-adapter');
@@ -966,6 +968,14 @@ const getDefaultLocale = (locale: string) =>
 benchMark('main:before-when-ready');
 app.whenReady().then(async () => {
   benchMark('main:when-ready');
+  // Electron 45 constructs NativeThemeWin before PostEarlyInitialization
+  // re-parses app.commandLine enable-features, caching use_overlay_scrollbar=false.
+  // Round-tripping themeSource triggers UpdateFromOsSettings() to re-read it.
+  if (is.windows()) {
+    const prevThemeSource = nativeTheme.themeSource;
+    nativeTheme.themeSource = prevThemeSource === 'dark' ? 'light' : 'dark';
+    nativeTheme.themeSource = prevThemeSource;
+  }
   blockWebAnimationsPolyfill();
 
   // First, before anything else in here: the earliest moment a window can exist

@@ -38,6 +38,7 @@ const panelStyle = cacheNoArgs(
     box-sizing: border-box;
     border-radius: 8px;
     overflow: auto;
+    color-scheme: dark;
 
     background-color: color-mix(
       in srgb,

@@ -2,6 +2,10 @@
  * Overriding default style
  */
 
+html {
+  color-scheme: dark;
+}
+
 /* Allow window dragging */
 ytmusic-nav-bar {
   position: relative;

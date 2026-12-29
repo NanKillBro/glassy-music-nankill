@@ -5,7 +5,7 @@
 
 /* original style */
 ytmusic-app-layout {
-  overflow: auto scroll;
+  overflow: auto;
   height: calc(100vh - var(--menu-bar-height, 36px));
 
   /* fixes laggy list scrolling in large playlists */
@@ -20,11 +20,9 @@ ytmusic-app-layout>#content {
   padding-top: var(--menu-bar-height, 36px);
 }
 
-ytmusic-app-layout::-webkit-scrollbar {
-  width: var(--ytmusic-scrollbar-width);
-}
-ytmusic-app-layout::-webkit-scrollbar-thumb {
-  background-color: rgb(126, 126, 126);
+ytmusic-app-layout>[slot='nav-bar'],
+ytmusic-app-layout>[slot='player-bar'] {
+  --ytmusic-scrollbar-width: 0px;
 }
 
 ytmusic-app-layout>[slot='nav-bar'],
