@@ -1,10 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { app, BrowserWindow, ipcMain, type WebContents } from 'electron';
 
 import * as config from '@/config';
 import { isGlassyMergeTheme } from '@/plugins/better-lyrics/theme';
+import { resolveBundledExtensionDir } from '@/providers/extension-loader';
 
 import type { CustomCssConfig } from '@/config/defaults';
 
@@ -156,12 +158,15 @@ contextBridge.exposeInMainWorld('customCssAPI', {
 });
 `;
 
+const EDITOR_FONT_LINK_PLACEHOLDER = '<!-- BL_FONTS_LINK -->';
+
 const EDITOR_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Custom CSS</title>
+${EDITOR_FONT_LINK_PLACEHOLDER}
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -169,7 +174,7 @@ const EDITOR_HTML = `<!DOCTYPE html>
     height: 100%;
     background: transparent !important;
     overflow: hidden;
-    font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Satoshi', 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
     color: rgba(255, 255, 255, 0.92);
     user-select: none;
   }
@@ -471,6 +476,7 @@ const EDITOR_HTML = `<!DOCTYPE html>
 
   button.btn {
     -webkit-app-region: no-drag !important;
+    font-family: inherit;
     padding: 7px 14px;
     border-radius: 9px;
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -740,8 +746,20 @@ export const openCustomCssWindow = (parentWin: BrowserWindow): void => {
   const tempDir = app.getPath('temp');
   const preloadPath = path.join(tempDir, 'glassy-custom-css-preload.js');
   const htmlPath = path.join(tempDir, 'glassy-custom-css.html');
+  const fontsCssPath = path.join(
+    resolveBundledExtensionDir('bl-dev'),
+    'fonts',
+    'fonts.css',
+  );
+  const fontsLink = fs.existsSync(fontsCssPath)
+    ? `<link rel="stylesheet" href="${pathToFileURL(fontsCssPath).href}" />`
+    : '';
   fs.writeFileSync(preloadPath, PRELOAD_CODE, 'utf8');
-  fs.writeFileSync(htmlPath, EDITOR_HTML, 'utf8');
+  fs.writeFileSync(
+    htmlPath,
+    EDITOR_HTML.replace(EDITOR_FONT_LINK_PLACEHOLDER, fontsLink),
+    'utf8',
+  );
 
   const win = new BrowserWindow({
     parent: parentWin,
