@@ -6,17 +6,23 @@ import style from './style.css?inline';
 
 import type { MenuNavigationItemElement } from '@/types/menu-navigation-item-element';
 
+const isPlayerPageOpen = () =>
+  document.querySelector('ytmusic-app-layout[player-page-open]') !== null;
+
 const handlePlay = (e: MouseEvent) => {
-  if (!(e.target instanceof HTMLElement)) return;
+  if (!(e.target instanceof Element)) return;
 
   // Player bar handler
   if (
-    e.target.closest('ytmusic-player-bar') &&
+    e.target.closest('ytmusic-player-bar, ytmusic-miniplayer') &&
     !document.body.classList.contains('unobtrusive-player--auto-closing')
   ) {
     document.body.classList.remove('unobtrusive-player--did-play');
     return;
   }
+
+  // Already open: changing the song must not close it
+  if (isPlayerPageOpen()) return;
 
   // Song play button handler
   if (
@@ -39,20 +45,16 @@ const handlePlay = (e: MouseEvent) => {
 };
 
 const handleVideoDataChange = () => {
-  const isPlayerPageOpen =
-    document
-      .querySelector('ytmusic-app-layout')
-      ?.attributes.getNamedItem('player-ui-state')?.value ===
-    'PLAYER_PAGE_OPEN';
-
   if (
     document.body.classList.contains('unobtrusive-player--did-play') &&
-    isPlayerPageOpen
+    isPlayerPageOpen()
   ) {
     document.body.classList.add('unobtrusive-player--auto-closing');
 
     document
-      .querySelector<HTMLButtonElement>('.toggle-player-page-button')
+      .querySelector<HTMLElement>(
+        'ytmusic-app-layout > ytmusic-player-bar .toggle-player-page-button, ytmusic-app-layout > ytmusic-miniplayer',
+      )
       ?.click();
 
     // prevent animation flickering
@@ -74,7 +76,8 @@ export default createPlugin({
   renderer: {
     start: () => {
       document.body.classList.add('unobtrusive-player');
-      document.addEventListener('click', handlePlay);
+      // Capture: see the page state before YouTube Music reacts to the click
+      document.addEventListener('click', handlePlay, true);
     },
     onPlayerApiReady: () => {
       // Close player page when video changes while
@@ -82,7 +85,7 @@ export default createPlugin({
       document.addEventListener('videodatachange', handleVideoDataChange);
     },
     stop: () => {
-      document.removeEventListener('click', handlePlay);
+      document.removeEventListener('click', handlePlay, true);
       document.removeEventListener('videodatachange', handleVideoDataChange);
 
       [

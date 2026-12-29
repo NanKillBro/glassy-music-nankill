@@ -3,6 +3,7 @@ import {
   flip,
   offset,
   type OffsetOptions,
+  shift,
   size,
 } from '@floating-ui/dom';
 import { useFloating } from 'solid-floating-ui';
@@ -112,6 +113,7 @@ export const Panel = (props: PanelProps) => {
     strategy: 'fixed',
     middleware: [
       offset(local.offset),
+      shift({ padding: 8 }),
       size({
         padding: 8,
         apply({ elements, availableWidth, availableHeight }) {
@@ -121,7 +123,7 @@ export const Panel = (props: PanelProps) => {
           );
           elements.floating.style.setProperty(
             '--max-height',
-            `${Math.max(200, availableHeight)}px`,
+            `${Math.max(0, availableHeight)}px`,
           );
         },
       }),

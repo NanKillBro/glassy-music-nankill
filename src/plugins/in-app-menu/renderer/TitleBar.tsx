@@ -245,6 +245,14 @@ export type TitleBarProps = {
 };
 export const TitleBar = (props: TitleBarProps) => {
   const [collapsed, setCollapsed] = createSignal(props.initialCollapsed);
+  const narrow = window.matchMedia('(max-width: 480px)');
+  const [squeezed, setSqueezed] = createSignal(narrow.matches);
+  const isMenuHidden = () => collapsed() || squeezed();
+  const toggleMenu = () => {
+    const hide = !isMenuHidden();
+    setSqueezed(false);
+    setCollapsed(hide);
+  };
   const [ignoreTransition, setIgnoreTransition] = createSignal(false);
   const [openTarget, setOpenTarget] = createSignal<HTMLElement | null>(null);
   const [menu, setMenu] = createSignal<Menu | null>(null);
@@ -255,6 +263,8 @@ export const TitleBar = (props: TitleBarProps) => {
   let ytmusicAppLayout: HTMLElement | null = null;
   let fullscreenObserver: MutationObserver | null = null;
   let navigateFinishListener: (() => void) | undefined;
+  let proxiedScrollTop = false;
+  let syncSqueezed: (() => void) | undefined;
 
   const [data, { refetch }] = createResource(
     async () => (await props.ipc.invoke('get-menu')) as Promise<Menu | null>,
@@ -346,8 +356,11 @@ export const TitleBar = (props: TitleBarProps) => {
       setIgnoreTransition(false);
     });
     props.ipc.on('toggle-in-app-menu', () => {
-      setCollapsed(!collapsed());
+      toggleMenu();
     });
+
+    syncSqueezed = () => setSqueezed(narrow.matches);
+    narrow.addEventListener('change', syncSqueezed);
 
     props.ipc.on('window-maximize', refetchMaximize);
     props.ipc.on('window-unmaximize', refetchMaximize);
@@ -398,6 +411,23 @@ export const TitleBar = (props: TitleBarProps) => {
     navigateFinishListener = syncFullscreenState;
     window.addEventListener('yt-navigate-finish', navigateFinishListener);
 
+    // YouTube Music resets and restores scroll position on <html>, while
+    // titlebar.css makes #layout scroll instead of the document.
+    if (
+      ytmusicAppLayout &&
+      !ytmusicAppLayout.hasAttribute('is-contained-content-layout-enabled')
+    ) {
+      const layout = ytmusicAppLayout;
+      Object.defineProperty(document.documentElement, 'scrollTop', {
+        configurable: true,
+        get: () => layout.scrollTop,
+        set: (value: number) => {
+          layout.scrollTop = value;
+        },
+      });
+      proxiedScrollTop = true;
+    }
+
     // rAF-throttled: raw 'scroll' events can fire far more often than
     // once per animation frame, and each tick here previously read
     // scrollTop (forcing a synchronous layout) and wrote a class
@@ -432,11 +462,18 @@ export const TitleBar = (props: TitleBarProps) => {
 
   onCleanup(() => {
     window.removeEventListener('mousemove', listener);
+    if (syncSqueezed) {
+      narrow.removeEventListener('change', syncSqueezed);
+    }
     if (navigateFinishListener) {
       window.removeEventListener('yt-navigate-finish', navigateFinishListener);
     }
     fullscreenObserver?.disconnect();
     fullscreenObserver = null;
+    if (proxiedScrollTop) {
+      Reflect.deleteProperty(document.documentElement, 'scrollTop');
+      proxiedScrollTop = false;
+    }
     if (scrollRafHandle !== null) cancelAnimationFrame(scrollRafHandle);
     if (scrollListener) {
       ytmusicAppLayout?.removeEventListener('scroll', scrollListener);
@@ -455,7 +492,7 @@ export const TitleBar = (props: TitleBarProps) => {
         id={'ytmd-title-bar-main-panel'}
       >
         <IconButton
-          onClick={() => setCollapsed(!collapsed())}
+          onClick={toggleMenu}
           style={{
             'border-top-left-radius': '4px',
           }}
@@ -510,8 +547,14 @@ export const TitleBar = (props: TitleBarProps) => {
               `${(length - index) * 0.025}s`,
             );
           }}
+          onExit={(element, done) => {
+            // Labels removed mid-enter never fire transitionend
+            const { transitionDelay } = (element as HTMLElement).style;
+            const seconds = parseFloat(transitionDelay || '0') + 0.15;
+            setTimeout(done, seconds * 1000);
+          }}
         >
-          <Show when={!collapsed()}>
+          <Show when={!isMenuHidden()}>
             <Index each={menu()?.items}>
               {(item, index) => {
                 const [anchor, setAnchor] = createSignal<HTMLElement | null>(
