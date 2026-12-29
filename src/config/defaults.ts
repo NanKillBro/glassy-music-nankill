@@ -53,6 +53,7 @@ export interface DefaultConfig {
     startAtLogin: boolean;
     disableHardwareAcceleration: boolean;
     removeUpgradeButton: boolean;
+    hideCommentsButton?: boolean;
     restartOnConfigChanges: boolean;
     trayClickPlayPause: boolean;
     autoResetAppCache: boolean;
@@ -100,6 +101,8 @@ export const defaultConfig: DefaultConfig = {
     startAtLogin: false,
     disableHardwareAcceleration: false,
     removeUpgradeButton: false,
+    // Optional, not just defaulted: existing config files read undefined as false.
+    hideCommentsButton: false,
     restartOnConfigChanges: false,
     trayClickPlayPause: false,
     autoResetAppCache: false,

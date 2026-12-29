@@ -165,6 +165,7 @@
                 "swap": "Hoán đổi thứ tự nút Thích"
               },
               "remove-upgrade-button": "Xóa nút nâng cấp",
+              "hide-comments-button": "Tắt nút bình luận",
               "theme": {
                 "dialog": {
                   "button": {

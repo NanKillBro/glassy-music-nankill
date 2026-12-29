@@ -415,6 +415,23 @@ export const mainMenuTemplate = async (
             },
             {
               label: t(
+                'main.menu.options.submenu.visual-tweaks.submenu.hide-comments-button',
+              ),
+              type: 'checkbox',
+              checked: Boolean(config.get('options.hideCommentsButton')),
+              click(item: MenuItem) {
+                config.setMenuOption(
+                  'options.hideCommentsButton',
+                  item.checked,
+                );
+                win.webContents.send(
+                  'peard:toggle-comments-button',
+                  item.checked,
+                );
+              },
+            },
+            {
+              label: t(
                 'main.menu.options.submenu.visual-tweaks.submenu.custom-window-title.label',
               ),
               async click() {

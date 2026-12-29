@@ -18,6 +18,7 @@ import {
   getLoadedRendererPlugin,
   loadAllRendererPlugins,
 } from './loader/renderer';
+import { createCommentsTabController } from './providers/comments-tab';
 import { startingPages } from './providers/extracted-data';
 import { setupFullscreenLyricsNotice } from './providers/fullscreen-lyrics-notice';
 import { isAppOffline, setupOfflineShell } from './providers/offline-shell';
@@ -639,6 +640,18 @@ async function onApiLoaded() {
 
     document.head.appendChild(style);
   }
+
+  // Hide player-page comments tab (zero overhead when off)
+  const commentsTabController = createCommentsTabController();
+  if (window.mainConfig.get('options.hideCommentsButton')) {
+    commentsTabController.setEnabled(true);
+  }
+  window.ipcRenderer.on(
+    'peard:toggle-comments-button',
+    (_: unknown, enabled: boolean) => {
+      commentsTabController.setEnabled(Boolean(enabled));
+    },
+  );
 
   // Custom Fonts injection
   {
