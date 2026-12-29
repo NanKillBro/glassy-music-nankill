@@ -1,6 +1,7 @@
 import { session, app, BrowserWindow } from 'electron';
 import path from 'path';
 
+import { t } from '@/i18n';
 import { Platform } from '@/types/plugins';
 import { createPlugin } from '@/utils';
 
@@ -8,8 +9,8 @@ import { createPlugin } from '@/utils';
 const EXTENSION_ID = 'hnmeidgkfcbpjjjpmjmpehjdljlaeaaa';
 
 export default createPlugin({
-  name: () => 'Discord Rich Presence (XFG16)',
-  description: () => 'An alternative version of the default Discord Rich Presence plugin, made by XFG16. It requires setting up some additional things to work, details at https://github.com/XFG16/YouTubeDiscordPresence.',
+  name: () => t('plugins.youtubediscordpresence.name'),
+  description: () => t('plugins.youtubediscordpresence.description'),
   restartNeeded: true,
   platform: Platform.Windows,
   config: {
@@ -18,7 +19,7 @@ export default createPlugin({
   menu: async () => {
     return [
       {
-        label: 'Open Settings',
+        label: t('plugins.youtubediscordpresence.menu.open-settings'),
         click: () => {
           const settingsWin = new BrowserWindow({
             width: 600,
@@ -224,7 +225,11 @@ export default createPlugin({
                   const titlebar = document.createElement('div');
                   titlebar.id = 'glassy-titlebar';
                   titlebar.innerHTML = \`
-                    <span id="glassy-titlebar-label">YouTube Discord Presence Settings</span>
+                    <span id="glassy-titlebar-label">${JSON.stringify(t('plugins.youtubediscordpresence.settings-window.title'))
+                      .slice(1, -1)
+                      .replace(/&/g, '&amp;')
+                      .replace(/</g, '&lt;')
+                      .replace(/>/g, '&gt;')}</span>
                     <div id="glassy-close-btn">
                       <svg viewBox="0 0 24 24">
                         <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>

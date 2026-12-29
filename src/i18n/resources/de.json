@@ -48,6 +48,64 @@
         "message": "Menü verstecken ist aktiviert",
         "title": "Menü verstecken aktiviert"
       },
+      "disable-min-size": {
+        "buttons": {
+          "cancel": "Abbrechen",
+          "turn-off": "Ausschalten"
+        },
+        "message": "Wenn Sie dies deaktivieren, lässt sich die Fenstergröße frei anpassen. Ein zu kleines Fenster kann jedoch das Layout beschädigen und einen Neustart der App erfordern. Schalten Sie diese Option nur aus, wenn Sie wissen, was Sie tun.",
+        "title": "Minimale Fenstergröße deaktivieren"
+      },
+      "fullscreen-window": {
+        "load-failed-message": "Die Vollbildseite von Better Lyrics konnte nicht geladen werden.",
+        "load-failed-title": "Vollbildfenster konnte nicht geladen werden",
+        "unavailable-message": "Better Lyrics ist nicht geladen. Aktivieren Sie es und versuchen Sie es erneut.",
+        "unavailable-title": "Vollbildfenster nicht verfügbar",
+        "window-title": "Aktuelle Wiedergabe im Vollbild"
+      },
+      "linux-webgpu": {
+        "buttons": {
+          "cancel": "Abbrechen",
+          "enable-and-restart": "Aktivieren & neu starten",
+          "enable-later": "Aktivieren (später neu starten)",
+          "restart-later": "Später neu starten",
+          "restart-now": "Jetzt neu starten"
+        },
+        "disabled-message": "Experimentelles Linux-WebGPU wurde deaktiviert. Starten Sie die App neu, damit die Änderung wirksam wird.",
+        "restart-title": "Neustart erforderlich"
+      },
+      "linux-webgpu-confirm": {
+        "buttons": {
+          "keep": "Aktiviert lassen",
+          "revert": "Zurücksetzen & neu starten"
+        },
+        "detail": "Erkannter WebGPU-Adapter: {{adapter}} (Selbsttest bestanden).\n\nFalls das Fenster fehlerhaft oder schwarz aussieht, warten Sie {{seconds}} Sekunden. Die App setzt die Einstellung dann automatisch zurück und startet neu.",
+        "message": "Experimentelles Linux-WebGPU aktiviert lassen?",
+        "title": "Linux-WebGPU bestätigen"
+      },
+      "linux-webgpu-enable": {
+        "detail-gpu": "Erkannte GPU: {{gpu}}",
+        "detail-safety": "Verwendet die GL-Vulkan-WebGPU-Interoperabilität von Chromium (--ignore-gpu-blocklist), während WebGL2/Shaders auf OpenGL ES bleiben. Wird bei einem Absturz, fehlgeschlagenem Pixel-Selbsttest oder fehlender Bestätigung innerhalb von 15 Sekunden beim nächsten Start automatisch zurückgesetzt. Notausgang: Mit --disable-webgpu oder GLASSY_DISABLE_WEBGPU=1 starten.",
+        "ha-disabled": "Die Hardwarebeschleunigung ist derzeit deaktiviert. Aktivieren Sie die Hardwarebeschleunigung erneut und starten Sie neu, bevor Sie Linux-WebGPU aktivieren.",
+        "message": "Experimentelles Hardware-WebGPU unter Linux aktivieren?",
+        "software-renderer": "Es wurde Software-Rendering erkannt, daher ist Hardware-WebGPU in dieser Sitzung nicht verfügbar.",
+        "title": "Linux-WebGPU aktivieren (Experimentell)",
+        "unknown-gpu": "Unbekannte GPU",
+        "warn-no-icd": "Warnung: In /usr/share/vulkan/icd.d oder /etc/vulkan/icd.d wurden keine Vulkan-ICD-Dateien gefunden. WebGPU kann möglicherweise nicht initialisiert werden und wird automatisch zurückgesetzt.",
+        "warn-no-mesa-layer": "Warnung: Es wurden mehrere GPUs erkannt, aber die Ebene VkLayer_MESA_device_select von Mesa wurde nicht gefunden. Wenn WebGPU die falsche GPU wählt, setzt der Selbsttest die Einstellung automatisch zurück."
+      },
+      "linux-webgpu-failed": {
+        "detail": "Grund: {{reason}}\n\nDie Einstellung wurde automatisch ausgeschaltet. Starten Sie neu, um mit normalen Startflags fortzufahren.",
+        "message": "Der Selbsttest für experimentelles Linux-WebGPU ist fehlgeschlagen und die Option wurde deaktiviert.",
+        "title": "Linux-WebGPU deaktiviert"
+      },
+      "linux-webgpu-reverted": {
+        "detail-crash": "Der vorherige Start wurde bei aktiviertem experimentellem Linux-WebGPU nicht sauber beendet, daher wurde es automatisch ausgeschaltet.",
+        "detail-gpu-crash": "Der GPU-Prozess ist bei aktiviertem experimentellem Linux-WebGPU wiederholt abgestürzt, daher wurde es automatisch ausgeschaltet.",
+        "detail-unconfirmed": "Experimentelles Linux-WebGPU wurde beim vorherigen Start nicht innerhalb von 15 Sekunden bestätigt, daher wurde es automatisch ausgeschaltet.",
+        "message": "Experimentelles Linux-WebGPU wurde automatisch deaktiviert.",
+        "title": "Linux-WebGPU zurückgesetzt"
+      },
       "need-to-restart": {
         "buttons": {
           "later": "Später",
@@ -56,6 +114,26 @@
         "detail": "\"{{pluginName}}\"-Erweiterung erfordert einen Neustart, um in Kraft zu treten",
         "message": "\"{{pluginName}}\" muss neugestartet werden",
         "title": "Neustart erforderlich"
+      },
+      "restart-required": {
+        "buttons": {
+          "later": "Später",
+          "restart-now": "Jetzt neu starten"
+        },
+        "message": "Zum Übernehmen dieser Einstellung ist ein Neustart erforderlich.",
+        "title": "Neustart erforderlich"
+      },
+      "waapi-polyfill-warning": {
+        "buttons": {
+          "allow-and-switch": "Erlauben + zu Sanftem Scrollen wechseln",
+          "allow-anyway": "Trotzdem erlauben",
+          "keep-blocked": "Blockiert lassen"
+        },
+        "detail-smooth": "Sanftes Scrollen funktioniert mit dem Polyfill weiterhin, aber natives WAAPI ist schneller.",
+        "detail-super": "Blockiert lassen oder erlauben und zu Sanftem Scrollen wechseln.",
+        "message-smooth": "Das WAAPI-Polyfill von YouTube Music ist ein Kompatibilitäts-Shim, der auf Chromium zusätzlichen Overhead im Hauptthread verursacht. Es wird empfohlen, es zu blockieren.",
+        "message-super": "GlassyFlow Super benötigt die native Web Animations API. Das Polyfill von YouTube Music ersetzt document.timeline und stört das Super-Scrollen; außerdem verursacht es zusätzlichen Overhead im Hauptthread.",
+        "title": "WAAPI-Polyfill erlauben?"
       },
       "unresponsive": {
         "buttons": {
@@ -71,7 +149,8 @@
         "buttons": {
           "disable": "Aktualisierungen deaktivieren",
           "download": "Herunterladen",
-          "ok": "OK"
+          "ok": "OK",
+          "whats-new": "Neuigkeiten"
         },
         "detail": "Eine neue Version ist verfügbar und kann unter {{downloadLink}} heruntergeladen werden",
         "message": "Eine neue Version ist verfügbar",
@@ -97,7 +176,19 @@
             "label": "Erweiterte Einstellungen",
             "submenu": {
               "auto-reset-app-cache": "Anwendungscache beim Start der Anwendung zurücksetzen",
+              "background-throttling-warning": {
+                "title": "Hintergrund-Drosselung aktivieren",
+                "message": "Überblendung Typ 1 (Schatten-Audio) steuert den Übergang mit JS-Timern, die Chromium drosselt, wenn das Fenster ausgeblendet oder verdeckt ist. Bei aktivierter Hintergrund-Drosselung können Überblendungen vom Typ 1 stottern oder gar nicht ausgelöst werden. Typ 2 (lückenlos) ist davon nicht betroffen.",
+                "cancel": "Abbrechen",
+                "enable-anyway": "Trotzdem aktivieren"
+              },
+              "disable-background-throttling": "Hintergrund-Drosselung deaktivieren",
               "disable-hardware-acceleration": "Hardware-Beschleunigung deaktivieren",
+              "disable-min-size": "Minimale Fenstergröße deaktivieren",
+              "disable-splash": "Startbildschirm deaktivieren",
+              "disable-waapi-polyfill": "WAAPI-Polyfill von YouTube Music blockieren",
+              "enable-linux-webgpu": "WebGPU aktivieren (Experimentell)",
+              "handle-external-links": "Externe Musiklinks öffnen",
               "edit-config-json": "config.json ändern",
               "override-user-agent": "User-Agent außer Kraft setzen",
               "restart-on-config-changes": "Neustarten bei Änderungen der Konfiguration",
@@ -147,9 +238,23 @@
               "play-pause-on-click": "Abspielen/Pausieren durch Klick"
             }
           },
+          "artwork-resolution": {
+            "label": "Auflösung externer Cover",
+            "low": "Niedrig (480p)",
+            "medium": "Mittel (544p, Standard)",
+            "high": "Hoch (1024p)",
+            "hint": "Wird von System-Mediensteuerungen, Discord und Benachrichtigungen verwendet — nicht vom integrierten Player."
+          },
           "visual-tweaks": {
             "label": "Visuelle Optimierungen",
             "submenu": {
+              "like-buttons": {
+                "default": "Standard",
+                "force-show": "Zeigen erzwungen",
+                "hide": "Versteckt",
+                "swap": "Reihenfolge der Like-Buttons tauschen",
+                "label": "Gefällt mir-Knopf"
+              },
               "custom-window-title": {
                 "label": "Benutzerdefinierter Fenstertitel",
                 "prompt": {
@@ -157,14 +262,9 @@
                   "placeholder": "Beispiel: {{applicationName}}"
                 }
               },
-              "like-buttons": {
-                "default": "Standard",
-                "force-show": "Zeigen erzwungen",
-                "hide": "Versteckt",
-                "label": "Gefällt mir-Knopf",
-                "swap": "Reihenfolge der Like-Buttons tauschen"
-              },
               "remove-upgrade-button": "Upgrade-Schaltfläche entfernen",
+              "hide-comments-button": "Kommentare-Schaltfläche deaktivieren",
+              "custom-css": "Benutzerdefiniertes CSS...",
               "theme": {
                 "dialog": {
                   "button": {
@@ -197,7 +297,20 @@
           "reset-zoom": "Tatsächliche Größe",
           "toggle-fullscreen": "Vollbild umschalten",
           "zoom-in": "Vergrößern",
-          "zoom-out": "Verkleinern"
+          "zoom-out": "Verkleinern",
+          "fullscreen-mode": {
+            "label": "Vollbildmodus",
+            "submenu": {
+              "os-fullscreen": "System-Vollbild",
+              "windowed-fullscreen": "Fenster-Vollbild",
+              "toggle-lyrics-window": "Separates Liedtext-Fenster umschalten",
+              "always-on-top": "Liedtext-Fenster immer im Vordergrund halten",
+              "remember-bounds": "Größe und Position des Liedtext-Fensters merken",
+              "show-timeline": "Wiedergabeleiste im Liedtext-Fenster anzeigen",
+              "duplicate-lyrics-notice": "Warnen, wenn Liedtexte in beiden Fenstern gerendert werden"
+            }
+          },
+          "resync-lyrics": "Liedtexte neu synchronisieren"
         }
       }
     },
@@ -212,6 +325,96 @@
         "default": "{{applicationName}}",
         "with-song-info": "{{applicationName}}: {{artist}} - {{title}}"
       }
+    },
+    "about": {
+      "title": "Über Glassy Music",
+      "close": "Schließen",
+      "developed-by": "Entwickelt von",
+      "whats-new": "Neuigkeiten",
+      "version": "Version {{version}}",
+      "based-on": "Basierend auf",
+      "by": "von",
+      "source-code": "Quellcode verfügbar unter"
+    },
+    "custom-css": {
+      "title": "Benutzerdefiniertes CSS",
+      "badge": "Glassy Merge Theme",
+      "close": "Schließen",
+      "enabled": "Aktiviert",
+      "live-sync": "Live-Synchronisierung",
+      "hint": "Ctrl+S / Ctrl+Enter zum Anwenden",
+      "placeholder": "/* Fügen Sie hier benutzerdefiniertes CSS für Glassy Merge Theme hinzu. Nutzen Sie !important, um gesperrte Regeln zu überschreiben. */",
+      "loading": "Laden…",
+      "clear": "Leeren",
+      "confirm-clear": "Leeren bestätigen?",
+      "apply": "Anwenden",
+      "counts": "{{lines}} Zl · {{chars}} Zch",
+      "status": {
+        "error": "Fehler: {{error}}",
+        "applied-live": "Live angewendet",
+        "saved-disabled": "Gespeichert (deaktiviert)",
+        "empty": "Leer — kein benutzerdefiniertes CSS aktiv",
+        "saved-theme": "Gespeichert (inaktiv bei Better Lyrics Theme)",
+        "saved": "Gespeichert",
+        "save-failed": "Speichern fehlgeschlagen",
+        "unsaved": "Ungespeicherte Änderungen",
+        "syncing": "Synchronisierung…",
+        "disabled": "Deaktiviert",
+        "synced": "Synchronisiert",
+        "load-failed": "Laden fehlgeschlagen"
+      }
+    },
+    "font-settings": {
+      "title": "Schrifteinstellungen",
+      "subtitle": "Schriftarten für die YouTube Music-Oberfläche und Liedtexte anpassen",
+      "close": "Schließen",
+      "save": "Speichern & anwenden",
+      "help": {
+        "summary": "Anleitung — zum Erweitern klicken",
+        "family-label": "Schriftfamilie:",
+        "family-desc": "Geben Sie den Namen einer auf Ihrem Computer installierten Schriftart ein.",
+        "common": "Häufig:",
+        "fallback": "Wenn die Schriftart nicht gefunden wird, verwendet der Browser eine Ersatzschriftart.",
+        "size-label": "Schriftgröße:",
+        "size-desc": "Nur Zahlen. <code>px</code> = fest, <code>rem</code> = relativ.",
+        "weight-label": "Schriftstärke:",
+        "weight-desc": "100 (dünn) → 900 (schwarz). Häufig: 400 (normal), 700 (fett).",
+        "note": "Hinweis: Nur Merge Theme wird unterstützt."
+      },
+      "sections": {
+        "youtube-ui": "YouTube Music-Oberfläche & Titelinfos",
+        "lyrics": "Liedtexte (Better Lyrics)"
+      },
+      "fields": {
+        "family": "Familie",
+        "google-font": "Von Google Fonts laden",
+        "google-font-tooltip": "Geben Sie den exakten Schriftartnamen von fonts.google.com ein. Wir laden sie automatisch herunter!",
+        "size": "Größe",
+        "size-tooltip": "Diese Größe gilt nur für den Titelinfo-Text (Titel & Künstler), um die visuelle Standardhierarchie von YouTube Music zu erhalten.",
+        "weight": "Stärke"
+      },
+      "weights": {
+        "light": "Leicht",
+        "regular": "Normal",
+        "medium": "Mittel",
+        "semi": "Halbfett",
+        "bold": "Fett",
+        "extra": "Extra"
+      },
+      "status": {
+        "checking": "Prüfung...",
+        "found": "✓ Gefunden",
+        "not-found": "Nicht gefunden",
+        "offline": "Offline"
+      },
+      "toast": {
+        "invalid": "⚠️ Ungültige Werte — markierte Felder prüfen",
+        "saved": "✅ Gespeichert! Es können Darstellungsprobleme auftreten; bitte starten Sie die App für beste Ergebnisse neu."
+      }
+    },
+    "fullscreen-lyrics-notice": {
+      "message": "Liedtexte werden hier und im separaten Liedtext-Fenster animiert, daher wird dieser Titel zweimal gerendert.",
+      "dismiss": "Ausblenden"
     }
   },
   "plugins": {
@@ -221,7 +424,13 @@
     },
     "album-actions": {
       "description": "Fügt Undislike, Dislike, Like und Unlike-Knöpfe hinzu, welche sich auf alle Lieder in einer Playlist oder Album auswirken",
-      "name": "Album-Aktionen"
+      "name": "Album-Aktionen",
+      "templates": {
+        "like-all": "Alle mögen",
+        "unlike-all": "Alle „Gefällt mir“ entfernen",
+        "dislike-all": "Alle nicht mögen",
+        "undislike-all": "Alle „Gefällt mir nicht“ entfernen"
+      }
     },
     "album-color-theme": {
       "description": "Wendet ein dynamisches Farbthema und visuelle Effekte auf Basis der Farbpalette des Albumcovers an",
@@ -315,24 +524,24 @@
         "hostname": {
           "label": "Hostname"
         },
+        "port": {
+          "label": "Port"
+        },
         "https": {
           "label": "HTTPS & Zertifikate",
           "submenu": {
-            "cert": {
-              "dialogTitle": "HTTPS Zertifikat Datei auswählen",
-              "label": "Zertifikate Datei (.crt/.pem)"
-            },
             "enable-https": {
               "label": "HTTPS aktivieren"
             },
+            "cert": {
+              "label": "Zertifikate Datei (.crt/.pem)",
+              "dialogTitle": "HTTPS Zertifikat Datei auswählen"
+            },
             "key": {
-              "dialogTitle": "HTTPS privaten Schlüssel Datei auswählen",
-              "label": "Privater Schlüssel Datei (.key/.pem)"
+              "label": "Privater Schlüssel Datei (.key/.pem)",
+              "dialogTitle": "HTTPS privaten Schlüssel Datei auswählen"
             }
           }
-        },
-        "port": {
-          "label": "Port"
         }
       },
       "name": "API-Server [Beta]",
@@ -366,12 +575,12 @@
       "name": "Authentifizierungs-Proxyadapter",
       "prompt": {
         "hostname": {
-          "label": "Hostnamen eingeben für lokalen Proxy-Server (Neustart erforderlich):",
-          "title": "Proxy Hostname"
+          "title": "Proxy Hostname",
+          "label": "Hostnamen eingeben für lokalen Proxy-Server (Neustart erforderlich):"
         },
         "port": {
-          "label": "Geben Sie den Port für den lokalen Proxyserver ein (Neustart erforderlich):",
-          "title": "Proxy Port"
+          "title": "Proxy Port",
+          "label": "Geben Sie den Port für den lokalen Proxyserver ein (Neustart erforderlich):"
         }
       }
     },
@@ -408,14 +617,14 @@
     },
     "clock": {
       "description": "Füge eine Uhr zur Navigationsleiste hinzu",
+      "name": "Uhr",
       "menu": {
         "format": {
-          "24-hour-format": "24-Stunden Format",
+          "label": "Format",
           "display-seconds": "Sekunden anzeigen",
-          "label": "Format"
+          "24-hour-format": "24-Stunden Format"
         }
-      },
-      "name": "Uhr"
+      }
     },
     "compact-sidebar": {
       "description": "Seitenleiste immer in den kompakten Modus setzen",
@@ -424,7 +633,8 @@
     "crossfade": {
       "description": "Übergang zwischen Liedern",
       "menu": {
-        "advanced": "Erweitert"
+        "advanced": "Erweitert",
+        "use-po-token": "PoToken verwenden (falls Überblenden bei Ihnen nicht gut funktioniert)"
       },
       "name": "Übergang [Beta]",
       "prompt": {
@@ -437,9 +647,24 @@
               "linear": "Linear",
               "logarithmic": "Logarithmisch"
             },
-            "seconds-before-end": "Übergang N Sekunden vor dem Ende starten"
+            "seconds-before-end": "Übergang N Sekunden vor dem Ende starten",
+            "type": {
+              "1": "Typ 1 — Schatten-Audio (veraltet)",
+              "2": "Typ 2 — lückenlos (lädt den nächsten Titel vor)",
+              "label": "Überblendungs-Typ"
+            }
           },
           "title": "Übergangseinstellungen"
+        },
+        "throttle-warning": {
+          "title": "Hintergrund-Drosselung ist aktiviert",
+          "message": "Überblendung Typ 1 verwendet JS-Timer, die Chromium drosselt, wenn das Fenster ausgeblendet oder verdeckt ist — der Übergang kann stottern oder gar nicht ausgelöst werden. Deaktivieren Sie die Hintergrund-Drosselung (Optionen > Erweiterte Optionen) oder nutzen Sie Typ 2, dessen Audio über die Audio-Uhr geplant wird und nicht betroffen ist.",
+          "buttons": {
+            "cancel": "Abbrechen",
+            "disable-throttling": "Drosselung deaktivieren & Typ 1 nutzen",
+            "switch-to-type-2": "Zu Typ 2 wechseln",
+            "use-anyway": "Typ 1 trotzdem nutzen"
+          }
         }
       }
     },
@@ -497,6 +722,10 @@
         }
       }
     },
+    "dismiss-multidevice-popup": {
+      "description": "Das Multi-Geräte-Popup automatisch schließen",
+      "name": "Multi-Geräte-Popup schließen"
+    },
     "do-not-track": {
       "description": "Blockiert jegliches Tracking",
       "menu": {
@@ -545,6 +774,12 @@
           "trying-to-get-playlist-id": "Versuche Playlist-ID zu bekommen: {{playlistId}}",
           "video-id-not-found": "Video nicht gefunden",
           "writing-id3": "Schreibe ID3 tags…"
+        },
+        "notification": {
+          "done": {
+            "body": "{{name}}\n{{format}}",
+            "title": "Download abgeschlossen"
+          }
         }
       },
       "description": "Lädt MP3-/Original-Audio direkt von der Schnittstelle herunter",
@@ -565,6 +800,7 @@
             "seconds": "Sekunden"
           }
         },
+        "download-now-playing": "Aktuelle Wiedergabe herunterladen (Originalqualität)",
         "download-playlist": "Wiedergabeliste herunterladen",
         "presets": "Voreinstellungen",
         "skip-existing": "Vorhandene Dateien überspringen"
@@ -580,14 +816,36 @@
     "equalizer": {
       "description": "Fügt einen Equalizer zum Player hinzu",
       "menu": {
+        "auto-preamp": "Auto-Vorverstärker (Übersteuerung verhindern)",
+        "open": "Equalizer öffnen",
         "presets": {
           "label": "Vorgaben",
           "list": {
-            "bass-booster": "Bass-Verstärker"
+            "acoustic": "Akustisch",
+            "bass-booster": "Bass-Verstärker",
+            "bass-reducer": "Bassreduzierung",
+            "electronic": "Elektronisch",
+            "flat": "Linear",
+            "pop": "Pop",
+            "rock": "Rock",
+            "treble-booster": "Höhenanhebung",
+            "vocal": "Gesang"
           }
-        }
+        },
+        "show-player-bar-control": "Schaltfläche in der Player-Leiste anzeigen"
       },
-      "name": "Equalizer"
+      "name": "Equalizer",
+      "ui": {
+        "auto-preamp": "Auto-Vorverstärker",
+        "auto-preamp-tooltip": "Verringert automatisch die Verstärkung, um Verzerrungen beim Anheben von Bändern zu vermeiden",
+        "bypass": "Umgehen",
+        "close": "Equalizer schließen",
+        "custom": "Benutzerdefiniert",
+        "preamp-off": "Vorverstärker aus",
+        "preamp-value": "Vorverstärker {{value}} dB",
+        "reset": "Zurücksetzen",
+        "reset-band": "Band auf 0 dB zurücksetzen"
+      }
     },
     "exponential-volume": {
       "description": "Macht den Lautstärkeregler exponentiell, damit es einfacher ist leise Lautstärken zu wählen.",
@@ -696,6 +954,15 @@
     },
     "performance-improvement": {
       "description": "Leistung durch Aktivieren experimenteller Skripte verbessern",
+      "menu": {
+        "content-visibility-list-items": "Offscreen-Playlist-Layout überspringen (content-visibility)",
+        "defer-offscreen-redux": "Offscreen-Redux-Store-Updates verzögern",
+        "remove-touch-overlay-will-change": "will-change von Schaltflächen-Overlays entfernen",
+        "rewrite-expensive-has-selectors": "Aufwendige YTM-:has()-Selektoren umschreiben",
+        "rm3": "Getrennte Polymer-Komponenten recyceln (RM3)",
+        "skip-list-item-padding-reflow": "Reflow des Playlist-Menü-Paddings überspringen",
+        "skip-visibility-logging": "Sichtbarkeitsbeobachter für Impressionen überspringen"
+      },
       "name": "Leistungs Verbesserung [Beta]"
     },
     "picture-in-picture": {
@@ -721,8 +988,31 @@
         "button": "Bild-im-Bild"
       }
     },
+    "pitch-shift": {
+      "description": "Ändert die Tonart eines Titels, ohne die Geschwindigkeit zu verändern. Transponieren Sie um bis zu 12 Halbtöne nach oben oder unten, mit [ und ] zum Ändern und \\ zum Zurücksetzen. Fügt etwa 60 ms Audiolatenz hinzu, wodurch Liedtexte leicht asynchron werden können",
+      "menu": {
+        "down": "Tonhöhe senken (−1 Halbton)",
+        "original-key": "Originaltonart",
+        "phase-locking": "Hochwertige Phasensynchronisation",
+        "reset": "Auf Originaltonart zurücksetzen",
+        "semitones": "{{value}} Halbtöne",
+        "set": {
+          "label": "Tonart festlegen"
+        },
+        "show-player-bar-control": "Steuerelement in der Player-Leiste anzeigen",
+        "up": "Tonhöhe erhöhen (+1 Halbton)"
+      },
+      "name": "Tonhöhenverschiebung",
+      "templates": {
+        "control": "Tonhöhe (Halbtöne)",
+        "reset": "Tonhöhe auf Originaltonart zurücksetzen"
+      }
+    },
     "playback-speed": {
       "description": "Schnell hören, langsam hören! Fügt einen Schieberegler zur Steuerung der Songgeschwindigkeit hinzu",
+      "menu": {
+        "vinyl-mode": "Vinyl-Modus (Geschwindigkeit ändert auch die Tonhöhe)"
+      },
       "name": "Wiedergabegeschwindigkeit",
       "templates": {
         "button": "Geschwindigkeit"
@@ -786,8 +1076,8 @@
         "listenbrainz": {
           "token": "ListenBrainz-Benutzer-Token eintragen"
         },
-        "scrobble-alternative-artist": "Alternative Künstler verwenden",
         "scrobble-alternative-title": "Alternative Titel verwenden",
+        "scrobble-alternative-artist": "Alternative Künstler verwenden",
         "scrobble-other-media": "Andere Medien scrobbeln"
       },
       "name": "Scrobbler",
@@ -823,6 +1113,78 @@
         }
       }
     },
+    "skip-ai-music": {
+      "description": "KI-generierte Künstler und Titel mithilfe von Zoundhub, benutzerdefinierten Blockierlisten und Titel-Stichwörtern überspringen",
+      "menu": {
+        "allowed-artists": {
+          "label": "Erlaubte Künstler ({{count}})"
+        },
+        "behavior": {
+          "label": "Beim Überspringen"
+        },
+        "blocked-artists": {
+          "label": "Blockierte Künstler ({{count}})"
+        },
+        "blocked-songs": {
+          "label": "Blockierte Titel ({{count}})"
+        },
+        "dislike-on-skip": "Übersprungene Titel nicht mögen",
+        "keywords": {
+          "label": "Titel-Stichwörter ({{count}})"
+        },
+        "skip-common-keywords": "Gängige KI-Stichwörter im Titel überspringen",
+        "use-community-list": "Zoundhub-Künstlerliste verwenden",
+        "zoundhub": {
+          "label": "Zoundhub",
+          "never": "nie",
+          "refresh": "Liste aktualisieren",
+          "status": "{{count}} Künstler bei {{score}}%+ (aktualisiert {{fetched}})",
+          "threshold-value": "SubmitHub-Schwellenwert: {{score}}%"
+        }
+      },
+      "name": "KI-Musik überspringen",
+      "prompt": {
+        "threshold": {
+          "description": "Zoundhub-Künstler ab diesem SubmitHub-KI-Wert überspringen.",
+          "title": "SubmitHub-Schwellenwert",
+          "value": "{score}% oder höher"
+        },
+        "list-editor": {
+          "add": "Hinzufügen",
+          "cancel": "Abbrechen",
+          "duplicate": "{name} ist bereits auf der Liste",
+          "empty": "Noch nichts hinzugefügt",
+          "remove": "Entfernen",
+          "remove-named": "{name} entfernen",
+          "save": "Speichern"
+        },
+        "allowed-artists": {
+          "description": "Diese Künstler werden immer abgespielt, auch wenn sie auf einer Überspringliste stehen.",
+          "placeholder": "Künstlername",
+          "title": "Erlaubte Künstler"
+        },
+        "blocked-artists": {
+          "description": "Fügen Sie jeden Künstler hinzu, der übersprungen werden soll.",
+          "placeholder": "Künstlername",
+          "title": "Blockierte Künstler"
+        },
+        "blocked-songs": {
+          "artist-placeholder": "Künstler (optional)",
+          "description": "Fügen Sie Künstler und Titel getrennt hinzu. Lassen Sie den Künstler leer, um nur nach Titel zu blockieren.",
+          "title": "Blockierte Titel",
+          "title-placeholder": "Titel"
+        },
+        "keywords": {
+          "description": "Fügen Sie eine Phrase hinzu, die übersprungen werden soll, wenn sie im Titel oder Künstlernamen erscheint.",
+          "placeholder": "Phrase",
+          "title": "Titel-Stichwörter"
+        }
+      },
+      "renderer": {
+        "block-artist": "Künstler blockieren",
+        "block-song": "Titel blockieren"
+      }
+    },
     "skip-disliked-songs": {
       "description": "Überspringt Lieder, die ihnen nicht gefallen",
       "name": "Überspring Lieder, die ihnen nicht gefallen"
@@ -830,6 +1192,18 @@
     "skip-silences": {
       "description": "Automatisch stille Abschnitte in Liedern überspringen",
       "name": "Stille überspringen"
+    },
+    "small-windows": {
+      "description": "Responsive Layouts und schwebender Mini-Player für kleine Fenster (Glassy-Theme). Senkt automatisch die minimale Fenstergröße.",
+      "name": "Kleine Fenster (Beta)"
+    },
+    "smooth-transitions": {
+      "name": "Sanfte Übergänge",
+      "description": "Blendet die Lautstärke beim Pausieren, Fortsetzen oder manuellen Titelwechsel sanft ein und aus, statt abrupt zu stoppen. Deckt das Klicken/Aussetzen beim Wechsel des System-Audioausgabegeräts nicht ab — dies geschieht unterhalb der Audioschicht des Browsers und kann hier nicht geglättet werden.",
+      "menu": {
+        "fade-on-pause": "Beim Pausieren ausblenden",
+        "fade-on-skip": "Beim manuellen Überspringen überblenden (Weiter/Zurück)"
+      }
     },
     "sponsorblock": {
       "description": "Überspringt automatisch nicht-musikalische Teile wie Intro/Outro oder Teile von Musikvideos, in denen der Song nicht gespielt wird",
@@ -842,23 +1216,13 @@
         "not-found": "⚠️ Kein Text für diesen Song gefunden."
       },
       "menu": {
-        "convert-chinese-character": {
-          "label": "Chinesische Zeichen Umwandeln",
-          "submenu": {
-            "disabled": {
-              "label": "Deaktiviert",
-              "tooltip": "Chinesische Zeichenkonvertierung deaktivieren"
-            },
-            "simplified-to-traditional": {
-              "label": "Vereinfacht zu Traditionell",
-              "tooltip": "Vereinfachtes Chinesisch in traditionelles Chinesisch umwandeln"
-            },
-            "traditional-to-simplified": {
-              "label": "Traditionell zu Vereinfacht",
-              "tooltip": "Traditionelles Chinesisch in vereinfachtes Chinesisch umwandeln"
-            }
-          },
-          "tooltip": "Chinesische Zeichen in traditionell oder vereinfacht umwandeln"
+        "preferred-provider": {
+          "label": "Bevorzugter Anbieter",
+          "tooltip": "Standardanbieter auswählen",
+          "none": {
+            "label": "Keiner",
+            "tooltip": "Kein bevorzugter Anbieter"
+          }
         },
         "default-text-string": {
           "label": "Standardzeichen zwischen Texten",
@@ -890,14 +1254,6 @@
           "label": "Den Songtext perfekt synchronisieren",
           "tooltip": "Auf die Millisekunde genau berechnen, wann die nächste Zeile angezeigt werden soll (Kann Einfluss auf die Leistung haben)"
         },
-        "preferred-provider": {
-          "label": "Bevorzugter Anbieter",
-          "none": {
-            "label": "Keiner",
-            "tooltip": "Kein bevorzugter Anbieter"
-          },
-          "tooltip": "Standardanbieter auswählen"
-        },
         "romanization": {
           "label": "Lateinische Umschrift anzeigen",
           "tooltip": "Wenn der Liedtext in einer anderen Schrift ist, zeige nach Möglichkeit eine Version in lateinischer Schrift an."
@@ -909,6 +1265,24 @@
         "show-time-codes": {
           "label": "Zeitkodierungen anzeigen",
           "tooltip": "Zeitkodierungen neben Songtext anzeigen"
+        },
+        "convert-chinese-character": {
+          "label": "Chinesische Zeichen Umwandeln",
+          "submenu": {
+            "disabled": {
+              "label": "Deaktiviert",
+              "tooltip": "Chinesische Zeichenkonvertierung deaktivieren"
+            },
+            "simplified-to-traditional": {
+              "label": "Vereinfacht zu Traditionell",
+              "tooltip": "Vereinfachtes Chinesisch in traditionelles Chinesisch umwandeln"
+            },
+            "traditional-to-simplified": {
+              "label": "Traditionell zu Vereinfacht",
+              "tooltip": "Traditionelles Chinesisch in vereinfachtes Chinesisch umwandeln"
+            }
+          },
+          "tooltip": "Chinesische Zeichen in traditionell oder vereinfacht umwandeln"
         }
       },
       "name": "Synchronisierte Texte",
@@ -924,7 +1298,12 @@
     },
     "taskbar-mediacontrol": {
       "description": "Wiedergabe aus der Windows Taskleiste kontrollieren",
-      "name": "Mediensteuerung in der Taskleiste"
+      "name": "Mediensteuerung in der Taskleiste",
+      "templates": {
+        "previous": "Zurück",
+        "play-pause": "Wiedergabe/Pause",
+        "next": "Weiter"
+      }
     },
     "touchbar": {
       "description": "Fügt ein TouchBar-Widget für macOS-Benutzer hinzu",
@@ -932,7 +1311,10 @@
     },
     "transparent-player": {
       "description": "Macht das Player-Fenster transparent",
+      "name": "Transparenter Player",
       "menu": {
+        "open-settings": "Deckkraft-Regler…",
+        "transparent-fullscreen": "Im Vollbild transparent bleiben",
         "opacity": {
           "label": "Hintergrund-Sichtbarkeit",
           "submenu": {
@@ -946,15 +1328,27 @@
             "content": "Inhalte",
             "fullscreen-ui": "Vollbild-Benutzeroberfläche",
             "mica": "Mica",
-            "none": "Nichts",
             "tabbed": "Mit Registerkarten",
             "under-page": "Unter-Seite",
             "under-window": "Unter-Fenster",
-            "window": "Fenster"
+            "window": "Fenster",
+            "none": "Nichts"
           }
         }
       },
-      "name": "Transparenter Player"
+      "panel": {
+        "title": "Transparenzeinstellungen",
+        "reset": "Zurücksetzen",
+        "close": "Schließen",
+        "window-opacity": "Fenstertönungs-Deckkraft",
+        "window-opacity-hint": "Dunkle Hintergrundtönung über dem Desktop oder OS-Material",
+        "shader-opacity": "Shader-Deckkraft",
+        "shader-opacity-hint": "Intensität der animierten Shader und des Player-Seitenhintergrunds",
+        "homepage-blur-opacity": "Startseiten-Unschärfe-Deckkraft",
+        "homepage-blur-opacity-hint": "Unscharfer Albumcover-Hintergrund auf Startseite & Suche",
+        "transparent-fullscreen": "Im Vollbild transparent bleiben",
+        "transparent-fullscreen-hint": "Ausschalten, um im Vollbild einen deckenden Hintergrund wiederherzustellen"
+      }
     },
     "tuna-obs": {
       "description": "Integration mit dem OBS-Plugin Tuna",
@@ -997,6 +1391,57 @@
         "visualizer-type": "Visualisierertyp"
       },
       "name": "Visualisierer"
+    },
+    "better-lyrics": {
+      "name": "Better Lyrics",
+      "menu": {
+        "open-settings": "Einstellungen öffnen",
+        "change-fonts": "Schriftarten ändern...",
+        "scrolling": {
+          "label": "Scrollen",
+          "smooth": {
+            "label": "Sanftes Scrollen",
+            "sublabel": "Integriertes Scrollen der Engine (Leicht & reaktionsschnell)",
+            "tooltip": "Überlässt Zeilenübergänge der Liedtext-Engine selbst — es wird kein Scroll-Skript injiziert. Die leichteste und reaktionsschnellste Option."
+          },
+          "super": {
+            "label": "GlassyFlow Super",
+            "sublabel": "Überlappende Federwellen, GPU-kompositiert (Standard)",
+            "tooltip": "Überlagert überlappende Feder-Scrollwellen analytisch zu einer einzigen GPU-kompositierten WAAPI-Animation pro Zeile. Neue Liedtextzeilen können jederzeit mitten im Scrollen ohne Verzögerung, Einfrieren oder künstliche Beschleunigung hinzukommen."
+          }
+        }
+      },
+      "settings-window": {
+        "title": "Better Lyrics-Einstellungen"
+      },
+      "dialog": {
+        "scrolling-changed": {
+          "title": "Scroll-Modus geändert",
+          "message-smooth": "Der Scroll-Modus wurde auf Sanftes Scrollen geändert. Die App muss neu gestartet werden, um die Änderung anzuwenden.",
+          "message-super": "Der Scroll-Modus wurde auf GlassyFlow Super geändert. Die App muss neu gestartet werden, um die Änderung anzuwenden."
+        },
+        "theme-changed": {
+          "title": "Theme geändert",
+          "message": "Das Theme wurde geändert. Die App muss neu gestartet werden, um das neue Theme anzuwenden."
+        }
+      }
+    },
+    "better-lyrics-shaders": {
+      "name": "Better Lyrics Shaders",
+      "description": "Fügt dem Liedtext-Hintergrund Shader-Effekte hinzu",
+      "menu": {
+        "open-settings": "Einstellungen öffnen"
+      }
+    },
+    "youtubediscordpresence": {
+      "name": "Discord Rich Presence (XFG16)",
+      "description": "Eine alternative Version des Standard-Plugins Discord Rich Presence, erstellt von XFG16. Für die Funktion sind einige zusätzliche Einrichtungen erforderlich, Details unter https://github.com/XFG16/YouTubeDiscordPresence.",
+      "menu": {
+        "open-settings": "Einstellungen öffnen"
+      },
+      "settings-window": {
+        "title": "YouTube Discord Presence-Einstellungen"
+      }
     }
   }
 }

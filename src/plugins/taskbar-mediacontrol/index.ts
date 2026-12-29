@@ -68,14 +68,14 @@ export default createPlugin({
       // Win32 require full rewrite of components
       window.setThumbarButtons([
         {
-          tooltip: 'Previous',
+          tooltip: t('plugins.taskbar-mediacontrol.templates.previous'),
           icon: images.previous,
           click() {
             previous();
           },
         },
         {
-          tooltip: 'Play/Pause',
+          tooltip: t('plugins.taskbar-mediacontrol.templates.play-pause'),
           // Update icon based on play state
           icon: songInfo.isPaused ? images.play : images.pause,
           click() {
@@ -83,7 +83,7 @@ export default createPlugin({
           },
         },
         {
-          tooltip: 'Next',
+          tooltip: t('plugins.taskbar-mediacontrol.templates.next'),
           icon: images.next,
           click() {
             next();

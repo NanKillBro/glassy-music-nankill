@@ -1,6 +1,18 @@
 import { BrowserWindow } from 'electron';
 
 import * as config from '@/config';
+import { t } from '@/i18n';
+
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+const serializeForScript = (value: unknown): string =>
+  JSON.stringify(value).replace(/</g, '\\u003c');
 
 let fontSettingsWindow: BrowserWindow | null = null;
 
@@ -20,7 +32,7 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
     width: 580,
     height: 700,
     resizable: false,
-    title: 'Font Settings',
+    title: t('main.font-settings.title'),
     minimizable: false,
     maximizable: false,
     autoHideMenuBar: true,
@@ -40,6 +52,15 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
 
   const ytEnabled = currentFonts.youtubeUI?.enabled ?? false;
   const lyEnabled = currentFonts.lyrics?.enabled ?? false;
+
+  const fontI18n = {
+    checking: t('main.font-settings.status.checking'),
+    found: t('main.font-settings.status.found'),
+    notFound: t('main.font-settings.status.not-found'),
+    offline: t('main.font-settings.status.offline'),
+    toastInvalid: t('main.font-settings.toast.invalid'),
+    toastSaved: t('main.font-settings.toast.saved'),
+  };
 
   const htmlContent = `
 <!DOCTYPE html>
@@ -518,27 +539,27 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
 
         <div class="container">
             <div class="header-drag">
-                <h1>Font Settings</h1>
-                <div class="subtitle">Customize fonts for YouTube Music UI and Lyrics</div>
+                <h1>${escapeHtml(t('main.font-settings.title'))}</h1>
+                <div class="subtitle">${escapeHtml(t('main.font-settings.subtitle'))}</div>
             </div>
 
             <!-- Help Docs -->
             <details class="help-box">
-                <summary>How to use — click to expand</summary>
-                <p><strong>Font Family:</strong> Enter a font name installed on your computer.</p>
+                <summary>${escapeHtml(t('main.font-settings.help.summary'))}</summary>
+                <p><strong>${escapeHtml(t('main.font-settings.help.family-label'))}</strong> ${escapeHtml(t('main.font-settings.help.family-desc'))}</p>
                 <ul>
-                    <li>Common: <code>Inter</code>, <code>Arial</code>, <code>Segoe UI</code>, <code>Roboto</code></li>
-                    <li>If the font is not found, the browser will use a fallback.</li>
+                    <li>${escapeHtml(t('main.font-settings.help.common'))} <code>Inter</code>, <code>Arial</code>, <code>Segoe UI</code>, <code>Roboto</code></li>
+                    <li>${escapeHtml(t('main.font-settings.help.fallback'))}</li>
                 </ul>
-                <p><strong>Font Size:</strong> Numbers only. <code>px</code> = fixed, <code>rem</code> = relative.</p>
-                <p><strong>Font Weight:</strong> 100 (thin) → 900 (black). Common: 400 (regular), 700 (bold).</p>
-                <p><strong>Note: Only Merge Theme is supported.</strong></p>
+                <p><strong>${escapeHtml(t('main.font-settings.help.size-label'))}</strong> ${t('main.font-settings.help.size-desc')}</p>
+                <p><strong>${escapeHtml(t('main.font-settings.help.weight-label'))}</strong> ${escapeHtml(t('main.font-settings.help.weight-desc'))}</p>
+                <p><strong>${escapeHtml(t('main.font-settings.help.note'))}</strong></p>
             </details>
 
             <!-- YouTube Music UI Section -->
             <div class="section" id="ytSection">
                 <div class="section-header">
-                    <div class="section-title" style="margin-bottom:0">YouTube Music UI & Song Info</div>
+                    <div class="section-title" style="margin-bottom:0">${escapeHtml(t('main.font-settings.sections.youtube-ui'))}</div>
                     <label class="switch">
                         <input type="checkbox" id="ytEnabled" ${ytEnabled ? 'checked' : ''}>
                         <span class="slider"></span>
@@ -546,12 +567,12 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
                 </div>
                 <div class="section-body ${!ytEnabled ? 'disabled' : ''}" id="ytBody">
                     <div class="field">
-                        <label>Family</label>
-                        <input type="text" id="ytFamily" value="${currentFonts.youtubeUI.family}" placeholder="Inter, Arial, ...">
+                        <label>${escapeHtml(t('main.font-settings.fields.family'))}</label>
+                        <input type="text" id="ytFamily" value="${escapeHtml(currentFonts.youtubeUI.family)}" placeholder="Inter, Arial, ...">
                     </div>
                     <div class="field" style="flex-wrap: wrap; justify-content: space-between; background: rgba(167,139,250,0.05); border: 1px solid rgba(167,139,250,0.1); padding: 10px 12px; border-radius: 10px; margin-top: -2px; margin-bottom: 14px;">
-                        <div style="display:flex; align-items:center; gap:6px;" title="Type exact font name from fonts.google.com. We will download it automatically!">
-                            <span style="font-size:13px; color:#a78bfa;">Load from Google Fonts</span>
+                        <div style="display:flex; align-items:center; gap:6px;" title="${escapeHtml(t('main.font-settings.fields.google-font-tooltip'))}">
+                            <span style="font-size:13px; color:#a78bfa;">${escapeHtml(t('main.font-settings.fields.google-font'))}</span>
                             <span style="display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px; border-radius:50%; background:rgba(167,139,250,0.2); color:#a78bfa; font-size:10px; font-weight:bold; cursor:help;">i</span>
                         </div>
                         <div style="display:flex; align-items:center; gap:8px;">
@@ -563,8 +584,8 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
                         </div>
                     </div>
                     <div class="field">
-                        <label style="display:flex; align-items:center; gap:4px;" title="This size only applies to the Song Info text (title & artist) to preserve YouTube Music's default visual hierarchy.">
-                            Size
+                        <label style="display:flex; align-items:center; gap:4px;" title="${escapeHtml(t('main.font-settings.fields.size-tooltip'))}">
+                            ${escapeHtml(t('main.font-settings.fields.size'))}
                             <span style="display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px; border-radius:50%; background:rgba(255,255,255,0.2); color:rgba(255,255,255,0.8); font-size:10px; font-weight:bold; cursor:help;">i</span>
                         </label>
                         <input type="number" id="ytSize" value="${currentFonts.youtubeUI.size}" min="1" max="200" step="0.1">
@@ -574,14 +595,14 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
                         </select>
                     </div>
                     <div class="field">
-                        <label>Weight</label>
+                        <label>${escapeHtml(t('main.font-settings.fields.weight'))}</label>
                         <input type="number" id="ytWeight" value="${currentFonts.youtubeUI.weight}" min="100" max="900" step="100">
                         <div class="weight-presets" data-target="ytWeight">
-                            <button data-val="300">Light</button>
-                            <button data-val="400">Regular</button>
-                            <button data-val="500">Medium</button>
-                            <button data-val="600">Semi</button>
-                            <button data-val="700">Bold</button>
+                            <button data-val="300">${escapeHtml(t('main.font-settings.weights.light'))}</button>
+                            <button data-val="400">${escapeHtml(t('main.font-settings.weights.regular'))}</button>
+                            <button data-val="500">${escapeHtml(t('main.font-settings.weights.medium'))}</button>
+                            <button data-val="600">${escapeHtml(t('main.font-settings.weights.semi'))}</button>
+                            <button data-val="700">${escapeHtml(t('main.font-settings.weights.bold'))}</button>
                         </div>
                     </div>
                 </div>
@@ -590,7 +611,7 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
             <!-- Lyrics Section -->
             <div class="section" id="lyricsSection">
                 <div class="section-header">
-                    <div class="section-title" style="margin-bottom:0">Lyrics (Better Lyrics)</div>
+                    <div class="section-title" style="margin-bottom:0">${escapeHtml(t('main.font-settings.sections.lyrics'))}</div>
                     <label class="switch">
                         <input type="checkbox" id="lyricsEnabled" ${lyEnabled ? 'checked' : ''}>
                         <span class="slider"></span>
@@ -598,12 +619,12 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
                 </div>
                 <div class="section-body ${!lyEnabled ? 'disabled' : ''}" id="lyricsBody">
                     <div class="field">
-                        <label>Family</label>
-                        <input type="text" id="lyricsFamily" value="${currentFonts.lyrics.family}" placeholder="Satoshi, ...">
+                        <label>${escapeHtml(t('main.font-settings.fields.family'))}</label>
+                        <input type="text" id="lyricsFamily" value="${escapeHtml(currentFonts.lyrics.family)}" placeholder="Satoshi, ...">
                     </div>
                     <div class="field" style="flex-wrap: wrap; justify-content: space-between; background: rgba(167,139,250,0.05); border: 1px solid rgba(167,139,250,0.1); padding: 10px 12px; border-radius: 10px; margin-top: -2px; margin-bottom: 14px;">
-                        <div style="display:flex; align-items:center; gap:6px;" title="Type exact font name from fonts.google.com. We will download it automatically!">
-                            <span style="font-size:13px; color:#a78bfa;">Load from Google Fonts</span>
+                        <div style="display:flex; align-items:center; gap:6px;" title="${escapeHtml(t('main.font-settings.fields.google-font-tooltip'))}">
+                            <span style="font-size:13px; color:#a78bfa;">${escapeHtml(t('main.font-settings.fields.google-font'))}</span>
                             <span style="display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px; border-radius:50%; background:rgba(167,139,250,0.2); color:#a78bfa; font-size:10px; font-weight:bold; cursor:help;">i</span>
                         </div>
                         <div style="display:flex; align-items:center; gap:8px;">
@@ -615,7 +636,7 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
                         </div>
                     </div>
                     <div class="field">
-                        <label>Size</label>
+                        <label>${escapeHtml(t('main.font-settings.fields.size'))}</label>
                         <input type="number" id="lyricsSize" value="${currentFonts.lyrics.size}" min="0.1" max="200" step="0.1">
                         <select id="lyricsSizeUnit">
                             <option value="px" ${currentFonts.lyrics.sizeUnit === 'px' ? 'selected' : ''}>px</option>
@@ -623,28 +644,29 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
                         </select>
                     </div>
                     <div class="field">
-                        <label>Weight</label>
+                        <label>${escapeHtml(t('main.font-settings.fields.weight'))}</label>
                         <input type="number" id="lyricsWeight" value="${currentFonts.lyrics.weight}" min="100" max="900" step="100">
                         <div class="weight-presets" data-target="lyricsWeight">
-                            <button data-val="400">Regular</button>
-                            <button data-val="500">Medium</button>
-                            <button data-val="600">Semi</button>
-                            <button data-val="700">Bold</button>
-                            <button data-val="800">Extra</button>
+                            <button data-val="400">${escapeHtml(t('main.font-settings.weights.regular'))}</button>
+                            <button data-val="500">${escapeHtml(t('main.font-settings.weights.medium'))}</button>
+                            <button data-val="600">${escapeHtml(t('main.font-settings.weights.semi'))}</button>
+                            <button data-val="700">${escapeHtml(t('main.font-settings.weights.bold'))}</button>
+                            <button data-val="800">${escapeHtml(t('main.font-settings.weights.extra'))}</button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <button class="save-btn" id="saveBtn">Save & Apply</button>
+            <button class="save-btn" id="saveBtn">${escapeHtml(t('main.font-settings.save'))}</button>
         </div>
-        <div class="close-btn" id="closeBtn" title="Close">
+        <div class="close-btn" id="closeBtn" title="${escapeHtml(t('main.font-settings.close'))}">
             <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
         </div>
         <div class="toast" id="toast"></div>
     </div>
 
     <script>
+        const I18N = ${serializeForScript(fontI18n)};
         // Per-section toggles
         const ytToggle = document.getElementById('ytEnabled');
         const lyricsToggle = document.getElementById('lyricsEnabled');
@@ -661,21 +683,21 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
                 return;
             }
             statusEl.className = 'gf-status checking';
-            statusEl.querySelector('.msg').textContent = 'Checking...';
+            statusEl.querySelector('.msg').textContent = I18N.checking;
             try {
                 const name = fontFamily.trim().replace(/ /g, '+');
                 const url = 'https://fonts.googleapis.com/css2?family=' + name + ':wght@' + weight + '&display=swap';
                 const res = await fetch(url, { method: 'HEAD' });
                 if (res.ok) {
                     statusEl.className = 'gf-status ok';
-                    statusEl.querySelector('.msg').textContent = '✓ Found';
+                    statusEl.querySelector('.msg').textContent = I18N.found;
                 } else {
                     statusEl.className = 'gf-status error';
-                    statusEl.querySelector('.msg').textContent = '✗ ' + (res.status === 400 || res.status === 404 ? 'Not Found' : res.status);
+                    statusEl.querySelector('.msg').textContent = '✗ ' + (res.status === 400 || res.status === 404 ? I18N.notFound : res.status);
                 }
             } catch (e) {
                 statusEl.className = 'gf-status error';
-                statusEl.querySelector('.msg').textContent = navigator.onLine ? '✗ Not Found' : '✗ Offline';
+                statusEl.querySelector('.msg').textContent = '✗ ' + (navigator.onLine ? I18N.notFound : I18N.offline);
             }
         }
 
@@ -796,7 +818,7 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
             }
 
             if (hasError) {
-                showToast('⚠️ Invalid values — check highlighted fields', false);
+                showToast(I18N.toastInvalid, false);
                 return;
             }
 
@@ -805,7 +827,7 @@ export const openFontSettingsWindow = (parentWin: BrowserWindow) => {
                 lyrics: { enabled: lyricsToggle.checked, useGoogleFont: document.getElementById('lyricsGoogleFont').checked, family: lyF, size: lyS, sizeUnit: document.getElementById('lyricsSizeUnit').value, weight: lyW },
             };
             document.title = '__FONT_SAVE__' + JSON.stringify(data);
-            showToast('✅ Saved! Some display issues may occur, please restart the app for best results.', true);
+            showToast(I18N.toastSaved, true);
         });
     </script>
 </body>

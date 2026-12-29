@@ -2,7 +2,9 @@ import {
   BrowserWindow,
   type MenuItemConstructorOptions,
 } from 'electron';
+
 import * as config from '@/config';
+import { t } from '@/i18n';
 import {
   loadExtensionOnce,
   resolveBundledExtensionDir,
@@ -39,8 +41,8 @@ async function getOrLoadExtensionId(): Promise<string | null> {
 }
 
 export default createPlugin({
-  name: () => 'Better Lyrics Shaders',
-  description: () => 'Adds shader effects to lyrics background',
+  name: () => t('plugins.better-lyrics-shaders.name'),
+  description: () => t('plugins.better-lyrics-shaders.description'),
   restartNeeded: false,
 
   // 2. Config mặc định
@@ -60,7 +62,7 @@ export default createPlugin({
 
     return [
       {
-        label: 'Open Settings',
+        label: t('plugins.better-lyrics-shaders.menu.open-settings'),
         click: async () => {
           const extId = await getOrLoadExtensionId();
           if (!extId) {

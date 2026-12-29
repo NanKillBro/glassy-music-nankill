@@ -48,6 +48,64 @@
         "message": "メニューの非表示が有効です",
         "title": "メニューの非表示が有効"
       },
+      "disable-min-size": {
+        "buttons": {
+          "cancel": "キャンセル",
+          "turn-off": "オフにする"
+        },
+        "message": "無効にするとウィンドウサイズを自由に調整できますが、小さくしすぎるとレイアウトが崩れ、修正にアプリの再起動が必要になる場合があります。リスクを理解している場合のみオフにしてください。",
+        "title": "最小ウィンドウサイズの制限を無効にする"
+      },
+      "fullscreen-window": {
+        "load-failed-message": "Better Lyrics のフルスクリーンページを読み込めませんでした。",
+        "load-failed-title": "フルスクリーンウィンドウの読み込みに失敗しました",
+        "unavailable-message": "Better Lyrics が読み込まれていません。有効にしてからもう一度お試しください。",
+        "unavailable-title": "フルスクリーンウィンドウは利用できません",
+        "window-title": "フルスクリーン再生中"
+      },
+      "linux-webgpu": {
+        "buttons": {
+          "cancel": "キャンセル",
+          "enable-and-restart": "有効にして再起動",
+          "enable-later": "有効にする（後で再起動）",
+          "restart-later": "後で再起動",
+          "restart-now": "今すぐ再起動"
+        },
+        "disabled-message": "実験的な Linux WebGPU は無効になりました。変更を反映するにはアプリを再起動してください。",
+        "restart-title": "再起動が必要です"
+      },
+      "linux-webgpu-confirm": {
+        "buttons": {
+          "keep": "有効のままにする",
+          "revert": "元に戻して再起動"
+        },
+        "detail": "検出された WebGPU アダプター: {{adapter}}（セルフテスト合格）。\n\nウィンドウの表示が崩れたり真っ黒になったりした場合は、{{seconds}} 秒待つとアプリが自動的に元に戻して再起動します。",
+        "message": "実験的な Linux WebGPU を有効のままにしますか？",
+        "title": "Linux WebGPU の確認"
+      },
+      "linux-webgpu-enable": {
+        "detail-gpu": "検出された GPU: {{gpu}}",
+        "detail-safety": "WebGL2／シェーダーは OpenGL ES のまま、Chromium の GL-Vulkan WebGPU 相互運用（--ignore-gpu-blocklist）を使用します。クラッシュ、ピクセルセルフテスト失敗、または次回起動後 15 秒以内に確認されなかった場合は自動的に元に戻ります。回避方法: --disable-webgpu または GLASSY_DISABLE_WEBGPU=1 を付けて起動してください。",
+        "ha-disabled": "現在、ハードウェアアクセラレーションが無効になっています。Linux WebGPU を有効にする前に、ハードウェアアクセラレーションを再度有効にして再起動してください。",
+        "message": "Linux で実験的なハードウェア WebGPU を有効にしますか？",
+        "software-renderer": "ソフトウェアレンダリングが検出されたため、このセッションではハードウェア WebGPU を使用できません。",
+        "title": "Linux WebGPU を有効にする（実験的）",
+        "unknown-gpu": "不明な GPU",
+        "warn-no-icd": "警告: /usr/share/vulkan/icd.d または /etc/vulkan/icd.d に Vulkan ICD ファイルが見つかりませんでした。WebGPU の初期化に失敗し、自動的に元に戻る可能性があります。",
+        "warn-no-mesa-layer": "警告: 複数の GPU が検出されましたが、Mesa の VkLayer_MESA_device_select レイヤーが見つかりませんでした。WebGPU が誤った GPU を選択した場合、セルフテストによって自動的に元に戻ります。"
+      },
+      "linux-webgpu-failed": {
+        "detail": "理由: {{reason}}\n\n設定は自動的にオフになりました。通常の起動フラグに戻すには再起動してください。",
+        "message": "実験的な Linux WebGPU のセルフテストに失敗したため、無効化されました。",
+        "title": "Linux WebGPU は無効です"
+      },
+      "linux-webgpu-reverted": {
+        "detail-crash": "実験的な Linux WebGPU を有効にした状態で前回の起動が正常に完了しなかったため、自動的にオフになりました。",
+        "detail-gpu-crash": "実験的な Linux WebGPU を有効にした状態で GPU プロセスが繰り返しクラッシュしたため、自動的にオフになりました。",
+        "detail-unconfirmed": "前回の起動で実験的な Linux WebGPU が 15 秒以内に確認されなかったため、自動的にオフになりました。",
+        "message": "実験的な Linux WebGPU は自動的に無効化されました。",
+        "title": "Linux WebGPU を元に戻しました"
+      },
       "need-to-restart": {
         "buttons": {
           "later": "あとで",
@@ -56,6 +114,26 @@
         "detail": "プラグイン ”{{pluginName}}” を有効にするには再起動が必要です",
         "message": "”{{pluginName}}”は再起動が必要です",
         "title": "再起動が必要"
+      },
+      "restart-required": {
+        "buttons": {
+          "later": "後で",
+          "restart-now": "今すぐ再起動"
+        },
+        "message": "この設定を適用するには再起動が必要です。",
+        "title": "再起動が必要です"
+      },
+      "waapi-polyfill-warning": {
+        "buttons": {
+          "allow-and-switch": "許可してスムーズスクロールに切り替え",
+          "allow-anyway": "とにかく許可する",
+          "keep-blocked": "ブロックを維持"
+        },
+        "detail-smooth": "スムーズスクロールはこのポリフィルでも動作しますが、ネイティブ WAAPI の方が高速です。",
+        "detail-super": "ブロックを維持するか、許可してスムーズスクロールに切り替えてください。",
+        "message-smooth": "YouTube Music の WAAPI ポリフィルは、Chromium でメインスレッドの負荷を増やす互換性シムです。ブロックすることを推奨します。",
+        "message-super": "GlassyFlow Super にはネイティブの Web Animations API が必要です。YouTube Music のポリフィルは document.timeline を置き換えるため、Super スクロールが動作しなくなり、メインスレッドの負荷も増加します。",
+        "title": "WAAPI ポリフィルを許可しますか？"
       },
       "unresponsive": {
         "buttons": {
@@ -71,7 +149,8 @@
         "buttons": {
           "disable": "アップデートを無効化",
           "download": "ダウンロード",
-          "ok": "OK"
+          "ok": "OK",
+          "whats-new": "更新内容"
         },
         "detail": "新しいバージョンが利用可能です。{{downloadLink}} からダウンロードできます",
         "message": "新しいバージョンが利用可能",
@@ -97,7 +176,19 @@
             "label": "高度な設定",
             "submenu": {
               "auto-reset-app-cache": "アプリの開始時にキャッシュをリセット",
+              "background-throttling-warning": {
+                "title": "バックグラウンドスロットリングを有効にする",
+                "message": "クロスフェード タイプ 1（シャドウオーディオ）は JS タイマーでフェードを制御するため、ウィンドウが非表示または隠れているときに Chromium がスロットリングを行います。バックグラウンドスロットリングを有効にすると、タイプ 1 のクロスフェードが途切れたり、動作しなくなったりする場合があります。タイプ 2（ギャップレス）は影響を受けません。",
+                "cancel": "キャンセル",
+                "enable-anyway": "とにかく有効にする"
+              },
+              "disable-background-throttling": "バックグラウンドスロットリングを無効にする",
               "disable-hardware-acceleration": "ハードウェアアクセラレーションの無効化",
+              "disable-min-size": "最小ウィンドウサイズの制限を無効にする",
+              "disable-splash": "起動スプラッシュ画面を無効にする",
+              "disable-waapi-polyfill": "YouTube Music の WAAPI ポリフィルをブロック",
+              "enable-linux-webgpu": "WebGPU を有効にする（実験的）",
+              "handle-external-links": "外部の音楽リンクを開く",
               "edit-config-json": "config.json を編集",
               "override-user-agent": "ユーザーエージェントの上書き",
               "restart-on-config-changes": "設定変更時に再起動",
@@ -147,9 +238,23 @@
               "play-pause-on-click": "クリックで再生/一時停止"
             }
           },
+          "artwork-resolution": {
+            "label": "外部アートワークの解像度",
+            "low": "低（480p）",
+            "medium": "中（544p、デフォルト）",
+            "high": "高（1024p）",
+            "hint": "システムのメディアコントロール、Discord、通知で使用されます（アプリ内プレーヤーは対象外）。"
+          },
           "visual-tweaks": {
             "label": "見た目の微調整",
             "submenu": {
+              "like-buttons": {
+                "default": "デフォルト",
+                "force-show": "強制的に表示",
+                "hide": "非表示",
+                "swap": "ボタンの順序などを入れ替える",
+                "label": "いいねボタン"
+              },
               "custom-window-title": {
                 "label": "カスタムウィンドウタイトル",
                 "prompt": {
@@ -157,14 +262,9 @@
                   "placeholder": "例: {{applicationName}}"
                 }
               },
-              "like-buttons": {
-                "default": "デフォルト",
-                "force-show": "強制的に表示",
-                "hide": "非表示",
-                "label": "いいねボタン",
-                "swap": "ボタンの順序などを入れ替える"
-              },
               "remove-upgrade-button": "アップグレードボタンを削除",
+              "hide-comments-button": "コメントボタンを無効にする",
+              "custom-css": "カスタム CSS...",
               "theme": {
                 "dialog": {
                   "button": {
@@ -197,7 +297,20 @@
           "reset-zoom": "実際のサイズ",
           "toggle-fullscreen": "全画面表示を切り替え",
           "zoom-in": "拡大",
-          "zoom-out": "縮小"
+          "zoom-out": "縮小",
+          "fullscreen-mode": {
+            "label": "フルスクリーンモード",
+            "submenu": {
+              "os-fullscreen": "OS フルスクリーン",
+              "windowed-fullscreen": "ウィンドウフルスクリーン",
+              "toggle-lyrics-window": "独立した歌詞ウィンドウを切り替え",
+              "always-on-top": "歌詞ウィンドウを常に最前面に表示",
+              "remember-bounds": "歌詞ウィンドウのサイズと位置を記憶",
+              "show-timeline": "歌詞ウィンドウに再生タイムラインを表示",
+              "duplicate-lyrics-notice": "両方のウィンドウで歌詞が描画されているときに警告"
+            }
+          },
+          "resync-lyrics": "歌詞を再同期"
         }
       }
     },
@@ -212,6 +325,96 @@
         "default": "{{applicationName}}",
         "with-song-info": "{{applicationName}}: {{artist}} - {{title}}"
       }
+    },
+    "about": {
+      "title": "Glassy Music について",
+      "close": "閉じる",
+      "developed-by": "開発者",
+      "whats-new": "更新内容",
+      "version": "バージョン {{version}}",
+      "based-on": "ベース:",
+      "by": "作者:",
+      "source-code": "ソースコード:"
+    },
+    "custom-css": {
+      "title": "カスタム CSS",
+      "badge": "Glassy Merge Theme",
+      "close": "閉じる",
+      "enabled": "有効",
+      "live-sync": "ライブ同期",
+      "hint": "Ctrl+S / Ctrl+Enter で適用",
+      "placeholder": "/* ここに Glassy Merge Theme 用のカスタム CSS を追加してください。ロックされたルールを上書きする場合は !important を使用してください。 */",
+      "loading": "読み込み中…",
+      "clear": "クリア",
+      "confirm-clear": "本当にクリアしますか？",
+      "apply": "適用",
+      "counts": "{{lines}} 行 · {{chars}} 文字",
+      "status": {
+        "error": "エラー: {{error}}",
+        "applied-live": "リアルタイムで適用済み",
+        "saved-disabled": "保存済み（無効）",
+        "empty": "空 — 有効なカスタム CSS はありません",
+        "saved-theme": "保存済み（Better Lyrics Theme では無効）",
+        "saved": "保存済み",
+        "save-failed": "保存に失敗しました",
+        "unsaved": "未保存の変更があります",
+        "syncing": "同期中…",
+        "disabled": "無効",
+        "synced": "同期済み",
+        "load-failed": "読み込みに失敗しました"
+      }
+    },
+    "font-settings": {
+      "title": "フォント設定",
+      "subtitle": "YouTube Music UI と歌詞のフォントをカスタマイズ",
+      "close": "閉じる",
+      "save": "保存して適用",
+      "help": {
+        "summary": "使い方 — クリックして展開",
+        "family-label": "フォントファミリー:",
+        "family-desc": "PC にインストールされているフォント名を入力してください。",
+        "common": "一般的:",
+        "fallback": "フォントが見つからない場合、ブラウザーはフォールバックを使用します。",
+        "size-label": "フォントサイズ:",
+        "size-desc": "数値のみ。<code>px</code> = 固定、<code>rem</code> = 相対。",
+        "weight-label": "フォントの太さ:",
+        "weight-desc": "100（細字）→ 900（極太）。一般的: 400（標準）、700（太字）。",
+        "note": "注意: Merge Theme のみ対応しています。"
+      },
+      "sections": {
+        "youtube-ui": "YouTube Music UI と曲情報",
+        "lyrics": "歌詞（Better Lyrics）"
+      },
+      "fields": {
+        "family": "ファミリー",
+        "google-font": "Google Fonts から読み込む",
+        "google-font-tooltip": "fonts.google.com の正確なフォント名を入力してください。自動的にダウンロードされます。",
+        "size": "サイズ",
+        "size-tooltip": "YouTube Music の標準の視覚的階層を保つため、このサイズは曲情報（タイトルとアーティスト）にのみ適用されます。",
+        "weight": "太さ"
+      },
+      "weights": {
+        "light": "細字",
+        "regular": "標準",
+        "medium": "中太",
+        "semi": "準太字",
+        "bold": "太字",
+        "extra": "極太"
+      },
+      "status": {
+        "checking": "確認中...",
+        "found": "✓ 見つかりました",
+        "not-found": "見つかりません",
+        "offline": "オフライン"
+      },
+      "toast": {
+        "invalid": "⚠️ 無効な値です — 強調表示されたフィールドを確認してください",
+        "saved": "✅ 保存しました。表示が崩れる場合があるため、最適な結果を得るにはアプリを再起動してください。"
+      }
+    },
+    "fullscreen-lyrics-notice": {
+      "message": "歌詞がここと独立した歌詞ウィンドウの両方でアニメーションしているため、この曲は二重に描画されています。",
+      "dismiss": "閉じる"
     }
   },
   "plugins": {
@@ -221,7 +424,13 @@
     },
     "album-actions": {
       "description": "「Undislike（嫌いではない）」「Dislike（嫌い）」「Like（好き）」「Unlike（好きではない）」ボタンを追加し、プレイリストやアルバム内のすべての曲にこれらを適用します",
-      "name": "アルバムアクション"
+      "name": "アルバムアクション",
+      "templates": {
+        "like-all": "すべて高評価",
+        "unlike-all": "すべての高評価を解除",
+        "dislike-all": "すべて低評価",
+        "undislike-all": "すべての低評価を解除"
+      }
     },
     "album-color-theme": {
       "description": "アルバムカバーの色をベースにして動的テーマと視覚効果を適用します",
@@ -315,24 +524,24 @@
         "hostname": {
           "label": "ホスト名"
         },
+        "port": {
+          "label": "ポート"
+        },
         "https": {
           "label": "HTTPSと証明書",
           "submenu": {
-            "cert": {
-              "dialogTitle": "HTTPS 証明書ファイルを選択",
-              "label": "証明書ファイル (.crt/.pem)"
-            },
             "enable-https": {
               "label": "HTTPSを有効化"
             },
+            "cert": {
+              "label": "証明書ファイル (.crt/.pem)",
+              "dialogTitle": "HTTPS 証明書ファイルを選択"
+            },
             "key": {
-              "dialogTitle": "HTTPS 秘密鍵ファイルを選択",
-              "label": "秘密鍵ファイル (.key/.pem)"
+              "label": "秘密鍵ファイル (.key/.pem)",
+              "dialogTitle": "HTTPS 秘密鍵ファイルを選択"
             }
           }
-        },
-        "port": {
-          "label": "ポート"
         }
       },
       "name": "APIサーバー(Beta)",
@@ -366,12 +575,12 @@
       "name": "認証プロキシアダプタ",
       "prompt": {
         "hostname": {
-          "label": "ローカルプロキシサーバのホスト名を入力します（再起動が必要です）：",
-          "title": "プロキシホスト名"
+          "title": "プロキシホスト名",
+          "label": "ローカルプロキシサーバのホスト名を入力します（再起動が必要です）："
         },
         "port": {
-          "label": "ローカルプロキシサーバのポートを入力します（再起動が必要です）：",
-          "title": "プロキシポート"
+          "title": "プロキシポート",
+          "label": "ローカルプロキシサーバのポートを入力します（再起動が必要です）："
         }
       }
     },
@@ -408,14 +617,14 @@
     },
     "clock": {
       "description": "ナビゲーションバーに時計を追加",
+      "name": "時計",
       "menu": {
         "format": {
-          "24-hour-format": "24時間形式",
+          "label": "形式",
           "display-seconds": "秒を表示",
-          "label": "形式"
+          "24-hour-format": "24時間形式"
         }
-      },
-      "name": "時計"
+      }
     },
     "compact-sidebar": {
       "description": "サイドバーを常にコンパクトモードに設定します",
@@ -424,7 +633,8 @@
     "crossfade": {
       "description": "曲の間にクロスフェード効果を適用します",
       "menu": {
-        "advanced": "詳細設定"
+        "advanced": "詳細設定",
+        "use-po-token": "PoToken を使用（クロスフェードがうまく動作しない場合）"
       },
       "name": "クロスフェード [ベータ]",
       "prompt": {
@@ -437,9 +647,24 @@
               "linear": "線形",
               "logarithmic": "対数スケール"
             },
-            "seconds-before-end": "終了N秒前にクロスフェードを適用"
+            "seconds-before-end": "終了N秒前にクロスフェードを適用",
+            "type": {
+              "1": "タイプ 1 — シャドウオーディオ（旧方式）",
+              "2": "タイプ 2 — ギャップレス（次の曲を事前読み込み）",
+              "label": "クロスフェードのタイプ"
+            }
           },
           "title": "クロスフェード設定"
+        },
+        "throttle-warning": {
+          "title": "バックグラウンドスロットリングが有効です",
+          "message": "クロスフェード タイプ 1 は JS タイマーでフェードを行うため、ウィンドウが非表示または隠れているときに Chromium によってスロットリングされ、フェードが途切れたり動作しなかったりすることがあります。バックグラウンドスロットリングを無効にする（オプション > 詳細設定）か、オーディオクロックで制御され影響を受けないタイプ 2 を使用してください。",
+          "buttons": {
+            "cancel": "キャンセル",
+            "disable-throttling": "スロットリングを無効にしてタイプ 1 を使用",
+            "switch-to-type-2": "タイプ 2 に切り替え",
+            "use-anyway": "とにかくタイプ 1 を使用"
+          }
         }
       }
     },
@@ -497,6 +722,10 @@
         }
       }
     },
+    "dismiss-multidevice-popup": {
+      "description": "マルチデバイスのポップアップを自動的に閉じる",
+      "name": "マルチデバイスのポップアップを閉じる"
+    },
     "do-not-track": {
       "description": "すべてのトラッキングをデフォルトでブロック",
       "menu": {
@@ -545,6 +774,12 @@
           "trying-to-get-playlist-id": "プレイリストIDを取得中：{{playlistId}}",
           "video-id-not-found": "動画が見つかりません",
           "writing-id3": "ID3タグ作成中…"
+        },
+        "notification": {
+          "done": {
+            "body": "{{name}}\n{{format}}",
+            "title": "ダウンロード完了"
+          }
         }
       },
       "description": "UIから直にMP3・ソースオーディオをダウンロードします",
@@ -565,6 +800,7 @@
             "seconds": "秒"
           }
         },
+        "download-now-playing": "再生中の曲をダウンロード（オリジナル音質）",
         "download-playlist": "プレイリストをダウンロード",
         "presets": "プリセット",
         "skip-existing": "存在するファイルをスキップ"
@@ -580,14 +816,36 @@
     "equalizer": {
       "description": "イコライザーを追加",
       "menu": {
+        "auto-preamp": "自動プリアンプ（クリッピング防止）",
+        "open": "イコライザーを開く",
         "presets": {
           "label": "プリセット",
           "list": {
-            "bass-booster": "ベースブースター"
+            "acoustic": "アコースティック",
+            "bass-booster": "ベースブースター",
+            "bass-reducer": "低音リデューサー",
+            "electronic": "エレクトロニック",
+            "flat": "フラット",
+            "pop": "ポップ",
+            "rock": "ロック",
+            "treble-booster": "高音ブースター",
+            "vocal": "ボーカル"
           }
-        }
+        },
+        "show-player-bar-control": "プレーヤーバーにボタンを表示"
       },
-      "name": "イコライザー"
+      "name": "イコライザー",
+      "ui": {
+        "auto-preamp": "自動プリアンプ",
+        "auto-preamp-tooltip": "帯域をブーストする際に歪みを防ぐためゲインを自動的に下げます",
+        "bypass": "バイパス",
+        "close": "イコライザーを閉じる",
+        "custom": "カスタム",
+        "preamp-off": "プリアンプ オフ",
+        "preamp-value": "プリアンプ {{value}} dB",
+        "reset": "リセット",
+        "reset-band": "帯域を 0 dB にリセット"
+      }
     },
     "exponential-volume": {
       "description": "音量スライダを指数関数的にさせ、低い音量に設定しやすくなります。",
@@ -696,6 +954,15 @@
     },
     "performance-improvement": {
       "description": "実験的スクリプトを有効にすることによってパフォーマンス改善します",
+      "menu": {
+        "content-visibility-list-items": "画面外のプレイリストレイアウトをスキップ（content-visibility）",
+        "defer-offscreen-redux": "画面外の Redux ストア更新を遅延",
+        "remove-touch-overlay-will-change": "ボタンオーバーレイから will-change を削除",
+        "rewrite-expensive-has-selectors": "高負荷な YTM :has() セレクターを書き換え",
+        "rm3": "切り離された Polymer コンポーネントを再利用（RM3）",
+        "skip-list-item-padding-reflow": "プレイリストメニューのパディングリフローをスキップ",
+        "skip-visibility-logging": "インプレッション可視性オブザーバーをスキップ"
+      },
       "name": "パフォーマンス改善 [ベータ]"
     },
     "picture-in-picture": {
@@ -721,8 +988,31 @@
         "button": "ピクチャインピクチャ"
       }
     },
+    "pitch-shift": {
+      "description": "速度を変えずに曲のキーを変更します。[ と ] で上下に最大 12 半音まで移調でき、\\ でリセットします。約 60 ms の音声遅延が発生するため、歌詞のタイミングがわずかにずれる場合があります",
+      "menu": {
+        "down": "ピッチダウン（−1 半音）",
+        "original-key": "原曲キー",
+        "phase-locking": "高品質な位相ロック",
+        "reset": "原曲キーにリセット",
+        "semitones": "{{value}} 半音",
+        "set": {
+          "label": "キーを設定"
+        },
+        "show-player-bar-control": "プレーヤーバーにコントロールを表示",
+        "up": "ピッチアップ（+1 半音）"
+      },
+      "name": "ピッチシフト",
+      "templates": {
+        "control": "ピッチ（半音）",
+        "reset": "ピッチを原曲キーにリセット"
+      }
+    },
     "playback-speed": {
       "description": "速く聴く、遅く聴く！曲のスピードをコントロールするスライダーを追加",
+      "menu": {
+        "vinyl-mode": "バイナルモード（速度と連動してピッチも変化）"
+      },
       "name": "再生速度",
       "templates": {
         "button": "速度"
@@ -786,8 +1076,8 @@
         "listenbrainz": {
           "token": "ListenBrainzユーザートークンを入力してください"
         },
-        "scrobble-alternative-artist": "代替アーティストを使用する",
         "scrobble-alternative-title": "代替タイトルを使用する",
+        "scrobble-alternative-artist": "代替アーティストを使用する",
         "scrobble-other-media": "他のメディアをScrobbleする"
       },
       "name": "スクロブラー",
@@ -823,6 +1113,78 @@
         }
       }
     },
+    "skip-ai-music": {
+      "description": "Zoundhub、カスタムブロックリスト、タイトルキーワードを使用して AI 関連のアーティストやトラックをスキップします",
+      "menu": {
+        "allowed-artists": {
+          "label": "許可するアーティスト（{{count}}）"
+        },
+        "behavior": {
+          "label": "スキップ時の動作"
+        },
+        "blocked-artists": {
+          "label": "ブロックするアーティスト（{{count}}）"
+        },
+        "blocked-songs": {
+          "label": "ブロックする曲（{{count}}）"
+        },
+        "dislike-on-skip": "スキップしたトラックを低評価にする",
+        "keywords": {
+          "label": "タイトルキーワード（{{count}}）"
+        },
+        "skip-common-keywords": "一般的な AI タイトルキーワードをスキップ",
+        "use-community-list": "Zoundhub アーティストリストを使用",
+        "zoundhub": {
+          "label": "Zoundhub",
+          "never": "なし",
+          "refresh": "リストを更新",
+          "status": "{{score}}% 以上のアーティスト {{count}} 組（更新: {{fetched}}）",
+          "threshold-value": "SubmitHub しきい値: {{score}}%"
+        }
+      },
+      "name": "AI 音楽をスキップ",
+      "prompt": {
+        "threshold": {
+          "description": "SubmitHub の AI スコアがこの値以上の Zoundhub アーティストをスキップします。",
+          "title": "SubmitHub しきい値",
+          "value": "{score}% 以上"
+        },
+        "list-editor": {
+          "add": "追加",
+          "cancel": "キャンセル",
+          "duplicate": "{name} は既にリストに含まれています",
+          "empty": "まだ何も追加されていません",
+          "remove": "削除",
+          "remove-named": "{name} を削除",
+          "save": "保存"
+        },
+        "allowed-artists": {
+          "description": "スキップリストに含まれていても、これらのアーティストは常に再生されます。",
+          "placeholder": "アーティスト名",
+          "title": "許可するアーティスト"
+        },
+        "blocked-artists": {
+          "description": "スキップしたいアーティストを追加してください。",
+          "placeholder": "アーティスト名",
+          "title": "ブロックするアーティスト"
+        },
+        "blocked-songs": {
+          "artist-placeholder": "アーティスト（任意）",
+          "description": "アーティストとタイトルを別々に入力してください。アーティストを空欄にするとタイトルのみでブロックします。",
+          "title": "ブロックする曲",
+          "title-placeholder": "タイトル"
+        },
+        "keywords": {
+          "description": "タイトルまたはアーティスト名に含まれている場合にスキップする語句を追加してください。",
+          "placeholder": "語句",
+          "title": "タイトルキーワード"
+        }
+      },
+      "renderer": {
+        "block-artist": "アーティストをブロック",
+        "block-song": "曲をブロック"
+      }
+    },
     "skip-disliked-songs": {
       "description": "低評価と表示された曲をスキップします",
       "name": "低評価曲をスキップ"
@@ -830,6 +1192,18 @@
     "skip-silences": {
       "description": "曲の無音区間を自動でスキップ",
       "name": "無音区間をスキップ"
+    },
+    "small-windows": {
+      "description": "小さいウィンドウ向けのレスポンシブレイアウトとフローティングミニプレーヤー（Glassy テーマ）。最小ウィンドウサイズを自動的に引き下げます。",
+      "name": "スモールウィンドウ（Beta）"
+    },
+    "smooth-transitions": {
+      "name": "スムーズトランジション",
+      "description": "一時停止、再開、または手動で曲を切り替える際に、急に停止するのではなく音量を滑らかにフェードします。システムの音声出力デバイス切り替え時のクリック音／途切れはブラウザーのオーディオ層より下で発生するため、ここからは滑らかにできません。",
+      "menu": {
+        "fade-on-pause": "一時停止時にフェードアウト",
+        "fade-on-skip": "手動スキップ時（次へ／前へ）にフェード"
+      }
     },
     "sponsorblock": {
       "description": "イントロ/アウトロなどの音楽以外の部分や、曲が再生されていないミュージック ビデオの部分を自動的にスキップします",
@@ -842,23 +1216,13 @@
         "not-found": "⚠️ この曲の歌詞は見つかりませんでした。"
       },
       "menu": {
-        "convert-chinese-character": {
-          "label": "中国語の文字を変換",
-          "submenu": {
-            "disabled": {
-              "label": "無効",
-              "tooltip": "中国語の文字変換を無効化"
-            },
-            "simplified-to-traditional": {
-              "label": "簡体字から繁体字",
-              "tooltip": "簡体字中国語を繁体字中国語に変換"
-            },
-            "traditional-to-simplified": {
-              "label": "繁体字から簡体字",
-              "tooltip": "繁体字中国語を簡体字中国語に変換"
-            }
-          },
-          "tooltip": "中国語の文字を繁体字または簡体字に変換"
+        "preferred-provider": {
+          "label": "優先プロバイダー",
+          "tooltip": "使用するデフォルトプロバイダを選択してください",
+          "none": {
+            "label": "なし",
+            "tooltip": "指定医療機関なし"
+          }
         },
         "default-text-string": {
           "label": "デフォルトの歌詞間の文字",
@@ -890,14 +1254,6 @@
           "label": "歌詞を完璧に同期させる",
           "tooltip": "次の行の表示をミリ秒単位で計算する（パフォーマンスに若干の影響を与える可能性があります）"
         },
-        "preferred-provider": {
-          "label": "優先プロバイダー",
-          "none": {
-            "label": "なし",
-            "tooltip": "指定医療機関なし"
-          },
-          "tooltip": "使用するデフォルトプロバイダを選択してください"
-        },
         "romanization": {
           "label": "ローマ字歌詞",
           "tooltip": "歌詞が異なる言語で書かれている場合は、ラテン語バージョンを表示するようにしてください。"
@@ -909,6 +1265,24 @@
         "show-time-codes": {
           "label": "タイムコードを表示",
           "tooltip": "歌詞の横にタイムコードを表示"
+        },
+        "convert-chinese-character": {
+          "label": "中国語の文字を変換",
+          "submenu": {
+            "disabled": {
+              "label": "無効",
+              "tooltip": "中国語の文字変換を無効化"
+            },
+            "simplified-to-traditional": {
+              "label": "簡体字から繁体字",
+              "tooltip": "簡体字中国語を繁体字中国語に変換"
+            },
+            "traditional-to-simplified": {
+              "label": "繁体字から簡体字",
+              "tooltip": "繁体字中国語を簡体字中国語に変換"
+            }
+          },
+          "tooltip": "中国語の文字を繁体字または簡体字に変換"
         }
       },
       "name": "歌詞を同期",
@@ -924,7 +1298,12 @@
     },
     "taskbar-mediacontrol": {
       "description": "Windowsタスクバーから再生をコントロール",
-      "name": "タスクバーメディアコントロール"
+      "name": "タスクバーメディアコントロール",
+      "templates": {
+        "previous": "前へ",
+        "play-pause": "再生／一時停止",
+        "next": "次へ"
+      }
     },
     "touchbar": {
       "description": "masOSユーザー向けにTouchBarウィジェットを追加",
@@ -932,7 +1311,10 @@
     },
     "transparent-player": {
       "description": "アプリウィンドウを透明にする",
+      "name": "透明プレイヤー",
       "menu": {
+        "open-settings": "不透明度スライダー…",
+        "transparent-fullscreen": "フルスクリーン時も透明を維持",
         "opacity": {
           "label": "不透明度",
           "submenu": {
@@ -946,15 +1328,27 @@
             "content": "コンテンツ",
             "fullscreen-ui": "全画面表示の UI",
             "mica": "マイカ(Mica)",
-            "none": "なし",
             "tabbed": "タブ付き",
             "under-page": "ページ下部",
             "under-window": "ウィンドウ下部",
-            "window": "ウィンドウ"
+            "window": "ウィンドウ",
+            "none": "なし"
           }
         }
       },
-      "name": "透明プレイヤー"
+      "panel": {
+        "title": "透明度設定",
+        "reset": "リセット",
+        "close": "閉じる",
+        "window-opacity": "ウィンドウ背景色の不透明度",
+        "window-opacity-hint": "デスクトップや OS のマテリアル上に重なる暗い背景ティント",
+        "shader-opacity": "シェーダーの不透明度",
+        "shader-opacity-hint": "アニメーションシェーダーと再生ページの背景の濃さ",
+        "homepage-blur-opacity": "ホーム画面のぼかし不透明度",
+        "homepage-blur-opacity-hint": "ホームと検索画面のぼかしたアルバムアート背景",
+        "transparent-fullscreen": "フルスクリーン時も透明を維持",
+        "transparent-fullscreen-hint": "オフにするとフルスクリーン時に不透明な背景に戻ります"
+      }
     },
     "tuna-obs": {
       "description": "OBSのプラグインTunaの統合",
@@ -997,6 +1391,57 @@
         "visualizer-type": "ビジュアライザーの種類"
       },
       "name": "視覚効果"
+    },
+    "better-lyrics": {
+      "name": "Better Lyrics",
+      "menu": {
+        "open-settings": "設定を開く",
+        "change-fonts": "フォントを変更...",
+        "scrolling": {
+          "label": "スクロール",
+          "smooth": {
+            "label": "スムーズスクロール",
+            "sublabel": "エンジン組み込みのスクロール（軽量で高レスポンス）",
+            "tooltip": "行の遷移を歌詞エンジン自体に任せ、スクロールスクリプトを注入しません。最も軽量でレスポンスに優れたオプションです。"
+          },
+          "super": {
+            "label": "GlassyFlow Super",
+            "sublabel": "重なり合うスプリング波、GPU 合成（デフォルト）",
+            "tooltip": "重なり合うスプリングスクロール波を解析的に重ね合わせ、各行ごとに単一の GPU 合成 WAAPI アニメーションとして処理します。新しい歌詞行は遅延・停止・不自然な加速なしに、いつでもスクロール途中で合流できます。"
+          }
+        }
+      },
+      "settings-window": {
+        "title": "Better Lyrics 設定"
+      },
+      "dialog": {
+        "scrolling-changed": {
+          "title": "スクロールモードを変更しました",
+          "message-smooth": "スクロールモードをスムーズスクロールに変更しました。変更を適用するにはアプリを再起動してください。",
+          "message-super": "スクロールモードを GlassyFlow Super に変更しました。変更を適用するにはアプリを再起動してください。"
+        },
+        "theme-changed": {
+          "title": "テーマを変更しました",
+          "message": "テーマを変更しました。新しいテーマを適用するにはアプリを再起動してください。"
+        }
+      }
+    },
+    "better-lyrics-shaders": {
+      "name": "Better Lyrics Shaders",
+      "description": "歌詞の背景にシェーダー効果を追加します",
+      "menu": {
+        "open-settings": "設定を開く"
+      }
+    },
+    "youtubediscordpresence": {
+      "name": "Discord Rich Presence (XFG16)",
+      "description": "XFG16 氏によって作成された、デフォルトの Discord Rich Presence プラグインの代替版です。動作させるには追加の設定が必要です。詳細は https://github.com/XFG16/YouTubeDiscordPresence をご覧ください。",
+      "menu": {
+        "open-settings": "設定を開く"
+      },
+      "settings-window": {
+        "title": "YouTube Discord Presence 設定"
+      }
     }
   }
 }

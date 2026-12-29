@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { app, BrowserWindow, ipcMain, type WebContents } from 'electron';
 
 import * as config from '@/config';
+import { t } from '@/i18n';
 import { isGlassyMergeTheme } from '@/plugins/better-lyrics/theme';
 import { resolveBundledExtensionDir } from '@/providers/extension-loader';
 
@@ -520,10 +521,10 @@ ${EDITOR_FONT_LINK_PLACEHOLDER}
   <div class="window-wrapper" id="wrapper">
     <div class="drag-bar">
       <div class="title-group">
-        <span class="title">Custom CSS</span>
-        <span class="badge">Glassy Merge Theme</span>
+        <span class="title">__CSS_TITLE__</span>
+        <span class="badge">__CSS_BADGE__</span>
       </div>
-      <button class="close-btn" id="closeBtn" type="button" aria-label="Close">
+      <button class="close-btn" id="closeBtn" type="button" aria-label="__CSS_CLOSE__">
         <svg viewBox="0 0 14 14"><path d="M14 1.41L12.59 0 7 5.59 1.41 0 0 1.41 5.59 7 0 12.59 1.41 14 7 8.41 12.59 14 14 12.59 8.41 7z"/></svg>
       </button>
     </div>
@@ -536,38 +537,39 @@ ${EDITOR_FONT_LINK_PLACEHOLDER}
               <input type="checkbox" id="enabledToggle" checked />
               <span class="slider"></span>
             </span>
-            <span>Enabled</span>
+            <span>__CSS_ENABLED__</span>
           </label>
           <label class="switch-label">
             <span class="switch">
               <input type="checkbox" id="liveSyncToggle" checked />
               <span class="slider"></span>
             </span>
-            <span>Live sync</span>
+            <span>__CSS_LIVE_SYNC__</span>
           </label>
         </div>
-        <span class="hint">Ctrl+S / Ctrl+Enter to apply</span>
+        <span class="hint">__CSS_HINT__</span>
       </div>
 
       <div class="editor-shell" id="editorShell">
-        <textarea id="cssInput" spellcheck="false" placeholder="/* Add custom CSS for Glassy Merge Theme here. Use !important if overriding locked rules. */"></textarea>
+        <textarea id="cssInput" spellcheck="false" placeholder="__CSS_PLACEHOLDER__"></textarea>
       </div>
 
       <div class="footer">
         <div class="meta">
           <span class="status-dot" id="statusDot"></span>
-          <span class="status-text" id="statusText">Loading…</span>
+          <span class="status-text" id="statusText">__CSS_LOADING__</span>
           <span id="counts"></span>
         </div>
         <div class="actions">
-          <button class="btn" id="clearBtn" type="button">Clear</button>
-          <button class="btn btn-primary" id="applyBtn" type="button">Apply</button>
+          <button class="btn" id="clearBtn" type="button">__CSS_CLEAR__</button>
+          <button class="btn btn-primary" id="applyBtn" type="button">__CSS_APPLY__</button>
         </div>
       </div>
     </div>
   </div>
 
 <script>
+  const I18N = /*__CSS_I18N__*/{};
   const api = window.customCssAPI;
   const wrapper = document.getElementById('wrapper');
   const enabledToggle = document.getElementById('enabledToggle');
@@ -592,7 +594,9 @@ ${EDITOR_FONT_LINK_PLACEHOLDER}
   function updateCounts() {
     const val = cssInput.value;
     const lines = val.length === 0 ? 0 : val.split('\\n').length;
-    counts.textContent = lines + ' ln · ' + val.length + ' ch';
+    counts.textContent = I18N.countsTemplate
+      .replace('__LINES__', String(lines))
+      .replace('__CHARS__', String(val.length));
   }
 
   function updateDisabledStyle() {
@@ -608,29 +612,29 @@ ${EDITOR_FONT_LINK_PLACEHOLDER}
         css: cssInput.value,
       });
       if (result && result.error) {
-        setStatus('err', 'Error: ' + result.error);
+        setStatus('err', I18N.statusError.replace('__ERROR__', result.error));
       } else if (result && result.applied) {
-        setStatus('ok', 'Applied live');
+        setStatus('ok', I18N.statusAppliedLive);
       } else if (result && result.reason === 'disabled') {
-        setStatus('warn', 'Saved (disabled)');
+        setStatus('warn', I18N.statusSavedDisabled);
       } else if (result && result.reason === 'empty') {
-        setStatus('', 'Empty — no custom CSS active');
+        setStatus('', I18N.statusEmpty);
       } else if (result && result.reason === 'theme') {
-        setStatus('warn', 'Saved (inactive on Better Lyrics Theme)');
+        setStatus('warn', I18N.statusSavedTheme);
       } else {
-        setStatus('ok', 'Saved');
+        setStatus('ok', I18N.statusSaved);
       }
     } catch (err) {
-      setStatus('err', 'Save failed');
+      setStatus('err', I18N.statusSaveFailed);
     }
   }
 
   function scheduleLiveSave() {
     if (!liveSyncToggle.checked) {
-      setStatus('warn', 'Unsaved changes');
+      setStatus('warn', I18N.statusUnsaved);
       return;
     }
-    setStatus('', 'Syncing…');
+    setStatus('', I18N.statusSyncing);
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(pushSave, 250);
   }
@@ -638,7 +642,7 @@ ${EDITOR_FONT_LINK_PLACEHOLDER}
   function resetClearButton() {
     clearTimeout(clearConfirmTimer);
     clearConfirmTimer = null;
-    clearBtn.textContent = 'Clear';
+    clearBtn.textContent = I18N.clear;
     clearBtn.classList.remove('btn-danger');
   }
 
@@ -687,7 +691,7 @@ ${EDITOR_FONT_LINK_PLACEHOLDER}
   clearBtn.addEventListener('click', () => {
     if (!cssInput.value) return;
     if (!clearConfirmTimer) {
-      clearBtn.textContent = 'Confirm clear?';
+      clearBtn.textContent = I18N.confirmClear;
       clearBtn.classList.add('btn-danger');
       clearConfirmTimer = setTimeout(resetClearButton, 3000);
       return;
@@ -722,15 +726,15 @@ ${EDITOR_FONT_LINK_PLACEHOLDER}
       updateDisabledStyle();
       updateCounts();
       if (!enabledToggle.checked) {
-        setStatus('warn', 'Disabled');
+        setStatus('warn', I18N.statusDisabled);
       } else if (!cssInput.value.trim()) {
-        setStatus('', 'Empty — no custom CSS active');
+        setStatus('', I18N.statusEmpty);
       } else {
-        setStatus('ok', 'Synced');
+        setStatus('ok', I18N.statusSynced);
       }
       cssInput.focus();
     } catch {
-      setStatus('err', 'Failed to load');
+      setStatus('err', I18N.statusLoadFailed);
     }
   })();
 </script>
@@ -754,10 +758,54 @@ export const openCustomCssWindow = (parentWin: BrowserWindow): void => {
   const fontsLink = fs.existsSync(fontsCssPath)
     ? `<link rel="stylesheet" href="${pathToFileURL(fontsCssPath).href}" />`
     : '';
+  const escapeHtml = (value: string): string =>
+    value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  const cssI18n = {
+    clear: t('main.custom-css.clear'),
+    confirmClear: t('main.custom-css.confirm-clear'),
+    countsTemplate: t('main.custom-css.counts', {
+      lines: '__LINES__',
+      chars: '__CHARS__',
+    }),
+    statusError: t('main.custom-css.status.error', { error: '__ERROR__' }),
+    statusAppliedLive: t('main.custom-css.status.applied-live'),
+    statusSavedDisabled: t('main.custom-css.status.saved-disabled'),
+    statusEmpty: t('main.custom-css.status.empty'),
+    statusSavedTheme: t('main.custom-css.status.saved-theme'),
+    statusSaved: t('main.custom-css.status.saved'),
+    statusSaveFailed: t('main.custom-css.status.save-failed'),
+    statusUnsaved: t('main.custom-css.status.unsaved'),
+    statusSyncing: t('main.custom-css.status.syncing'),
+    statusDisabled: t('main.custom-css.status.disabled'),
+    statusSynced: t('main.custom-css.status.synced'),
+    statusLoadFailed: t('main.custom-css.status.load-failed'),
+  };
   fs.writeFileSync(preloadPath, PRELOAD_CODE, 'utf8');
   fs.writeFileSync(
     htmlPath,
-    EDITOR_HTML.replace(EDITOR_FONT_LINK_PLACEHOLDER, fontsLink),
+    EDITOR_HTML.replace(EDITOR_FONT_LINK_PLACEHOLDER, fontsLink)
+      .replace('__CSS_TITLE__', () => escapeHtml(t('main.custom-css.title')))
+      .replace('__CSS_BADGE__', () => escapeHtml(t('main.custom-css.badge')))
+      .replace('__CSS_CLOSE__', () => escapeHtml(t('main.custom-css.close')))
+      .replace('__CSS_ENABLED__', () => escapeHtml(t('main.custom-css.enabled')))
+      .replace('__CSS_LIVE_SYNC__', () =>
+        escapeHtml(t('main.custom-css.live-sync')),
+      )
+      .replace('__CSS_HINT__', () => escapeHtml(t('main.custom-css.hint')))
+      .replace('__CSS_PLACEHOLDER__', () =>
+        escapeHtml(t('main.custom-css.placeholder')),
+      )
+      .replace('__CSS_LOADING__', () => escapeHtml(t('main.custom-css.loading')))
+      .replace('__CSS_CLEAR__', () => escapeHtml(t('main.custom-css.clear')))
+      .replace('__CSS_APPLY__', () => escapeHtml(t('main.custom-css.apply')))
+      .replace('/*__CSS_I18N__*/{}', () =>
+        JSON.stringify(cssI18n).replace(/</g, '\\u003c'),
+      ),
     'utf8',
   );
 
@@ -768,7 +816,7 @@ export const openCustomCssWindow = (parentWin: BrowserWindow): void => {
     minWidth: 460,
     minHeight: 400,
     resizable: true,
-    title: 'Custom CSS',
+    title: t('main.custom-css.title'),
     minimizable: false,
     maximizable: false,
     autoHideMenuBar: true,

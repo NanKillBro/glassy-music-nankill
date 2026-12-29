@@ -48,6 +48,64 @@
         "message": "隱藏選單列已經啟用",
         "title": "隱藏選單列已啟用"
       },
+      "disable-min-size": {
+        "buttons": {
+          "cancel": "取消",
+          "turn-off": "關閉"
+        },
+        "message": "停用此選項後可自由調整視窗大小，但若視窗過小可能導致版面跑版，且可能需要重新啟動應用程式才能修復。請僅在了解風險的情況下關閉此選項。",
+        "title": "停用最小視窗大小限制"
+      },
+      "fullscreen-window": {
+        "load-failed-message": "無法載入 Better Lyrics 全螢幕頁面。",
+        "load-failed-title": "全螢幕視窗載入失敗",
+        "unavailable-message": "Better Lyrics 尚未載入。請先啟用後再試一次。",
+        "unavailable-title": "無法使用全螢幕視窗",
+        "window-title": "全螢幕現正播放"
+      },
+      "linux-webgpu": {
+        "buttons": {
+          "cancel": "取消",
+          "enable-and-restart": "啟用並重新啟動",
+          "enable-later": "啟用（稍後重新啟動）",
+          "restart-later": "稍後重新啟動",
+          "restart-now": "立即重新啟動"
+        },
+        "disabled-message": "已停用實驗性 Linux WebGPU。請重新啟動應用程式以套用變更。",
+        "restart-title": "需要重新啟動"
+      },
+      "linux-webgpu-confirm": {
+        "buttons": {
+          "keep": "保持啟用",
+          "revert": "還原並重新啟動"
+        },
+        "detail": "偵測到的 WebGPU 介面卡：{{adapter}}（自我測試已通過）。\n\n如果視窗顯示異常或全黑，請等待 {{seconds}} 秒，應用程式將自動還原並重新啟動。",
+        "message": "要保持啟用實驗性 Linux WebGPU 嗎？",
+        "title": "確認 Linux WebGPU"
+      },
+      "linux-webgpu-enable": {
+        "detail-gpu": "偵測到的 GPU：{{gpu}}",
+        "detail-safety": "使用 Chromium 的 GL-Vulkan WebGPU 互通功能（--ignore-gpu-blocklist），同時維持 WebGL2／著色器使用 OpenGL ES。若發生當機、像素自我測試失敗，或下次啟動後 15 秒內未確認，系統將自動還原。緊急停用方式：啟動時加上 --disable-webgpu 或設定 GLASSY_DISABLE_WEBGPU=1。",
+        "ha-disabled": "目前硬體加速已停用。請先重新啟用硬體加速並重新啟動，再啟用 Linux WebGPU。",
+        "message": "要在 Linux 上啟用實驗性硬體 WebGPU 嗎？",
+        "software-renderer": "偵測到目前使用軟體渲染，因此此工作階段無法使用硬體 WebGPU。",
+        "title": "啟用 Linux WebGPU（實驗性）",
+        "unknown-gpu": "未知的 GPU",
+        "warn-no-icd": "警告：在 /usr/share/vulkan/icd.d 或 /etc/vulkan/icd.d 中找不到 Vulkan ICD 檔案。WebGPU 可能會初始化失敗並自動還原。",
+        "warn-no-mesa-layer": "警告：偵測到多個 GPU，但找不到 Mesa 的 VkLayer_MESA_device_select 圖層。如果 WebGPU 選錯 GPU，自我測試將會自動還原。"
+      },
+      "linux-webgpu-failed": {
+        "detail": "原因：{{reason}}\n\n此設定已自動關閉。請重新啟動以恢復一般啟動旗標。",
+        "message": "實驗性 Linux WebGPU 自我測試失敗，已自動停用。",
+        "title": "已停用 Linux WebGPU"
+      },
+      "linux-webgpu-reverted": {
+        "detail-crash": "上次在啟用實驗性 Linux WebGPU 的情況下未能正常完成啟動，因此已自動關閉此設定。",
+        "detail-gpu-crash": "在啟用實驗性 Linux WebGPU 的情況下 GPU 處理程序反覆當機，因此已自動關閉此設定。",
+        "detail-unconfirmed": "上次啟動時未在 15 秒內確認實驗性 Linux WebGPU，因此已自動關閉此設定。",
+        "message": "實驗性 Linux WebGPU 已自動停用。",
+        "title": "已還原 Linux WebGPU"
+      },
       "need-to-restart": {
         "buttons": {
           "later": "稍後",
@@ -56,6 +114,26 @@
         "detail": "外掛 \"{{pluginName}}\" 需重啟應用後才會生效",
         "message": "\"{{pluginName}}\" 需要重啟應用",
         "title": "需要重新啟動應用程式"
+      },
+      "restart-required": {
+        "buttons": {
+          "later": "稍後",
+          "restart-now": "立即重新啟動"
+        },
+        "message": "此設定需要重新啟動才會生效。",
+        "title": "需要重新啟動"
+      },
+      "waapi-polyfill-warning": {
+        "buttons": {
+          "allow-and-switch": "允許並切換至平滑捲動",
+          "allow-anyway": "仍然允許",
+          "keep-blocked": "保持封鎖"
+        },
+        "detail-smooth": "平滑捲動可與此 polyfill 並存，但原生 WAAPI 效能更佳。",
+        "detail-super": "請保持封鎖，或允許它並切換至平滑捲動。",
+        "message-smooth": "YouTube Music 的 WAAPI polyfill 是一個相容性墊片，會在 Chromium 上增加主執行緒負荷。建議將其封鎖。",
+        "message-super": "GlassyFlow Super 需要原生的 Web Animations API。YouTube Music 的 polyfill 會取代 document.timeline 並導致 Super 捲動失效，同時增加主執行緒負荷。",
+        "title": "允許 WAAPI polyfill？"
       },
       "unresponsive": {
         "buttons": {
@@ -71,7 +149,8 @@
         "buttons": {
           "disable": "停用新版本通知",
           "download": "前往下載",
-          "ok": "忽略"
+          "ok": "忽略",
+          "whats-new": "更新內容"
         },
         "detail": "新版本已經推出，前往下載 {{downloadLink}}",
         "message": "有新版本可用",
@@ -97,7 +176,19 @@
             "label": "進階選項",
             "submenu": {
               "auto-reset-app-cache": "啟動時清除應用程式快取",
+              "background-throttling-warning": {
+                "title": "啟用背景節流",
+                "message": "交叉淡入淡出類型 1（影子音訊）使用 JS 計時器控制音量漸變，而 Chromium 會在視窗隱藏或被遮蔽時對其進行節流。啟用背景節流後，類型 1 的交叉淡入淡出可能會卡頓或完全不觸發。類型 2（無縫播放）不受影響。",
+                "cancel": "取消",
+                "enable-anyway": "仍然啟用"
+              },
+              "disable-background-throttling": "停用背景節流",
               "disable-hardware-acceleration": "關閉硬體加速",
+              "disable-min-size": "停用最小視窗大小限制",
+              "disable-splash": "停用啟動畫面",
+              "disable-waapi-polyfill": "封鎖 YouTube Music WAAPI polyfill",
+              "enable-linux-webgpu": "啟用 WebGPU（實驗性）",
+              "handle-external-links": "開啟外部音樂連結",
               "edit-config-json": "編輯 config.json",
               "override-user-agent": "覆寫使用者代理",
               "restart-on-config-changes": "設定變更時自動重啟應用程式",
@@ -147,9 +238,23 @@
               "play-pause-on-click": "點選時播放／暫停"
             }
           },
+          "artwork-resolution": {
+            "label": "外部封面解析度",
+            "low": "低（480p）",
+            "medium": "中（544p，預設）",
+            "high": "高（1024p）",
+            "hint": "用於系統媒體控制、Discord 與通知 — 不影響應用程式內播放器。"
+          },
           "visual-tweaks": {
             "label": "介面設定",
             "submenu": {
+              "like-buttons": {
+                "default": "預設",
+                "force-show": "強制顯示",
+                "hide": "隱藏",
+                "swap": "交換讚及倒讚的按鈕位置",
+                "label": "按讚按鈕"
+              },
               "custom-window-title": {
                 "label": "自訂窗口標題",
                 "prompt": {
@@ -157,14 +262,9 @@
                   "placeholder": "範例: {{applicationName}}"
                 }
               },
-              "like-buttons": {
-                "default": "預設",
-                "force-show": "強制顯示",
-                "hide": "隱藏",
-                "label": "按讚按鈕",
-                "swap": "交換讚及倒讚的按鈕位置"
-              },
               "remove-upgrade-button": "移除升級按鈕",
+              "hide-comments-button": "停用留言按鈕",
+              "custom-css": "自訂 CSS...",
               "theme": {
                 "dialog": {
                   "button": {
@@ -197,7 +297,20 @@
           "reset-zoom": "重設大小",
           "toggle-fullscreen": "切換全螢幕",
           "zoom-in": "放大",
-          "zoom-out": "縮小"
+          "zoom-out": "縮小",
+          "fullscreen-mode": {
+            "label": "全螢幕模式",
+            "submenu": {
+              "os-fullscreen": "系統全螢幕",
+              "windowed-fullscreen": "視窗化全螢幕",
+              "toggle-lyrics-window": "切換獨立歌詞視窗",
+              "always-on-top": "歌詞視窗永遠置頂",
+              "remember-bounds": "記住歌詞視窗的大小與位置",
+              "show-timeline": "在歌詞視窗顯示播放時間軸",
+              "duplicate-lyrics-notice": "歌詞同時於兩個視窗算繪時顯示警告"
+            }
+          },
+          "resync-lyrics": "重新同步歌詞"
         }
       }
     },
@@ -212,6 +325,96 @@
         "default": "{{applicationName}}",
         "with-song-info": "{{applicationName}}: {{artist}} - {{title}}"
       }
+    },
+    "about": {
+      "title": "關於 Glassy Music",
+      "close": "關閉",
+      "developed-by": "開發者",
+      "whats-new": "更新內容",
+      "version": "版本 {{version}}",
+      "based-on": "基於",
+      "by": "由",
+      "source-code": "原始碼位置"
+    },
+    "custom-css": {
+      "title": "自訂 CSS",
+      "badge": "Glassy Merge Theme",
+      "close": "關閉",
+      "enabled": "已啟用",
+      "live-sync": "即時同步",
+      "hint": "Ctrl+S / Ctrl+Enter 套用",
+      "placeholder": "/* 在此新增適用於 Glassy Merge Theme 的自訂 CSS。若要覆寫鎖定的規則，請使用 !important。 */",
+      "loading": "載入中…",
+      "clear": "清除",
+      "confirm-clear": "確定要清除嗎？",
+      "apply": "套用",
+      "counts": "{{lines}} 行 · {{chars}} 字元",
+      "status": {
+        "error": "錯誤：{{error}}",
+        "applied-live": "已即時套用",
+        "saved-disabled": "已儲存（已停用）",
+        "empty": "空白 — 目前無生效的自訂 CSS",
+        "saved-theme": "已儲存（在 Better Lyrics Theme 中未啟用）",
+        "saved": "已儲存",
+        "save-failed": "儲存失敗",
+        "unsaved": "有未儲存的變更",
+        "syncing": "同步中…",
+        "disabled": "已停用",
+        "synced": "已同步",
+        "load-failed": "載入失敗"
+      }
+    },
+    "font-settings": {
+      "title": "字型設定",
+      "subtitle": "自訂 YouTube Music 介面與歌詞的字型",
+      "close": "關閉",
+      "save": "儲存並套用",
+      "help": {
+        "summary": "使用說明 — 點擊展開",
+        "family-label": "字型家族：",
+        "family-desc": "輸入您電腦上已安裝的字型名稱。",
+        "common": "常用：",
+        "fallback": "如果找不到指定字型，瀏覽器將使用備用字型。",
+        "size-label": "字型大小：",
+        "size-desc": "僅輸入數字。<code>px</code> = 固定大小，<code>rem</code> = 相對大小。",
+        "weight-label": "字重：",
+        "weight-desc": "100（細體）→ 900（特粗體）。常用：400（標準）、700（粗體）。",
+        "note": "注意：僅支援 Merge Theme。"
+      },
+      "sections": {
+        "youtube-ui": "YouTube Music 介面與歌曲資訊",
+        "lyrics": "歌詞（Better Lyrics）"
+      },
+      "fields": {
+        "family": "字型家族",
+        "google-font": "從 Google Fonts 載入",
+        "google-font-tooltip": "輸入 fonts.google.com 上的確切字型名稱，我們將自動為您下載！",
+        "size": "大小",
+        "size-tooltip": "此大小僅套用於歌曲資訊文字（歌名與演出者），以保留 YouTube Music 預設的視覺層次。",
+        "weight": "字重"
+      },
+      "weights": {
+        "light": "細體",
+        "regular": "標準",
+        "medium": "適中",
+        "semi": "半粗",
+        "bold": "粗體",
+        "extra": "特粗"
+      },
+      "status": {
+        "checking": "檢查中...",
+        "found": "✓ 已找到",
+        "not-found": "找不到",
+        "offline": "離線"
+      },
+      "toast": {
+        "invalid": "⚠️ 數值無效 — 請檢查標示的欄位",
+        "saved": "✅ 已儲存！可能會出現部分顯示問題，建議重新啟動應用程式以獲得最佳效果。"
+      }
+    },
+    "fullscreen-lyrics-notice": {
+      "message": "歌詞目前同時在此處與獨立歌詞視窗中進行動畫播放，因此這首歌正在算繪兩次。",
+      "dismiss": "關閉"
     }
   },
   "plugins": {
@@ -221,7 +424,13 @@
     },
     "album-actions": {
       "description": "新增支援對整個播放清單或專輯\"喜歡／不喜歡\"\"取消喜歡／取消不喜歡\"的按鈕",
-      "name": "進階專輯操作"
+      "name": "進階專輯操作",
+      "templates": {
+        "like-all": "全部喜歡",
+        "unlike-all": "取消全部喜歡",
+        "dislike-all": "全部不喜歡",
+        "undislike-all": "取消全部不喜歡"
+      }
     },
     "album-color-theme": {
       "description": "根據專輯封面色調更改應用程式主題顏色",
@@ -315,24 +524,24 @@
         "hostname": {
           "label": "主機名稱"
         },
+        "port": {
+          "label": "連接埠"
+        },
         "https": {
           "label": "HTTPS & 憑證",
           "submenu": {
-            "cert": {
-              "dialogTitle": "選擇憑證檔案",
-              "label": "憑證檔案（.crt/.pem）"
-            },
             "enable-https": {
               "label": "啟用 HTTPS"
             },
+            "cert": {
+              "label": "憑證檔案（.crt/.pem）",
+              "dialogTitle": "選擇憑證檔案"
+            },
             "key": {
-              "dialogTitle": "選擇私人金鑰檔案",
-              "label": "私人金鑰檔案（.key/.pem）"
+              "label": "私人金鑰檔案（.key/.pem）",
+              "dialogTitle": "選擇私人金鑰檔案"
             }
           }
-        },
-        "port": {
-          "label": "連接埠"
         }
       },
       "name": "API 伺服器 [Beta]",
@@ -366,12 +575,12 @@
       "name": "Proxy 連線驗證",
       "prompt": {
         "hostname": {
-          "label": "本地 Proxy 伺服器主機名稱（需要重啟應用）：",
-          "title": "Proxy 主機名稱"
+          "title": "Proxy 主機名稱",
+          "label": "本地 Proxy 伺服器主機名稱（需要重啟應用）："
         },
         "port": {
-          "label": "本地 Proxy 伺服器連接埠 (需要重啟應用程式):",
-          "title": "Proxy 連接埠"
+          "title": "Proxy 連接埠",
+          "label": "本地 Proxy 伺服器連接埠 (需要重啟應用程式):"
         }
       }
     },
@@ -408,14 +617,14 @@
     },
     "clock": {
       "description": "新增時鐘至應用程式上方",
+      "name": "時鐘",
       "menu": {
         "format": {
-          "24-hour-format": "24 小時制",
+          "label": "時間格式",
           "display-seconds": "顯示秒數",
-          "label": "時間格式"
+          "24-hour-format": "24 小時制"
         }
-      },
-      "name": "時鐘"
+      }
     },
     "compact-sidebar": {
       "description": "永遠讓側邊欄保持收合狀態",
@@ -424,7 +633,8 @@
     "crossfade": {
       "description": "在歌曲之間使用交叉淡化",
       "menu": {
-        "advanced": "進階"
+        "advanced": "進階",
+        "use-po-token": "使用 PoToken（若交叉淡入淡出運作不順）"
       },
       "name": "交叉淡化 [Beta]",
       "prompt": {
@@ -437,9 +647,24 @@
               "linear": "線性",
               "logarithmic": "對數"
             },
-            "seconds-before-end": "交叉淡化持續時間 (秒)"
+            "seconds-before-end": "交叉淡化持續時間 (秒)",
+            "type": {
+              "1": "類型 1 — 影子音訊（舊版）",
+              "2": "類型 2 — 無縫播放（預先載入下一首）",
+              "label": "交叉淡入淡出類型"
+            }
           },
           "title": "交叉淡化選項"
+        },
+        "throttle-warning": {
+          "title": "背景節流已啟用",
+          "message": "交叉淡入淡出類型 1 使用 JS 計時器進行漸變，而 Chromium 會在視窗隱藏或被遮蔽時對其節流，導致漸變可能卡頓或無法觸發。請停用背景節流（選項 > 進階選項），或改用類型 2；類型 2 依據音訊時鐘排程，不受影響。",
+          "buttons": {
+            "cancel": "取消",
+            "disable-throttling": "停用節流並使用類型 1",
+            "switch-to-type-2": "切換至類型 2",
+            "use-anyway": "仍然使用類型 1"
+          }
         }
       }
     },
@@ -497,6 +722,10 @@
         }
       }
     },
+    "dismiss-multidevice-popup": {
+      "description": "自動關閉多裝置彈出視窗",
+      "name": "關閉多裝置彈出視窗"
+    },
     "do-not-track": {
       "description": "啟動時阻擋所有追蹤",
       "menu": {
@@ -545,6 +774,12 @@
           "trying-to-get-playlist-id": "正在嘗試取得播放清單 ID：{{playlistId}}",
           "video-id-not-found": "未能找到該影片",
           "writing-id3": "正在寫入 ID3 標籤…"
+        },
+        "notification": {
+          "done": {
+            "body": "{{name}}\n{{format}}",
+            "title": "下載完成"
+          }
         }
       },
       "description": "開啟應用程式內下載 MP3／原始音檔功能",
@@ -565,6 +800,7 @@
             "seconds": "秒數"
           }
         },
+        "download-now-playing": "下載現正播放曲目（原始音質）",
         "download-playlist": "下載播放清單",
         "presets": "預設格式",
         "skip-existing": "跳過已存在的檔案"
@@ -580,14 +816,36 @@
     "equalizer": {
       "description": "為播放器加入等化器",
       "menu": {
+        "auto-preamp": "自動前級放大（防止削波失真）",
+        "open": "開啟等化器",
         "presets": {
           "label": "預設格式",
           "list": {
-            "bass-booster": "低音增強器"
+            "acoustic": "原聲",
+            "bass-booster": "低音增強器",
+            "bass-reducer": "低音衰減",
+            "electronic": "電子音樂",
+            "flat": "平坦",
+            "pop": "流行",
+            "rock": "搖滾",
+            "treble-booster": "高音增強",
+            "vocal": "人聲"
           }
-        }
+        },
+        "show-player-bar-control": "在播放列顯示按鈕"
       },
-      "name": "等化器"
+      "name": "等化器",
+      "ui": {
+        "auto-preamp": "自動前級放大",
+        "auto-preamp-tooltip": "增強頻段時自動降低增益，以防止破音失真",
+        "bypass": "旁通",
+        "close": "關閉等化器",
+        "custom": "自訂",
+        "preamp-off": "關閉前級放大",
+        "preamp-value": "前級放大 {{value}} dB",
+        "reset": "重設",
+        "reset-band": "將頻段重設為 0 dB"
+      }
     },
     "exponential-volume": {
       "description": "使音量滑桿指數化，以便更容易選擇較低的音量。",
@@ -696,6 +954,15 @@
     },
     "performance-improvement": {
       "description": "使用實驗性的腳本以優化效能",
+      "menu": {
+        "content-visibility-list-items": "略過畫面外播放清單版面計算（content-visibility）",
+        "defer-offscreen-redux": "延後畫面外的 Redux store 更新",
+        "remove-touch-overlay-will-change": "移除按鈕疊加層的 will-change",
+        "rewrite-expensive-has-selectors": "改寫高耗能的 YTM :has() 選擇器",
+        "rm3": "回收已卸載的 Polymer 元件（RM3）",
+        "skip-list-item-padding-reflow": "略過播放清單選單內距重新排版",
+        "skip-visibility-logging": "略過曝光可見性觀察器"
+      },
       "name": "效能優化 [Beta]"
     },
     "picture-in-picture": {
@@ -721,8 +988,31 @@
         "button": "子母畫面"
       }
     },
+    "pitch-shift": {
+      "description": "在不改變播放速度的情況下變更歌曲音調。可上下移調最多 12 個半音，使用 [ 與 ] 鍵調整、\\ 鍵重設。會增加約 60 ms 的音訊延遲，可能會使歌詞稍微不同步",
+      "menu": {
+        "down": "降調（−1 半音）",
+        "original-key": "原調",
+        "phase-locking": "高品質相位鎖定",
+        "reset": "重設為原調",
+        "semitones": "{{value}} 半音",
+        "set": {
+          "label": "設定音調"
+        },
+        "show-player-bar-control": "在播放列顯示控制項",
+        "up": "升調（+1 半音）"
+      },
+      "name": "移調",
+      "templates": {
+        "control": "音調（半音）",
+        "reset": "重設音調至原調"
+      }
+    },
     "playback-speed": {
       "description": "傷心的人別聽慢歌，新增一個滑桿控制歌曲速度",
+      "menu": {
+        "vinyl-mode": "黑膠模式（速度同時改變音調）"
+      },
       "name": "控制歌曲速度",
       "templates": {
         "button": "速度"
@@ -786,8 +1076,8 @@
         "listenbrainz": {
           "token": "輸入 ListenBrainz 使用者憑證"
         },
-        "scrobble-alternative-artist": "使用替代的藝人",
         "scrobble-alternative-title": "使用替代歌曲標題",
+        "scrobble-alternative-artist": "使用替代的藝人",
         "scrobble-other-media": "紀錄其他媒體檔案"
       },
       "name": "Scrobbler",
@@ -823,6 +1113,78 @@
         }
       }
     },
+    "skip-ai-music": {
+      "description": "使用 Zoundhub、自訂封鎖清單與標題關鍵字略過 AI 相關的演出者與曲目",
+      "menu": {
+        "allowed-artists": {
+          "label": "允許的演出者（{{count}}）"
+        },
+        "behavior": {
+          "label": "略過時"
+        },
+        "blocked-artists": {
+          "label": "封鎖的演出者（{{count}}）"
+        },
+        "blocked-songs": {
+          "label": "封鎖的歌曲（{{count}}）"
+        },
+        "dislike-on-skip": "對略過的曲目按不喜歡",
+        "keywords": {
+          "label": "標題關鍵字（{{count}}）"
+        },
+        "skip-common-keywords": "略過常見 AI 標題關鍵字",
+        "use-community-list": "使用 Zoundhub 演出者清單",
+        "zoundhub": {
+          "label": "Zoundhub",
+          "never": "從未",
+          "refresh": "重新整理清單",
+          "status": "{{count}} 位演出者，分數 ≥ {{score}}%（更新於 {{fetched}}）",
+          "threshold-value": "SubmitHub 門檻：{{score}}%"
+        }
+      },
+      "name": "略過 AI 音樂",
+      "prompt": {
+        "threshold": {
+          "description": "略過 SubmitHub AI 分數達到或超過此數值的 Zoundhub 演出者。",
+          "title": "SubmitHub 門檻",
+          "value": "{score}% 以上"
+        },
+        "list-editor": {
+          "add": "新增",
+          "cancel": "取消",
+          "duplicate": "{name} 已在清單中",
+          "empty": "尚未新增任何項目",
+          "remove": "移除",
+          "remove-named": "移除 {name}",
+          "save": "儲存"
+        },
+        "allowed-artists": {
+          "description": "即使在略過清單中，仍會照常播放這些演出者。",
+          "placeholder": "演出者名稱",
+          "title": "允許的演出者"
+        },
+        "blocked-artists": {
+          "description": "新增您想略過的每位演出者。",
+          "placeholder": "演出者名稱",
+          "title": "封鎖的演出者"
+        },
+        "blocked-songs": {
+          "artist-placeholder": "演出者（選填）",
+          "description": "分別輸入演出者與歌名。將演出者留空則僅依歌名封鎖。",
+          "title": "封鎖的歌曲",
+          "title-placeholder": "歌名"
+        },
+        "keywords": {
+          "description": "新增關鍵詞，當它出現在標題或演出者名稱中時即略過。",
+          "placeholder": "關鍵詞",
+          "title": "標題關鍵字"
+        }
+      },
+      "renderer": {
+        "block-artist": "封鎖演出者",
+        "block-song": "封鎖歌曲"
+      }
+    },
     "skip-disliked-songs": {
       "description": "自動跳過不喜歡的歌曲",
       "name": "自動跳過不喜歡的歌曲"
@@ -830,6 +1192,18 @@
     "skip-silences": {
       "description": "自動跳過音樂無聲片段",
       "name": "自動跳過無聲片段"
+    },
+    "small-windows": {
+      "description": "適用於小型視窗的響應式版面與浮動迷你播放器（Glassy 主題）。會自動降低最小視窗大小限制。",
+      "name": "小型視窗（Beta）"
+    },
+    "smooth-transitions": {
+      "name": "平滑轉場",
+      "description": "在暫停、繼續播放或手動切換歌曲時平滑淡入淡出音量，而非突然停止。不包含切換系統音訊輸出裝置時的爆音／斷音——該情況發生在瀏覽器音訊層之下，無法在此處平滑處理。",
+      "menu": {
+        "fade-on-pause": "暫停時淡出",
+        "fade-on-skip": "手動切歌（上一首／下一首）時淡變"
+      }
     },
     "sponsorblock": {
       "description": "自動跳過贊助片段",
@@ -842,23 +1216,13 @@
         "not-found": "⚠️未找到該首歌曲的歌詞。"
       },
       "menu": {
-        "convert-chinese-character": {
-          "label": "繁簡轉換",
-          "submenu": {
-            "disabled": {
-              "label": "已停用",
-              "tooltip": "停用繁簡轉換"
-            },
-            "simplified-to-traditional": {
-              "label": "簡體轉繁體",
-              "tooltip": "轉換簡體中文至繁體中文"
-            },
-            "traditional-to-simplified": {
-              "label": "繁體轉簡體",
-              "tooltip": "轉換繁體中文至簡體中文"
-            }
-          },
-          "tooltip": "轉換中文字符至繁體或簡體"
+        "preferred-provider": {
+          "label": "偏好提供者",
+          "tooltip": "選擇預設的歌詞提供者",
+          "none": {
+            "label": "無",
+            "tooltip": "沒有偏好的提供者"
+          }
         },
         "default-text-string": {
           "label": "預設歌詞中間隔的符號",
@@ -890,14 +1254,6 @@
           "label": "使歌詞完美同步",
           "tooltip": "更精確的計算下一行歌詞的顯示 (將會降低些許效能)"
         },
-        "preferred-provider": {
-          "label": "偏好提供者",
-          "none": {
-            "label": "無",
-            "tooltip": "沒有偏好的提供者"
-          },
-          "tooltip": "選擇預設的歌詞提供者"
-        },
         "romanization": {
           "label": "羅馬拼音化歌詞",
           "tooltip": "如果歌詞使用不同語言，嘗試使用拉丁文顯示。"
@@ -909,6 +1265,24 @@
         "show-time-codes": {
           "label": "顯示時間線",
           "tooltip": "在歌詞旁顯示時間線"
+        },
+        "convert-chinese-character": {
+          "label": "繁簡轉換",
+          "submenu": {
+            "disabled": {
+              "label": "已停用",
+              "tooltip": "停用繁簡轉換"
+            },
+            "simplified-to-traditional": {
+              "label": "簡體轉繁體",
+              "tooltip": "轉換簡體中文至繁體中文"
+            },
+            "traditional-to-simplified": {
+              "label": "繁體轉簡體",
+              "tooltip": "轉換繁體中文至簡體中文"
+            }
+          },
+          "tooltip": "轉換中文字符至繁體或簡體"
         }
       },
       "name": "歌詞同步",
@@ -924,7 +1298,12 @@
     },
     "taskbar-mediacontrol": {
       "description": "允許工作列應用程式預覽介面顯示媒體控制相關按鈕",
-      "name": "工作列媒體控制"
+      "name": "工作列媒體控制",
+      "templates": {
+        "previous": "上一首",
+        "play-pause": "播放／暫停",
+        "next": "下一首"
+      }
     },
     "touchbar": {
       "description": "為 macOS 使用者新增觸控列支援",
@@ -932,7 +1311,10 @@
     },
     "transparent-player": {
       "description": "讓視窗背景變為透明糢糊",
+      "name": "透明糢糊效果",
       "menu": {
+        "open-settings": "不透明度滑桿…",
+        "transparent-fullscreen": "全螢幕時保持透明",
         "opacity": {
           "label": "不透明度",
           "submenu": {
@@ -946,15 +1328,27 @@
             "content": "內容",
             "fullscreen-ui": "全螢幕界面",
             "mica": "雲母(Mica)",
-            "none": "無",
             "tabbed": "分頁式(Tabbed)",
             "under-page": "在頁面底下",
             "under-window": "在視窗底下",
-            "window": "視窗"
+            "window": "視窗",
+            "none": "無"
           }
         }
       },
-      "name": "透明糢糊效果"
+      "panel": {
+        "title": "透明度設定",
+        "reset": "重設",
+        "close": "關閉",
+        "window-opacity": "視窗底色不透明度",
+        "window-opacity-hint": "覆蓋在桌面或系統材質上的深色背景色調",
+        "shader-opacity": "著色器不透明度",
+        "shader-opacity-hint": "動態著色器與播放頁面的背景強度",
+        "homepage-blur-opacity": "首頁模糊不透明度",
+        "homepage-blur-opacity-hint": "首頁與搜尋頁面的模糊專輯封面背景",
+        "transparent-fullscreen": "全螢幕時保持透明",
+        "transparent-fullscreen-hint": "關閉後將在全螢幕時恢復不透明背景"
+      }
     },
     "tuna-obs": {
       "description": "與 OBS 的 Tuna 外掛連線",
@@ -997,6 +1391,57 @@
         "visualizer-type": "視覺化效果樣式"
       },
       "name": "視覺化效果"
+    },
+    "better-lyrics": {
+      "name": "Better Lyrics",
+      "menu": {
+        "open-settings": "開啟設定",
+        "change-fonts": "變更字型...",
+        "scrolling": {
+          "label": "捲動",
+          "smooth": {
+            "label": "平滑捲動",
+            "sublabel": "引擎內建捲動（輕量且反應靈敏）",
+            "tooltip": "將歌詞行切換交給歌詞引擎本身處理，不注入任何捲動指令碼。這是最輕量且反應最靈敏的選項。"
+          },
+          "super": {
+            "label": "GlassyFlow Super",
+            "sublabel": "重疊彈簧波形、GPU 合成（預設）",
+            "tooltip": "將重疊的彈簧捲動波形解析疊加為每一行單一的 GPU 合成 WAAPI 動畫。新的歌詞行可隨時在捲動途中加入，無需延遲、凍結或人為加速。"
+          }
+        }
+      },
+      "settings-window": {
+        "title": "Better Lyrics 設定"
+      },
+      "dialog": {
+        "scrolling-changed": {
+          "title": "捲動模式已變更",
+          "message-smooth": "捲動模式已變更為平滑捲動。應用程式需要重新啟動以套用變更。",
+          "message-super": "捲動模式已變更為 GlassyFlow Super。應用程式需要重新啟動以套用變更。"
+        },
+        "theme-changed": {
+          "title": "主題已變更",
+          "message": "主題已變更。應用程式需要重新啟動以套用新主題。"
+        }
+      }
+    },
+    "better-lyrics-shaders": {
+      "name": "Better Lyrics Shaders",
+      "description": "為歌詞背景加入著色器效果",
+      "menu": {
+        "open-settings": "開啟設定"
+      }
+    },
+    "youtubediscordpresence": {
+      "name": "Discord Rich Presence (XFG16)",
+      "description": "由 XFG16 製作的預設 Discord Rich Presence 外掛替代版本。需要額外設定才能運作，詳情請參閱 https://github.com/XFG16/YouTubeDiscordPresence。",
+      "menu": {
+        "open-settings": "開啟設定"
+      },
+      "settings-window": {
+        "title": "YouTube Discord Presence 設定"
+      }
     }
   }
 }

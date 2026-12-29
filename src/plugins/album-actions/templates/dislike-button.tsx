@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+
 export interface DislikeButtonProps {
   onClick?: (e: MouseEvent) => void;
   maskSize: string;
@@ -6,7 +8,7 @@ export interface DislikeButtonProps {
 export const DislikeButton = (props: DislikeButtonProps) => (
   <div class="style-scope">
     <button
-      aria-label="Dislike all"
+      aria-label={t('plugins.album-actions.templates.dislike-all')}
       aria-pressed="false"
       class="like-menu ytSpecButtonShapeNextHost ytSpecButtonShapeNextText ytSpecButtonShapeNextMono ytSpecButtonShapeNextSizeM ytSpecButtonShapeNextIconButton"
       data-filled="false"

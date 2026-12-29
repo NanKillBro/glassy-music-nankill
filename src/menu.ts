@@ -142,7 +142,7 @@ export const openAboutWindow = (parentWin?: BrowserWindow) => {
     width: 600,
     height: 700,
     resizable: false,
-    title: 'About Glassy Music',
+    title: t('main.about.title'),
     minimizable: false,
     maximizable: false,
     autoHideMenuBar: true,
@@ -162,11 +162,33 @@ export const openAboutWindow = (parentWin?: BrowserWindow) => {
 
   // Nội dung HTML/CSS nạp từ file riêng
   const initialChangelog = getChangelog();
+  const escapeHtml = (value: string) =>
+    value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   const htmlContent = aboutHtmlRaw
     .replace('${packageJson.version}', () => packageJson.version)
     .replace(
       '/*__CHANGELOG_DATA__*/null',
       () => serializeForScript(initialChangelog),
+    )
+    .replace('__ABOUT_CLOSE__', () => escapeHtml(t('main.about.close')))
+    .replace('__ABOUT_DEVELOPED_BY__', () =>
+      escapeHtml(t('main.about.developed-by')),
+    )
+    .replace('__ABOUT_WHATS_NEW__', () =>
+      escapeHtml(t('main.about.whats-new')),
+    )
+    .replace('__ABOUT_BASED_ON__', () => escapeHtml(t('main.about.based-on')))
+    .replace('__ABOUT_BY__', () => escapeHtml(t('main.about.by')))
+    .replace('__ABOUT_SOURCE_CODE__', () =>
+      escapeHtml(t('main.about.source-code')),
+    )
+    .replace('/*__ABOUT_VERSION_TEMPLATE__*/null', () =>
+      serializeForScript(t('main.about.version', { version: '__VERSION__' })),
     );
 
   // Load chuỗi HTML dưới dạng Data URI
@@ -738,16 +760,21 @@ export const mainMenuTemplate = async (
                 ]
               : []),
             {
-              label: 'Disable Minimum Window Size',
+              label: t(
+                'main.menu.options.submenu.advanced-options.submenu.disable-min-size',
+              ),
               type: 'checkbox',
               checked: config.get('options.disableMinSize'),
               click(item: MenuItem) {
                 if (item.checked) {
                   dialog.showMessageBox(win, {
                     type: 'warning',
-                    title: 'Disable Minimum Window Size',
-                    message: 'Disabling this can make the app freely adjust window size, but making the window size too small can cause layout breaking and may require restarting the app to fix the issue. Only turn this off if you know what you are doing.',
-                    buttons: ['Cancel', 'Turn Off'],
+                    title: t('main.dialog.disable-min-size.title'),
+                    message: t('main.dialog.disable-min-size.message'),
+                    buttons: [
+                      t('main.dialog.disable-min-size.buttons.cancel'),
+                      t('main.dialog.disable-min-size.buttons.turn-off'),
+                    ],
                     defaultId: 0,
                     cancelId: 0,
                   }).then(({ response }) => {
@@ -755,8 +782,8 @@ export const mainMenuTemplate = async (
                       config.setMenuOption('options.disableMinSize', true);
                       dialog.showMessageBox(win, {
                         type: 'info',
-                        title: 'Restart Required',
-                        message: 'A restart is required for this setting to apply.',
+                        title: t('main.dialog.restart-required.title'),
+                        message: t('main.dialog.restart-required.message'),
                       });
                     } else {
                       item.checked = false;
@@ -766,8 +793,8 @@ export const mainMenuTemplate = async (
                   config.setMenuOption('options.disableMinSize', false);
                   dialog.showMessageBox(win, {
                     type: 'info',
-                    title: 'Restart Required',
-                    message: 'A restart is required for this setting to apply.',
+                    title: t('main.dialog.restart-required.title'),
+                    message: t('main.dialog.restart-required.message'),
                   });
                 }
               },
@@ -783,8 +810,8 @@ export const mainMenuTemplate = async (
                   config.setMenuOption('options.backgroundThrottling', false);
                   dialog.showMessageBox(win, {
                     type: 'info',
-                    title: 'Restart Required',
-                    message: 'A restart is required for this setting to apply.',
+                    title: t('main.dialog.restart-required.title'),
+                    message: t('main.dialog.restart-required.message'),
                   });
                   return;
                 }
@@ -823,13 +850,15 @@ export const mainMenuTemplate = async (
                 config.setMenuOption('options.backgroundThrottling', true);
                 dialog.showMessageBox(win, {
                   type: 'info',
-                  title: 'Restart Required',
-                  message: 'A restart is required for this setting to apply.',
+                  title: t('main.dialog.restart-required.title'),
+                  message: t('main.dialog.restart-required.message'),
                 });
               },
             },
             {
-              label: 'Disable Startup Splash Screen',
+              label: t(
+                'main.menu.options.submenu.advanced-options.submenu.disable-splash',
+              ),
               type: 'checkbox',
               checked: config.get('options.disableSplash'),
               click(item: MenuItem) {
@@ -837,8 +866,9 @@ export const mainMenuTemplate = async (
               },
             },
             {
-              label:
-                'Block YouTube Music WAAPI polyfill',
+              label: t(
+                'main.menu.options.submenu.advanced-options.submenu.disable-waapi-polyfill',
+              ),
               type: 'checkbox',
               checked:
                 config.get('options.disableWebAnimationsPolyfill') ?? true,
@@ -852,20 +882,33 @@ export const mainMenuTemplate = async (
 
                   const warning = await dialog.showMessageBox(win, {
                     type: 'warning',
-                    title: 'Allow WAAPI polyfill?',
+                    title: t('main.dialog.waapi-polyfill-warning.title'),
                     message: isSuper
-                      ? 'GlassyFlow Super needs the native Web Animations API. YouTube Music\'s polyfill replaces document.timeline and will break Super scrolling; it also adds main-thread overhead.'
-                      : 'YouTube Music\'s WAAPI polyfill is a compatibility shim that adds main-thread overhead on Chromium. Blocking it is recommended.',
+                      ? t('main.dialog.waapi-polyfill-warning.message-super')
+                      : t('main.dialog.waapi-polyfill-warning.message-smooth'),
                     detail: isSuper
-                      ? 'Keep it blocked, or allow it and switch to Smooth Scrolling.'
-                      : 'Smooth Scrolling keeps working with the polyfill, but native WAAPI is faster.',
+                      ? t('main.dialog.waapi-polyfill-warning.detail-super')
+                      : t('main.dialog.waapi-polyfill-warning.detail-smooth'),
                     buttons: isSuper
                       ? [
-                          'Keep blocked',
-                          'Allow + switch to Smooth Scrolling',
-                          'Allow anyway',
+                          t(
+                            'main.dialog.waapi-polyfill-warning.buttons.keep-blocked',
+                          ),
+                          t(
+                            'main.dialog.waapi-polyfill-warning.buttons.allow-and-switch',
+                          ),
+                          t(
+                            'main.dialog.waapi-polyfill-warning.buttons.allow-anyway',
+                          ),
                         ]
-                      : ['Keep blocked', 'Allow anyway'],
+                      : [
+                          t(
+                            'main.dialog.waapi-polyfill-warning.buttons.keep-blocked',
+                          ),
+                          t(
+                            'main.dialog.waapi-polyfill-warning.buttons.allow-anyway',
+                          ),
+                        ],
                     defaultId: 0,
                     cancelId: 0,
                     noLink: true,
@@ -890,8 +933,8 @@ export const mainMenuTemplate = async (
                 );
                 dialog.showMessageBox(win, {
                   type: 'info',
-                  title: 'Restart Required',
-                  message: 'A restart is required for this setting to apply.',
+                  title: t('main.dialog.restart-required.title'),
+                  message: t('main.dialog.restart-required.message'),
                 });
               },
             },
@@ -1006,10 +1049,12 @@ export const mainMenuTemplate = async (
           role: 'togglefullscreen',
         },
         {
-          label: 'Fullscreen mode',
+          label: t('main.menu.view.submenu.fullscreen-mode.label'),
           submenu: [
             {
-              label: 'OS fullscreen',
+              label: t(
+                'main.menu.view.submenu.fullscreen-mode.submenu.os-fullscreen',
+              ),
               click() {
                 win.webContents.executeJavaScript(
                   `window.dispatchEvent(new CustomEvent(${JSON.stringify(FULLSCREEN_APPLY_MODE_EVENT)}, { detail: 'music' }))`,
@@ -1018,7 +1063,9 @@ export const mainMenuTemplate = async (
               },
             },
             {
-              label: 'Windowed fullscreen',
+              label: t(
+                'main.menu.view.submenu.fullscreen-mode.submenu.windowed-fullscreen',
+              ),
               click() {
                 win.webContents.executeJavaScript(
                   `window.dispatchEvent(new CustomEvent(${JSON.stringify(FULLSCREEN_APPLY_MODE_EVENT)}, { detail: 'lyrics' }))`,
@@ -1028,13 +1075,17 @@ export const mainMenuTemplate = async (
             },
             { type: 'separator' },
             {
-              label: 'Toggle separate lyrics window',
+              label: t(
+                'main.menu.view.submenu.fullscreen-mode.submenu.toggle-lyrics-window',
+              ),
               click() {
                 toggleFullscreenLyricsWindow();
               },
             },
             {
-              label: 'Always keep lyrics window on top',
+              label: t(
+                'main.menu.view.submenu.fullscreen-mode.submenu.always-on-top',
+              ),
               type: 'checkbox',
               checked: fullscreenWindowConfig.alwaysOnTop,
               click(item: MenuItem) {
@@ -1044,7 +1095,9 @@ export const mainMenuTemplate = async (
               },
             },
             {
-              label: 'Remember lyrics window size and position',
+              label: t(
+                'main.menu.view.submenu.fullscreen-mode.submenu.remember-bounds',
+              ),
               type: 'checkbox',
               checked: fullscreenWindowConfig.rememberBounds,
               click(item: MenuItem) {
@@ -1054,7 +1107,9 @@ export const mainMenuTemplate = async (
               },
             },
             {
-              label: 'Show playback timeline in lyrics window',
+              label: t(
+                'main.menu.view.submenu.fullscreen-mode.submenu.show-timeline',
+              ),
               type: 'checkbox',
               checked: fullscreenWindowConfig.showTimeline,
               click(item: MenuItem) {
@@ -1064,7 +1119,9 @@ export const mainMenuTemplate = async (
               },
             },
             {
-              label: 'Warn when lyrics render in both windows',
+              label: t(
+                'main.menu.view.submenu.fullscreen-mode.submenu.duplicate-lyrics-notice',
+              ),
               type: 'checkbox',
               checked: fullscreenWindowConfig.showDuplicateLyricsNotice,
               click(item: MenuItem) {
@@ -1077,7 +1134,7 @@ export const mainMenuTemplate = async (
         },
         { type: 'separator' },
         {
-          label: 'Resync Lyrics',
+          label: t('main.menu.view.submenu.resync-lyrics'),
           click() {
             win.webContents.executeJavaScript(
               'window.dispatchEvent(new Event(\'resize\'));',

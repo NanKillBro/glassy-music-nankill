@@ -48,6 +48,64 @@
         "message": "隐藏菜单已被启用",
         "title": "隐藏菜单已启用"
       },
+      "disable-min-size": {
+        "buttons": {
+          "cancel": "取消",
+          "turn-off": "关闭"
+        },
+        "message": "禁用此选项后可自由调整窗口大小，但窗口过小可能导致界面布局错乱，且可能需要重启应用才能恢复。仅在了解风险的情况下关闭此选项。",
+        "title": "禁用最小窗口尺寸"
+      },
+      "fullscreen-window": {
+        "load-failed-message": "无法加载 Better Lyrics 全屏页面。",
+        "load-failed-title": "全屏窗口加载失败",
+        "unavailable-message": "Better Lyrics 尚未加载。请先启用它，然后再试。",
+        "unavailable-title": "全屏窗口不可用",
+        "window-title": "正在播放全屏窗口"
+      },
+      "linux-webgpu": {
+        "buttons": {
+          "cancel": "取消",
+          "enable-and-restart": "启用并重启",
+          "enable-later": "启用（稍后重启）",
+          "restart-later": "稍后重启",
+          "restart-now": "立即重启"
+        },
+        "disabled-message": "实验性 Linux WebGPU 已禁用。请重启应用以使更改生效。",
+        "restart-title": "需要重启"
+      },
+      "linux-webgpu-confirm": {
+        "buttons": {
+          "keep": "保持启用",
+          "revert": "恢复并重启"
+        },
+        "detail": "已检测到 WebGPU 适配器：{{adapter}}（自检通过）。\n\n如果窗口出现花屏或黑屏，请等待 {{seconds}} 秒，应用将自动恢复并重启。",
+        "message": "是否保持启用实验性 Linux WebGPU？",
+        "title": "确认 Linux WebGPU"
+      },
+      "linux-webgpu-enable": {
+        "detail-gpu": "检测到的 GPU：{{gpu}}",
+        "detail-safety": "使用 Chromium 的 GL-Vulkan WebGPU 互操作（--ignore-gpu-blocklist），同时将 WebGL2/Shaders 保持在 OpenGL ES 上。若发生崩溃、像素自检失败或下次启动后 15 秒内未确认，将自动恢复。应急开关：使用 --disable-webgpu 或 GLASSY_DISABLE_WEBGPU=1 启动。",
+        "ha-disabled": "硬件加速当前已禁用。请先重新启用硬件加速并重启，然后再启用 Linux WebGPU。",
+        "message": "是否在 Linux 上启用实验性硬件 WebGPU？",
+        "software-renderer": "检测到软件渲染，因此当前会话中硬件 WebGPU 不可用。",
+        "title": "启用 Linux WebGPU（实验性）",
+        "unknown-gpu": "未知 GPU",
+        "warn-no-icd": "警告：在 /usr/share/vulkan/icd.d 或 /etc/vulkan/icd.d 中未找到 Vulkan ICD 文件。WebGPU 可能无法初始化并自动恢复。",
+        "warn-no-mesa-layer": "警告：检测到多个 GPU，但未找到 Mesa 的 VkLayer_MESA_device_select 层。如果 WebGPU 选择了错误的 GPU，自检将自动恢复。"
+      },
+      "linux-webgpu-failed": {
+        "detail": "原因：{{reason}}\n\n该设置已自动关闭。请重启以恢复正常启动参数。",
+        "message": "实验性 Linux WebGPU 自检失败，已自动禁用。",
+        "title": "Linux WebGPU 已禁用"
+      },
+      "linux-webgpu-reverted": {
+        "detail-crash": "上次在启用实验性 Linux WebGPU 时未正常退出，因此已自动关闭。",
+        "detail-gpu-crash": "启用实验性 Linux WebGPU 时 GPU 进程反复崩溃，因此已自动关闭。",
+        "detail-unconfirmed": "上次启动后 15 秒内未确认实验性 Linux WebGPU，因此已自动关闭。",
+        "message": "实验性 Linux WebGPU 已自动禁用。",
+        "title": "Linux WebGPU 已恢复"
+      },
       "need-to-restart": {
         "buttons": {
           "later": "稍后",
@@ -56,6 +114,26 @@
         "detail": "“{{pluginName}}” 插件需要重启程序后生效",
         "message": "“{{pluginName}}” 需要重启",
         "title": "需要重启"
+      },
+      "restart-required": {
+        "buttons": {
+          "later": "稍后",
+          "restart-now": "立即重启"
+        },
+        "message": "需要重启应用以应用此设置。",
+        "title": "需要重启"
+      },
+      "waapi-polyfill-warning": {
+        "buttons": {
+          "allow-and-switch": "允许并切换到平滑滚动",
+          "allow-anyway": "仍然允许",
+          "keep-blocked": "保持拦截"
+        },
+        "detail-smooth": "平滑滚动在此 polyfill 下仍可工作，但原生 WAAPI 更快。",
+        "detail-super": "请保持拦截，或允许并切换到平滑滚动。",
+        "message-smooth": "YouTube Music 的 WAAPI polyfill 是一个兼容层，会增加 Chromium 主线程开销。建议拦截。",
+        "message-super": "GlassyFlow Super 需要原生 Web Animations API。YouTube Music 的 polyfill 会替换 document.timeline 并破坏 Super 滚动，同时还会增加主线程开销。",
+        "title": "是否允许 WAAPI polyfill？"
       },
       "unresponsive": {
         "buttons": {
@@ -71,7 +149,8 @@
         "buttons": {
           "disable": "禁用更新",
           "download": "下载",
-          "ok": "好的"
+          "ok": "好的",
+          "whats-new": "更新内容"
         },
         "detail": "新版本现已可用，可从 {{downloadLink}} 下载",
         "message": "新版本可用",
@@ -97,7 +176,19 @@
             "label": "高级选项",
             "submenu": {
               "auto-reset-app-cache": "启动时重置应用缓存",
+              "background-throttling-warning": {
+                "title": "启用后台节流",
+                "message": "淡入淡出类型 1（影子音频）使用 JS 定时器驱动渐变，窗口隐藏或被遮挡时 Chromium 会对其进行节流。启用后台节流后，类型 1 的淡入淡出可能出现卡顿或无法触发。类型 2（无缝衔接）不受影响。",
+                "cancel": "取消",
+                "enable-anyway": "仍然启用"
+              },
+              "disable-background-throttling": "禁用后台节流",
               "disable-hardware-acceleration": "禁用硬件加速",
+              "disable-min-size": "禁用最小窗口尺寸",
+              "disable-splash": "禁用启动画面",
+              "disable-waapi-polyfill": "拦截 YouTube Music WAAPI polyfill",
+              "enable-linux-webgpu": "启用 WebGPU（实验性）",
+              "handle-external-links": "打开外部音乐链接",
               "edit-config-json": "编辑 config.json",
               "override-user-agent": "覆盖 User-Agent",
               "restart-on-config-changes": "配置改变时重启",
@@ -147,9 +238,23 @@
               "play-pause-on-click": "点击时播放/暂停"
             }
           },
+          "artwork-resolution": {
+            "label": "外部封面分辨率",
+            "low": "低（480p）",
+            "medium": "中（544p，默认）",
+            "high": "高（1024p）",
+            "hint": "用于系统媒体控制、Discord 和通知 — 不影响应用内播放器。"
+          },
           "visual-tweaks": {
             "label": "视觉调整",
             "submenu": {
+              "like-buttons": {
+                "default": "默认",
+                "force-show": "强制显示",
+                "hide": "隐藏",
+                "swap": "交换“点赞”按钮顺序",
+                "label": "点赞按钮"
+              },
               "custom-window-title": {
                 "label": "自定义窗口标题",
                 "prompt": {
@@ -157,14 +262,9 @@
                   "placeholder": "示例：{{applicationName}}"
                 }
               },
-              "like-buttons": {
-                "default": "默认",
-                "force-show": "强制显示",
-                "hide": "隐藏",
-                "label": "点赞按钮",
-                "swap": "交换“点赞”按钮顺序"
-              },
               "remove-upgrade-button": "移除升级按钮",
+              "hide-comments-button": "禁用评论按钮",
+              "custom-css": "自定义 CSS...",
               "theme": {
                 "dialog": {
                   "button": {
@@ -197,7 +297,20 @@
           "reset-zoom": "实际缩放大小",
           "toggle-fullscreen": "切换全屏",
           "zoom-in": "放大",
-          "zoom-out": "缩小"
+          "zoom-out": "缩小",
+          "fullscreen-mode": {
+            "label": "全屏模式",
+            "submenu": {
+              "os-fullscreen": "系统全屏",
+              "windowed-fullscreen": "窗口全屏",
+              "toggle-lyrics-window": "切换独立歌词窗口",
+              "always-on-top": "歌词窗口始终置顶",
+              "remember-bounds": "记住歌词窗口大小和位置",
+              "show-timeline": "在歌词窗口中显示播放进度条",
+              "duplicate-lyrics-notice": "歌词在两个窗口同时渲染时发出提醒"
+            }
+          },
+          "resync-lyrics": "重新同步歌词"
         }
       }
     },
@@ -212,6 +325,96 @@
         "default": "{{applicationName}}",
         "with-song-info": "{{applicationName}}: {{artist}} - {{title}}"
       }
+    },
+    "about": {
+      "title": "关于 Glassy Music",
+      "close": "关闭",
+      "developed-by": "开发者",
+      "whats-new": "更新内容",
+      "version": "版本 {{version}}",
+      "based-on": "基于",
+      "by": "作者",
+      "source-code": "源代码地址"
+    },
+    "custom-css": {
+      "title": "自定义 CSS",
+      "badge": "Glassy Merge Theme",
+      "close": "关闭",
+      "enabled": "已启用",
+      "live-sync": "实时同步",
+      "hint": "按 Ctrl+S / Ctrl+Enter 应用",
+      "placeholder": "/* 在此处为 Glassy Merge Theme 添加自定义 CSS。如需覆盖锁定规则，请使用 !important。 */",
+      "loading": "正在加载…",
+      "clear": "清空",
+      "confirm-clear": "确认清空？",
+      "apply": "应用",
+      "counts": "{{lines}} 行 · {{chars}} 字符",
+      "status": {
+        "error": "错误：{{error}}",
+        "applied-live": "已实时应用",
+        "saved-disabled": "已保存（已禁用）",
+        "empty": "空 — 当前没有生效的自定义 CSS",
+        "saved-theme": "已保存（在 Better Lyrics Theme 下未生效）",
+        "saved": "已保存",
+        "save-failed": "保存失败",
+        "unsaved": "有未保存的更改",
+        "syncing": "正在同步…",
+        "disabled": "已禁用",
+        "synced": "已同步",
+        "load-failed": "加载失败"
+      }
+    },
+    "font-settings": {
+      "title": "字体设置",
+      "subtitle": "自定义 YouTube Music 界面与歌词字体",
+      "close": "关闭",
+      "save": "保存并应用",
+      "help": {
+        "summary": "使用说明 — 点击展开",
+        "family-label": "字体名称：",
+        "family-desc": "输入电脑上已安装的字体名称。",
+        "common": "常用：",
+        "fallback": "如果找不到该字体，浏览器将使用回退字体。",
+        "size-label": "字体大小：",
+        "size-desc": "仅输入数字。<code>px</code> = 固定大小，<code>rem</code> = 相对大小。",
+        "weight-label": "字重：",
+        "weight-desc": "100（细体）→ 900（黑体）。常用：400（常规）、700（粗体）。",
+        "note": "注意：仅支持 Merge Theme。"
+      },
+      "sections": {
+        "youtube-ui": "YouTube Music 界面与歌曲信息",
+        "lyrics": "歌词（Better Lyrics）"
+      },
+      "fields": {
+        "family": "字体",
+        "google-font": "从 Google Fonts 加载",
+        "google-font-tooltip": "输入 fonts.google.com 上的准确字体名称，系统将自动下载！",
+        "size": "大小",
+        "size-tooltip": "此大小仅应用于歌曲信息文本（标题和艺人），以保持 YouTube Music 默认的视觉层级。",
+        "weight": "字重"
+      },
+      "weights": {
+        "light": "细体",
+        "regular": "常规",
+        "medium": "中等",
+        "semi": "半粗",
+        "bold": "粗体",
+        "extra": "特粗"
+      },
+      "status": {
+        "checking": "正在检查...",
+        "found": "✓ 已找到",
+        "not-found": "未找到",
+        "offline": "离线"
+      },
+      "toast": {
+        "invalid": "⚠️ 数值无效 — 请检查高亮显示的字段",
+        "saved": "✅ 已保存！可能会出现部分显示异常，请重启应用以获得最佳效果。"
+      }
+    },
+    "fullscreen-lyrics-notice": {
+      "message": "歌词正在当前窗口和独立歌词窗口中同时动态显示，因此此歌曲被渲染了两次。",
+      "dismiss": "忽略"
     }
   },
   "plugins": {
@@ -221,7 +424,13 @@
     },
     "album-actions": {
       "description": "添加作用于播放列表或专辑中所有歌曲的全局“点赞/取消点赞”与“喜欢/取消喜欢”按钮",
-      "name": "专辑操作"
+      "name": "专辑操作",
+      "templates": {
+        "like-all": "全部点赞",
+        "unlike-all": "取消全部点赞",
+        "dislike-all": "全部踩",
+        "undislike-all": "取消全部踩"
+      }
     },
     "album-color-theme": {
       "description": "根据专辑封面配色动态改变主题与视觉效果",
@@ -315,24 +524,24 @@
         "hostname": {
           "label": "主机名"
         },
+        "port": {
+          "label": "端口号"
+        },
         "https": {
           "label": "HTTPS & 数字证书",
           "submenu": {
-            "cert": {
-              "dialogTitle": "选择 HTTPS 证书文件",
-              "label": "证书文件（.crt/.pem）"
-            },
             "enable-https": {
               "label": "启用 HTTPS"
             },
+            "cert": {
+              "label": "证书文件（.crt/.pem）",
+              "dialogTitle": "选择 HTTPS 证书文件"
+            },
             "key": {
-              "dialogTitle": "选择 HTTPS 私钥文件",
-              "label": "私钥文件（.key/.pem）"
+              "label": "私钥文件（.key/.pem）",
+              "dialogTitle": "选择 HTTPS 私钥文件"
             }
           }
-        },
-        "port": {
-          "label": "端口号"
         }
       },
       "name": "API 服务器 [测试]",
@@ -366,12 +575,12 @@
       "name": "认证代理适配",
       "prompt": {
         "hostname": {
-          "label": "请输入本地代理服务器的主机名（需要重启）：",
-          "title": "代理主机名"
+          "title": "代理主机名",
+          "label": "请输入本地代理服务器的主机名（需要重启）："
         },
         "port": {
-          "label": "请输入本地代理服务器的端口号（需要重启）：",
-          "title": "代理端口"
+          "title": "代理端口",
+          "label": "请输入本地代理服务器的端口号（需要重启）："
         }
       }
     },
@@ -408,14 +617,14 @@
     },
     "clock": {
       "description": "添加时钟到导航栏",
+      "name": "时钟",
       "menu": {
         "format": {
-          "24-hour-format": "24 小时格式",
+          "label": "格式",
           "display-seconds": "显示秒数",
-          "label": "格式"
+          "24-hour-format": "24 小时格式"
         }
-      },
-      "name": "时钟"
+      }
     },
     "compact-sidebar": {
       "description": "始终将侧边栏设为紧凑模式",
@@ -424,7 +633,8 @@
     "crossfade": {
       "description": "在歌曲间启用交叉淡化效果",
       "menu": {
-        "advanced": "高级"
+        "advanced": "高级",
+        "use-po-token": "使用 PoToken（如果淡入淡出效果不佳）"
       },
       "name": "交叉淡化 [Beta]",
       "prompt": {
@@ -437,9 +647,24 @@
               "linear": "线性",
               "logarithmic": "对数"
             },
-            "seconds-before-end": "歌曲结束前持续交叉淡化时长"
+            "seconds-before-end": "歌曲结束前持续交叉淡化时长",
+            "type": {
+              "1": "类型 1 — 影子音频（旧版）",
+              "2": "类型 2 — 无缝衔接（预加载下一首）",
+              "label": "淡入淡出类型"
+            }
           },
           "title": "交叉淡化选项"
+        },
+        "throttle-warning": {
+          "title": "已启用后台节流",
+          "message": "淡入淡出类型 1 使用 JS 定时器进行渐变，窗口隐藏或被遮挡时 Chromium 会对其进行节流，可能导致渐变卡顿或无法触发。请禁用后台节流（选项 > 高级选项），或使用基于音频时钟调度且不受影响的类型 2。",
+          "buttons": {
+            "cancel": "取消",
+            "disable-throttling": "禁用节流并使用类型 1",
+            "switch-to-type-2": "切换到类型 2",
+            "use-anyway": "仍然使用类型 1"
+          }
         }
       }
     },
@@ -497,6 +722,10 @@
         }
       }
     },
+    "dismiss-multidevice-popup": {
+      "description": "自动关闭多设备弹窗",
+      "name": "关闭多设备弹窗"
+    },
     "do-not-track": {
       "description": "默认拦截所有跟踪",
       "menu": {
@@ -545,6 +774,12 @@
           "trying-to-get-playlist-id": "正尝试获取播放列表 ID： {{playlistId}}",
           "video-id-not-found": "视频未找到",
           "writing-id3": "正在写入 ID3 标签…"
+        },
+        "notification": {
+          "done": {
+            "body": "{{name}}\n{{format}}",
+            "title": "下载完成"
+          }
         }
       },
       "description": "在界面内直接下载 MP3 / 源音频",
@@ -565,6 +800,7 @@
             "seconds": "按播放秒数"
           }
         },
+        "download-now-playing": "下载正在播放（原始音质）",
         "download-playlist": "下载播放列表",
         "presets": "预设",
         "skip-existing": "跳过已存在的文件"
@@ -580,14 +816,36 @@
     "equalizer": {
       "description": "为播放器添加均衡器",
       "menu": {
+        "auto-preamp": "自动前级放大（防止削波）",
+        "open": "打开均衡器",
         "presets": {
           "label": "预设",
           "list": {
-            "bass-booster": "低音增强器"
+            "acoustic": "原声",
+            "bass-booster": "低音增强器",
+            "bass-reducer": "低音减弱",
+            "electronic": "电子",
+            "flat": "平坦",
+            "pop": "流行",
+            "rock": "摇滚",
+            "treble-booster": "高音增强",
+            "vocal": "人声"
           }
-        }
+        },
+        "show-player-bar-control": "在播放栏显示按钮"
       },
-      "name": "均衡器"
+      "name": "均衡器",
+      "ui": {
+        "auto-preamp": "自动前级放大",
+        "auto-preamp-tooltip": "提升频段时自动降低增益以防止失真",
+        "bypass": "旁路",
+        "close": "关闭均衡器",
+        "custom": "自定义",
+        "preamp-off": "前级放大已关闭",
+        "preamp-value": "前级放大 {{value}} dB",
+        "reset": "重置",
+        "reset-band": "将频段重置为 0 dB"
+      }
     },
     "exponential-volume": {
       "description": "让音量滑块指数化以便选择更低的音量。",
@@ -696,6 +954,15 @@
     },
     "performance-improvement": {
       "description": "通过开启实验性脚本改进性能",
+      "menu": {
+        "content-visibility-list-items": "跳过屏幕外播放列表布局（content-visibility）",
+        "defer-offscreen-redux": "延迟屏幕外 Redux store 更新",
+        "remove-touch-overlay-will-change": "移除按钮覆盖层的 will-change",
+        "rewrite-expensive-has-selectors": "重写开销大的 YTM :has() 选择器",
+        "rm3": "回收已分离的 Polymer 组件（RM3）",
+        "skip-list-item-padding-reflow": "跳过播放列表菜单内边距重排",
+        "skip-visibility-logging": "跳过曝光可见性观察器"
+      },
       "name": "性能改进 [公测]"
     },
     "picture-in-picture": {
@@ -721,8 +988,31 @@
         "button": "画中画"
       }
     },
+    "pitch-shift": {
+      "description": "在不改变播放速度的情况下更改歌曲调性。最多可升降 12 个半音，使用 [ 和 ] 键微调，按 \\ 键重置。会增加约 60 毫秒的音频延迟，可能导致歌词略微不同步",
+      "menu": {
+        "down": "降调（−1 半音）",
+        "original-key": "原调",
+        "phase-locking": "高质量相位锁定",
+        "reset": "重置为原调",
+        "semitones": "{{value}} 半音",
+        "set": {
+          "label": "设置调性"
+        },
+        "show-player-bar-control": "在播放栏显示控件",
+        "up": "升调（+1 半音）"
+      },
+      "name": "变调",
+      "templates": {
+        "control": "音高（半音）",
+        "reset": "将音高重置为原调"
+      }
+    },
     "playback-speed": {
       "description": "快慢随心！为歌曲添加速度控制滑块",
+      "menu": {
+        "vinyl-mode": "黑胶模式（变速同时变调）"
+      },
       "name": "回放速度",
       "templates": {
         "button": "速度"
@@ -786,8 +1076,8 @@
         "listenbrainz": {
           "token": "输入 ListenBrainz 用户令牌"
         },
-        "scrobble-alternative-artist": "使用替代艺术家",
         "scrobble-alternative-title": "使用替代标题",
+        "scrobble-alternative-artist": "使用替代艺术家",
         "scrobble-other-media": "记录其他媒体文件"
       },
       "name": "歌曲记录器",
@@ -823,6 +1113,78 @@
         }
       }
     },
+    "skip-ai-music": {
+      "description": "使用 Zoundhub、自定义拦截列表和标题关键词跳过 AI 相关艺人和曲目",
+      "menu": {
+        "allowed-artists": {
+          "label": "已允许的艺人（{{count}}）"
+        },
+        "behavior": {
+          "label": "跳过时"
+        },
+        "blocked-artists": {
+          "label": "已拦截的艺人（{{count}}）"
+        },
+        "blocked-songs": {
+          "label": "已拦截的歌曲（{{count}}）"
+        },
+        "dislike-on-skip": "跳过时点踩",
+        "keywords": {
+          "label": "标题关键词（{{count}}）"
+        },
+        "skip-common-keywords": "跳过常见 AI 标题关键词",
+        "use-community-list": "使用 Zoundhub 艺人列表",
+        "zoundhub": {
+          "label": "Zoundhub",
+          "never": "从未",
+          "refresh": "刷新列表",
+          "status": "{{count}} 位艺人（{{score}}%+，更新于 {{fetched}}）",
+          "threshold-value": "SubmitHub 阈值：{{score}}%"
+        }
+      },
+      "name": "跳过 AI 音乐",
+      "prompt": {
+        "threshold": {
+          "description": "跳过 SubmitHub AI 评分达到或高于此值的 Zoundhub 艺人。",
+          "title": "SubmitHub 阈值",
+          "value": "{score}% 或更高"
+        },
+        "list-editor": {
+          "add": "添加",
+          "cancel": "取消",
+          "duplicate": "{name} 已在列表中",
+          "empty": "尚未添加任何项",
+          "remove": "移除",
+          "remove-named": "移除 {name}",
+          "save": "保存"
+        },
+        "allowed-artists": {
+          "description": "即使在跳过列表中，这些艺人也始终播放。",
+          "placeholder": "艺人名称",
+          "title": "已允许的艺人"
+        },
+        "blocked-artists": {
+          "description": "添加您想跳过的每位艺人。",
+          "placeholder": "艺人名称",
+          "title": "已拦截的艺人"
+        },
+        "blocked-songs": {
+          "artist-placeholder": "艺人（可选）",
+          "description": "分别添加艺人和标题。若留空艺人，则仅按标题拦截。",
+          "title": "已拦截的歌曲",
+          "title-placeholder": "标题"
+        },
+        "keywords": {
+          "description": "添加要在标题或艺人名称中匹配的跳过短语。",
+          "placeholder": "短语",
+          "title": "标题关键词"
+        }
+      },
+      "renderer": {
+        "block-artist": "拦截艺人",
+        "block-song": "拦截歌曲"
+      }
+    },
     "skip-disliked-songs": {
       "description": "自动跳过不喜欢的歌曲",
       "name": "跳过不喜欢的歌曲"
@@ -830,6 +1192,18 @@
     "skip-silences": {
       "description": "自动跳过音乐中的无声片段",
       "name": "跳过无声片段"
+    },
+    "small-windows": {
+      "description": "面向小窗口的响应式布局与浮动迷你播放器（Glassy 主题）。自动降低最小窗口尺寸。",
+      "name": "小窗口（测试版）"
+    },
+    "smooth-transitions": {
+      "name": "平滑过渡",
+      "description": "暂停、恢复或手动切歌时平滑淡入淡出音量，而非突然停止。不包含切换系统音频输出设备时的爆音/中断——该现象发生在浏览器音频层下方，无法在此处平滑处理。",
+      "menu": {
+        "fade-on-pause": "暂停时淡出",
+        "fade-on-skip": "手动切歌时淡变（上一首/下一首）"
+      }
     },
     "sponsorblock": {
       "description": "自动跳过非音乐部分，如 MV 的介绍/结语以及歌曲未开始的部分",
@@ -842,23 +1216,13 @@
         "not-found": "⚠️ 未找到此歌曲的歌词。"
       },
       "menu": {
-        "convert-chinese-character": {
-          "label": "转换中文字符",
-          "submenu": {
-            "disabled": {
-              "label": "已停用",
-              "tooltip": "禁用中文字符转换"
-            },
-            "simplified-to-traditional": {
-              "label": "简体到繁体",
-              "tooltip": "转换简体中文到繁体中文"
-            },
-            "traditional-to-simplified": {
-              "label": "繁体到简体",
-              "tooltip": "转换繁体中文到简体中文"
-            }
-          },
-          "tooltip": "转换简繁体中文字符"
+        "preferred-provider": {
+          "label": "首选歌词源",
+          "tooltip": "选择默认要用的源",
+          "none": {
+            "label": "无",
+            "tooltip": "没有首选的歌词源"
+          }
         },
         "default-text-string": {
           "label": "默认的歌词行间字符",
@@ -890,14 +1254,6 @@
           "label": "让滚动歌词完全同步",
           "tooltip": "以毫秒精度估算下句歌词的显示时间（可能对性能有小幅影响）"
         },
-        "preferred-provider": {
-          "label": "首选歌词源",
-          "none": {
-            "label": "无",
-            "tooltip": "没有首选的歌词源"
-          },
-          "tooltip": "选择默认要用的源"
-        },
         "romanization": {
           "label": "将歌词罗马化",
           "tooltip": "如果歌词以不同语言显示，试着展示拉丁字母版本。"
@@ -909,6 +1265,24 @@
         "show-time-codes": {
           "label": "显示时值",
           "tooltip": "在歌词旁显示时值"
+        },
+        "convert-chinese-character": {
+          "label": "转换中文字符",
+          "submenu": {
+            "disabled": {
+              "label": "已停用",
+              "tooltip": "禁用中文字符转换"
+            },
+            "simplified-to-traditional": {
+              "label": "简体到繁体",
+              "tooltip": "转换简体中文到繁体中文"
+            },
+            "traditional-to-simplified": {
+              "label": "繁体到简体",
+              "tooltip": "转换繁体中文到简体中文"
+            }
+          },
+          "tooltip": "转换简繁体中文字符"
         }
       },
       "name": "滚动歌词",
@@ -924,7 +1298,12 @@
     },
     "taskbar-mediacontrol": {
       "description": "从 Windows 任务栏控制音乐回放",
-      "name": "任务栏媒体控件"
+      "name": "任务栏媒体控件",
+      "templates": {
+        "previous": "上一首",
+        "play-pause": "播放/暂停",
+        "next": "下一首"
+      }
     },
     "touchbar": {
       "description": "为 macOS 用户启用 TouchBar 支持",
@@ -932,7 +1311,10 @@
     },
     "transparent-player": {
       "description": "把应用窗口变透明",
+      "name": "透明播放器",
       "menu": {
+        "open-settings": "不透明度滑块…",
+        "transparent-fullscreen": "全屏时保持透明",
         "opacity": {
           "label": "不透明",
           "submenu": {
@@ -946,15 +1328,27 @@
             "content": "内容",
             "fullscreen-ui": "全屏用户界面",
             "mica": "云母",
-            "none": "无",
             "tabbed": "标签",
             "under-page": "页面下",
             "under-window": "窗口下",
-            "window": "窗口"
+            "window": "窗口",
+            "none": "无"
           }
         }
       },
-      "name": "透明播放器"
+      "panel": {
+        "title": "透明度设置",
+        "reset": "重置",
+        "close": "关闭",
+        "window-opacity": "窗口底色不透明度",
+        "window-opacity-hint": "桌面或系统材质上的深色背景色调",
+        "shader-opacity": "着色器不透明度",
+        "shader-opacity-hint": "动态着色器与播放页背景强度",
+        "homepage-blur-opacity": "首页模糊不透明度",
+        "homepage-blur-opacity-hint": "首页与搜索页的模糊专辑封面背景",
+        "transparent-fullscreen": "全屏时保持透明",
+        "transparent-fullscreen-hint": "关闭以在全屏时恢复不透明背景"
+      }
     },
     "tuna-obs": {
       "description": "与 OBS 的 Tuna 插件集成",
@@ -997,6 +1391,57 @@
         "visualizer-type": "可视化类型"
       },
       "name": "可视化效果"
+    },
+    "better-lyrics": {
+      "name": "Better Lyrics",
+      "menu": {
+        "open-settings": "打开设置",
+        "change-fonts": "更改字体...",
+        "scrolling": {
+          "label": "滚动",
+          "smooth": {
+            "label": "平滑滚动",
+            "sublabel": "引擎内置滚动（轻量且响应迅速）",
+            "tooltip": "将行过渡交给歌词引擎自身处理 — 不注入滚动脚本。最轻量且响应最快的选项。"
+          },
+          "super": {
+            "label": "GlassyFlow Super",
+            "sublabel": "叠加弹簧波，GPU 合成（默认）",
+            "tooltip": "将叠加的弹簧滚动波解析合成为每行单个 GPU 合成的 WAAPI 动画。新歌词行可随时在滚动中途加入，不会延迟、卡顿或出现人工加速。"
+          }
+        }
+      },
+      "settings-window": {
+        "title": "Better Lyrics 设置"
+      },
+      "dialog": {
+        "scrolling-changed": {
+          "title": "滚动模式已更改",
+          "message-smooth": "滚动模式已更改为平滑滚动。需要重启应用以应用更改。",
+          "message-super": "滚动模式已更改为 GlassyFlow Super。需要重启应用以应用更改。"
+        },
+        "theme-changed": {
+          "title": "主题已更改",
+          "message": "主题已更改。需要重启应用以应用新主题。"
+        }
+      }
+    },
+    "better-lyrics-shaders": {
+      "name": "Better Lyrics Shaders",
+      "description": "为歌词背景添加着色器效果",
+      "menu": {
+        "open-settings": "打开设置"
+      }
+    },
+    "youtubediscordpresence": {
+      "name": "Discord Rich Presence (XFG16)",
+      "description": "由 XFG16 制作的 Discord Rich Presence 插件的替代版本。需要额外进行一些设置才能使用，详情见 https://github.com/XFG16/YouTubeDiscordPresence。",
+      "menu": {
+        "open-settings": "打开设置"
+      },
+      "settings-window": {
+        "title": "YouTube Discord Presence 设置"
+      }
     }
   }
 }

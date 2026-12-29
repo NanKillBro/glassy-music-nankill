@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+
 export interface LikeButtonProps {
   onClick?: (e: MouseEvent) => void;
   maskSize: string;
@@ -6,7 +8,7 @@ export interface LikeButtonProps {
 export const LikeButton = (props: LikeButtonProps) => (
   <div class="style-scope">
     <button
-      aria-label="Like all"
+      aria-label={t('plugins.album-actions.templates.like-all')}
       aria-pressed="false"
       class="like-menu ytSpecButtonShapeNextHost ytSpecButtonShapeNextText ytSpecButtonShapeNextMono ytSpecButtonShapeNextSizeM ytSpecButtonShapeNextIconButton"
       data-filled="false"

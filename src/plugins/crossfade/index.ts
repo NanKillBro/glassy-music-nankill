@@ -284,8 +284,8 @@ export default createPlugin<
           setRootMenuOption('options.backgroundThrottling', false);
           dialog.showMessageBox(win, {
             type: 'info',
-            title: 'Restart Required',
-            message: 'A restart is required for this setting to apply.',
+            title: t('main.dialog.restart-required.title'),
+            message: t('main.dialog.restart-required.message'),
           });
         } else if (response === 1) {
           type = 2;

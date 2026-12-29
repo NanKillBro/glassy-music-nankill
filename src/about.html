@@ -431,7 +431,7 @@
     <div class="window-wrapper">
 
     <!-- Close Button -->
-    <div class="close-btn" id="closeBtn" title="Đóng">
+    <div class="close-btn" id="closeBtn" title="__ABOUT_CLOSE__">
         <svg viewBox="0 0 24 24">
             <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
         </svg>
@@ -441,22 +441,23 @@
         <div class="header">
             <h1>Glassy Music</h1>
             <div class="version-badge">v${packageJson.version}</div>
-            <div class="dev-by">Developed by <strong><a href="https://github.com/NanKillBro" target="_blank">NanKill</a></strong></div>
+            <div class="dev-by">__ABOUT_DEVELOPED_BY__ <strong><a href="https://github.com/NanKillBro" target="_blank">NanKill</a></strong></div>
         </div>
 
-        <div class="changelog-label">What's New</div>
+        <div class="changelog-label">__ABOUT_WHATS_NEW__</div>
 
         <div class="scroll-area" id="changelogList"></div>
 
         <div class="credits">
-            Based on <strong><a href="https://github.com/pear-devs/pear-desktop" target="_blank">pear-desktop</a></strong> by <a href="#" style="pointer-events: none;">th-ch</a>.<br>
-            Source code available at <a href="https://github.com/NanKillBro/glassy-music-nankill" target="_blank">NanKillBro/glassy-music-nankill</a>
+            __ABOUT_BASED_ON__ <strong><a href="https://github.com/pear-devs/pear-desktop" target="_blank">pear-desktop</a></strong> __ABOUT_BY__ <a href="#" style="pointer-events: none;">th-ch</a>.<br>
+            __ABOUT_SOURCE_CODE__ <a href="https://github.com/NanKillBro/glassy-music-nankill" target="_blank">NanKillBro/glassy-music-nankill</a>
         </div>
     </div>
     </div> <!-- /window-wrapper -->
 
     <script>
         window.__GLASSY_CHANGELOG__ = /*__CHANGELOG_DATA__*/null;
+        window.__GLASSY_VERSION_TEMPLATE__ = /*__ABOUT_VERSION_TEMPLATE__*/null;
     </script>
     <script>
         (() => {
@@ -527,7 +528,7 @@
 
                 const header = create('div', 'log-header');
                 header.append(
-                    create('span', 'log-version', `Version ${entry.version}`),
+                    create('span', 'log-version', (window.__GLASSY_VERSION_TEMPLATE__ || 'Version __VERSION__').replace('__VERSION__', entry.version)),
                     create(
                         'span',
                         entry.tag === 'release' ? 'log-tag release' : 'log-tag',

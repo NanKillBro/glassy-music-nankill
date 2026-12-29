@@ -11,6 +11,7 @@ import {
 } from 'electron';
 
 import * as config from '@/config';
+import { t } from '@/i18n';
 import { restart } from '@/providers/app-controls';
 import {
   loadExtensionOnce,
@@ -81,7 +82,7 @@ function resolveSettingsPages(): {
 }
 
 export default createPlugin({
-  name: () => 'Better Lyrics',
+  name: () => t('plugins.better-lyrics.name'),
   restartNeeded: false,
   config: {
     enabled: true,
@@ -98,7 +99,7 @@ export default createPlugin({
 
     const menuItems: MenuItemConstructorOptions[] = [
       {
-        label: 'Open Settings',
+        label: t('plugins.better-lyrics.menu.open-settings'),
         click: () => {
           // Create a temp preload script for the settings window
           const preloadCode = `
@@ -161,7 +162,11 @@ export default createPlugin({
                 const titlebar = document.createElement('div');
                 titlebar.id = 'glassy-titlebar';
                 titlebar.innerHTML = \`
-                  <span id="glassy-titlebar-label">Better Lyrics Settings</span>
+                  <span id="glassy-titlebar-label">${JSON.stringify(t('plugins.better-lyrics.settings-window.title'))
+                    .slice(1, -1)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')}</span>
                   <div id="glassy-close-btn">
                     <svg viewBox="0 0 24 24">
                       <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
@@ -232,7 +237,7 @@ export default createPlugin({
         },
       },
       {
-        label: 'Change Fonts...',
+        label: t('plugins.better-lyrics.menu.change-fonts'),
         click: () => {
           openFontSettingsWindow(window);
         },
@@ -246,13 +251,12 @@ export default createPlugin({
     // 'smooth' means "let the engine do its own scrolling" (its built-in WAAPI
     // scroll) and injects no scroll script at all.
     menuItems.push({
-      label: 'Scrolling',
+      label: t('plugins.better-lyrics.menu.scrolling.label'),
       submenu: [
         {
-          label: 'Smooth Scrolling',
-          sublabel: "Engine's built-in scrolling (Lightweight & responsive)",
-          toolTip:
-            'Leaves line transitions to the lyrics engine itself — no scroll script is injected. The lightest option, and the most responsive.',
+          label: t('plugins.better-lyrics.menu.scrolling.smooth.label'),
+          sublabel: t('plugins.better-lyrics.menu.scrolling.smooth.sublabel'),
+          toolTip: t('plugins.better-lyrics.menu.scrolling.smooth.tooltip'),
           type: 'radio',
           checked: currentScrolling === 'smooth',
           click: async () => {
@@ -261,10 +265,14 @@ export default createPlugin({
             await refresh?.();
             const result = await dialog.showMessageBox(window, {
               type: 'info',
-              title: 'Scrolling Mode Changed',
-              message:
-                'Scrolling mode has been changed to Smooth Scrolling. The app needs to restart to apply the change.',
-              buttons: ['Restart Now', 'Later'],
+              title: t('plugins.better-lyrics.dialog.scrolling-changed.title'),
+              message: t(
+                'plugins.better-lyrics.dialog.scrolling-changed.message-smooth',
+              ),
+              buttons: [
+                t('main.dialog.restart-required.buttons.restart-now'),
+                t('main.dialog.restart-required.buttons.later'),
+              ],
               defaultId: 0,
               cancelId: 1,
             });
@@ -275,10 +283,9 @@ export default createPlugin({
           },
         },
         {
-          label: 'GlassyFlow Super',
-          sublabel: 'Overlapping spring waves, GPU-composited (Default)',
-          toolTip:
-            'Superposes overlapping spring scroll waves analytically into a single GPU-composited WAAPI animation per line. New lyric lines can join mid-scroll at any time without deferring, freezing, or artificial speedup.',
+          label: t('plugins.better-lyrics.menu.scrolling.super.label'),
+          sublabel: t('plugins.better-lyrics.menu.scrolling.super.sublabel'),
+          toolTip: t('plugins.better-lyrics.menu.scrolling.super.tooltip'),
           type: 'radio',
           checked: currentScrolling === 'glassyflow-super',
           click: async () => {
@@ -287,10 +294,14 @@ export default createPlugin({
             await refresh?.();
             const result = await dialog.showMessageBox(window, {
               type: 'info',
-              title: 'Scrolling Mode Changed',
-              message:
-                'Scrolling mode has been changed to GlassyFlow Super. The app needs to restart to apply the change.',
-              buttons: ['Restart Now', 'Later'],
+              title: t('plugins.better-lyrics.dialog.scrolling-changed.title'),
+              message: t(
+                'plugins.better-lyrics.dialog.scrolling-changed.message-super',
+              ),
+              buttons: [
+                t('main.dialog.restart-required.buttons.restart-now'),
+                t('main.dialog.restart-required.buttons.later'),
+              ],
               defaultId: 0,
               cancelId: 1,
             });
@@ -362,10 +373,12 @@ export default createPlugin({
           // Show restart dialog
           const result = await dialog.showMessageBox(window, {
             type: 'info',
-            title: 'Theme Changed',
-            message:
-              'Theme has been changed. The app needs to restart to apply the new theme.',
-            buttons: ['Restart Now', 'Later'],
+            title: t('plugins.better-lyrics.dialog.theme-changed.title'),
+            message: t('plugins.better-lyrics.dialog.theme-changed.message'),
+            buttons: [
+              t('main.dialog.restart-required.buttons.restart-now'),
+              t('main.dialog.restart-required.buttons.later'),
+            ],
             defaultId: 0,
             cancelId: 1,
           });

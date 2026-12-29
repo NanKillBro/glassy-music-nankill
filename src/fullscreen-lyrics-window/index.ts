@@ -11,6 +11,7 @@ import {
 } from 'electron';
 
 import * as config from '@/config';
+import { t } from '@/i18n';
 import { trackAuxiliaryWindow } from '@/providers/main-window-visibility';
 
 import {
@@ -285,8 +286,8 @@ async function openFullscreenWindow(
     isOpening = false;
     await dialog.showMessageBox({
       type: 'warning',
-      title: 'Fullscreen window unavailable',
-      message: 'Better Lyrics is not loaded. Enable it, then try again.',
+      title: t('main.dialog.fullscreen-window.unavailable-title'),
+      message: t('main.dialog.fullscreen-window.unavailable-message'),
     });
     return;
   }
@@ -314,7 +315,7 @@ async function openFullscreenWindow(
     show: false,
     backgroundColor: '#050506',
     autoHideMenuBar: true,
-    title: 'Fullscreen Now Playing',
+    title: t('main.dialog.fullscreen-window.window-title'),
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
@@ -436,8 +437,8 @@ async function openFullscreenWindow(
     fullscreenWindow = null;
     await dialog.showMessageBox({
       type: 'error',
-      title: 'Fullscreen window failed to load',
-      message: 'The Better Lyrics fullscreen page could not be loaded.',
+      title: t('main.dialog.fullscreen-window.load-failed-title'),
+      message: t('main.dialog.fullscreen-window.load-failed-message'),
     });
   } finally {
     isOpening = false;

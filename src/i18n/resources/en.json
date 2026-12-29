@@ -48,6 +48,21 @@
         "message": "Hide Menu is enabled",
         "title": "Hide Menu Enabled"
       },
+      "disable-min-size": {
+        "buttons": {
+          "cancel": "Cancel",
+          "turn-off": "Turn Off"
+        },
+        "message": "Disabling this can make the app freely adjust window size, but making the window size too small can cause layout breaking and may require restarting the app to fix the issue. Only turn this off if you know what you are doing.",
+        "title": "Disable Minimum Window Size"
+      },
+      "fullscreen-window": {
+        "load-failed-message": "The Better Lyrics fullscreen page could not be loaded.",
+        "load-failed-title": "Fullscreen window failed to load",
+        "unavailable-message": "Better Lyrics is not loaded. Enable it, then try again.",
+        "unavailable-title": "Fullscreen window unavailable",
+        "window-title": "Fullscreen Now Playing"
+      },
       "linux-webgpu": {
         "buttons": {
           "cancel": "Cancel",
@@ -100,6 +115,26 @@
         "message": "\"{{pluginName}}\" needs to restart",
         "title": "Restart Required"
       },
+      "restart-required": {
+        "buttons": {
+          "later": "Later",
+          "restart-now": "Restart Now"
+        },
+        "message": "A restart is required for this setting to apply.",
+        "title": "Restart Required"
+      },
+      "waapi-polyfill-warning": {
+        "buttons": {
+          "allow-and-switch": "Allow + switch to Smooth Scrolling",
+          "allow-anyway": "Allow anyway",
+          "keep-blocked": "Keep blocked"
+        },
+        "detail-smooth": "Smooth Scrolling keeps working with the polyfill, but native WAAPI is faster.",
+        "detail-super": "Keep it blocked, or allow it and switch to Smooth Scrolling.",
+        "message-smooth": "YouTube Music's WAAPI polyfill is a compatibility shim that adds main-thread overhead on Chromium. Blocking it is recommended.",
+        "message-super": "GlassyFlow Super needs the native Web Animations API. YouTube Music's polyfill replaces document.timeline and will break Super scrolling; it also adds main-thread overhead.",
+        "title": "Allow WAAPI polyfill?"
+      },
       "unresponsive": {
         "buttons": {
           "quit": "Quit",
@@ -149,6 +184,9 @@
               },
               "disable-background-throttling": "Disable background throttling",
               "disable-hardware-acceleration": "Disable hardware acceleration",
+              "disable-min-size": "Disable Minimum Window Size",
+              "disable-splash": "Disable Startup Splash Screen",
+              "disable-waapi-polyfill": "Block YouTube Music WAAPI polyfill",
               "enable-linux-webgpu": "Enable WebGPU (Experimental)",
               "handle-external-links": "Open external music links",
               "edit-config-json": "Edit config.json",
@@ -259,7 +297,20 @@
           "reset-zoom": "Actual Size",
           "toggle-fullscreen": "Toggle Full Screen",
           "zoom-in": "Zoom In",
-          "zoom-out": "Zoom Out"
+          "zoom-out": "Zoom Out",
+          "fullscreen-mode": {
+            "label": "Fullscreen mode",
+            "submenu": {
+              "os-fullscreen": "OS fullscreen",
+              "windowed-fullscreen": "Windowed fullscreen",
+              "toggle-lyrics-window": "Toggle separate lyrics window",
+              "always-on-top": "Always keep lyrics window on top",
+              "remember-bounds": "Remember lyrics window size and position",
+              "show-timeline": "Show playback timeline in lyrics window",
+              "duplicate-lyrics-notice": "Warn when lyrics render in both windows"
+            }
+          },
+          "resync-lyrics": "Resync Lyrics"
         }
       }
     },
@@ -274,6 +325,96 @@
         "default": "{{applicationName}}",
         "with-song-info": "{{applicationName}}: {{artist}} - {{title}}"
       }
+    },
+    "about": {
+      "title": "About Glassy Music",
+      "close": "Close",
+      "developed-by": "Developed by",
+      "whats-new": "What's New",
+      "version": "Version {{version}}",
+      "based-on": "Based on",
+      "by": "by",
+      "source-code": "Source code available at"
+    },
+    "custom-css": {
+      "title": "Custom CSS",
+      "badge": "Glassy Merge Theme",
+      "close": "Close",
+      "enabled": "Enabled",
+      "live-sync": "Live sync",
+      "hint": "Ctrl+S / Ctrl+Enter to apply",
+      "placeholder": "/* Add custom CSS for Glassy Merge Theme here. Use !important if overriding locked rules. */",
+      "loading": "Loading…",
+      "clear": "Clear",
+      "confirm-clear": "Confirm clear?",
+      "apply": "Apply",
+      "counts": "{{lines}} ln · {{chars}} ch",
+      "status": {
+        "error": "Error: {{error}}",
+        "applied-live": "Applied live",
+        "saved-disabled": "Saved (disabled)",
+        "empty": "Empty — no custom CSS active",
+        "saved-theme": "Saved (inactive on Better Lyrics Theme)",
+        "saved": "Saved",
+        "save-failed": "Save failed",
+        "unsaved": "Unsaved changes",
+        "syncing": "Syncing…",
+        "disabled": "Disabled",
+        "synced": "Synced",
+        "load-failed": "Failed to load"
+      }
+    },
+    "font-settings": {
+      "title": "Font Settings",
+      "subtitle": "Customize fonts for YouTube Music UI and Lyrics",
+      "close": "Close",
+      "save": "Save & Apply",
+      "help": {
+        "summary": "How to use — click to expand",
+        "family-label": "Font Family:",
+        "family-desc": "Enter a font name installed on your computer.",
+        "common": "Common:",
+        "fallback": "If the font is not found, the browser will use a fallback.",
+        "size-label": "Font Size:",
+        "size-desc": "Numbers only. <code>px</code> = fixed, <code>rem</code> = relative.",
+        "weight-label": "Font Weight:",
+        "weight-desc": "100 (thin) → 900 (black). Common: 400 (regular), 700 (bold).",
+        "note": "Note: Only Merge Theme is supported."
+      },
+      "sections": {
+        "youtube-ui": "YouTube Music UI & Song Info",
+        "lyrics": "Lyrics (Better Lyrics)"
+      },
+      "fields": {
+        "family": "Family",
+        "google-font": "Load from Google Fonts",
+        "google-font-tooltip": "Type exact font name from fonts.google.com. We will download it automatically!",
+        "size": "Size",
+        "size-tooltip": "This size only applies to the Song Info text (title & artist) to preserve YouTube Music's default visual hierarchy.",
+        "weight": "Weight"
+      },
+      "weights": {
+        "light": "Light",
+        "regular": "Regular",
+        "medium": "Medium",
+        "semi": "Semi",
+        "bold": "Bold",
+        "extra": "Extra"
+      },
+      "status": {
+        "checking": "Checking...",
+        "found": "✓ Found",
+        "not-found": "Not Found",
+        "offline": "Offline"
+      },
+      "toast": {
+        "invalid": "⚠️ Invalid values — check highlighted fields",
+        "saved": "✅ Saved! Some display issues may occur, please restart the app for best results."
+      }
+    },
+    "fullscreen-lyrics-notice": {
+      "message": "Lyrics are animating here and in the separate lyrics window, so this song is rendered twice.",
+      "dismiss": "Dismiss"
     }
   },
   "plugins": {
@@ -283,7 +424,13 @@
     },
     "album-actions": {
       "description": "Adds Undislike, Dislike, Like, and Unlike buttons to apply this to all songs in a playlist or album",
-      "name": "Album Actions"
+      "name": "Album Actions",
+      "templates": {
+        "like-all": "Like all",
+        "unlike-all": "Unlike all",
+        "dislike-all": "Dislike all",
+        "undislike-all": "Undislike all"
+      }
     },
     "album-color-theme": {
       "description": "Applies a dynamic theme and visual effects based on the album color palette",
@@ -1151,7 +1298,12 @@
     },
     "taskbar-mediacontrol": {
       "description": "Control playback from your Windows taskbar",
-      "name": "Taskbar Media Control"
+      "name": "Taskbar Media Control",
+      "templates": {
+        "previous": "Previous",
+        "play-pause": "Play/Pause",
+        "next": "Next"
+      }
     },
     "touchbar": {
       "description": "Adds a TouchBar widget for macOS users",
@@ -1239,6 +1391,57 @@
         "visualizer-type": "Visualizer Type"
       },
       "name": "Visualizer"
+    },
+    "better-lyrics": {
+      "name": "Better Lyrics",
+      "menu": {
+        "open-settings": "Open Settings",
+        "change-fonts": "Change Fonts...",
+        "scrolling": {
+          "label": "Scrolling",
+          "smooth": {
+            "label": "Smooth Scrolling",
+            "sublabel": "Engine's built-in scrolling (Lightweight & responsive)",
+            "tooltip": "Leaves line transitions to the lyrics engine itself — no scroll script is injected. The lightest option, and the most responsive."
+          },
+          "super": {
+            "label": "GlassyFlow Super",
+            "sublabel": "Overlapping spring waves, GPU-composited (Default)",
+            "tooltip": "Superposes overlapping spring scroll waves analytically into a single GPU-composited WAAPI animation per line. New lyric lines can join mid-scroll at any time without deferring, freezing, or artificial speedup."
+          }
+        }
+      },
+      "settings-window": {
+        "title": "Better Lyrics Settings"
+      },
+      "dialog": {
+        "scrolling-changed": {
+          "title": "Scrolling Mode Changed",
+          "message-smooth": "Scrolling mode has been changed to Smooth Scrolling. The app needs to restart to apply the change.",
+          "message-super": "Scrolling mode has been changed to GlassyFlow Super. The app needs to restart to apply the change."
+        },
+        "theme-changed": {
+          "title": "Theme Changed",
+          "message": "Theme has been changed. The app needs to restart to apply the new theme."
+        }
+      }
+    },
+    "better-lyrics-shaders": {
+      "name": "Better Lyrics Shaders",
+      "description": "Adds shader effects to lyrics background",
+      "menu": {
+        "open-settings": "Open Settings"
+      }
+    },
+    "youtubediscordpresence": {
+      "name": "Discord Rich Presence (XFG16)",
+      "description": "An alternative version of the default Discord Rich Presence plugin, made by XFG16. It requires setting up some additional things to work, details at https://github.com/XFG16/YouTubeDiscordPresence.",
+      "menu": {
+        "open-settings": "Open Settings"
+      },
+      "settings-window": {
+        "title": "YouTube Discord Presence Settings"
+      }
     }
   }
 }

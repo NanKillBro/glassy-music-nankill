@@ -48,6 +48,64 @@
         "message": "Ẩn Menu đã được bật",
         "title": "Ẩn Menu đã được bật"
       },
+      "disable-min-size": {
+        "buttons": {
+          "cancel": "Hủy",
+          "turn-off": "Tắt"
+        },
+        "message": "Tắt tùy chọn này cho phép bạn tự do điều chỉnh kích thước cửa sổ, nhưng nếu thu nhỏ quá mức có thể làm vỡ giao diện và cần khởi động lại ứng dụng để khắc phục. Chỉ tắt nếu bạn hiểu rõ mình đang làm gì.",
+        "title": "Tắt kích thước cửa sổ tối thiểu"
+      },
+      "fullscreen-window": {
+        "load-failed-message": "Không thể tải trang toàn màn hình của Better Lyrics.",
+        "load-failed-title": "Không thể tải cửa sổ toàn màn hình",
+        "unavailable-message": "Better Lyrics chưa được tải. Hãy bật nó rồi thử lại.",
+        "unavailable-title": "Cửa sổ toàn màn hình không khả dụng",
+        "window-title": "Đang phát toàn màn hình"
+      },
+      "linux-webgpu": {
+        "buttons": {
+          "cancel": "Hủy",
+          "enable-and-restart": "Bật & Khởi động lại",
+          "enable-later": "Bật (Khởi động lại sau)",
+          "restart-later": "Khởi động lại sau",
+          "restart-now": "Khởi động lại ngay"
+        },
+        "disabled-message": "WebGPU thử nghiệm trên Linux đã được tắt. Hãy khởi động lại ứng dụng để thay đổi có hiệu lực.",
+        "restart-title": "Yêu cầu khởi động lại"
+      },
+      "linux-webgpu-confirm": {
+        "buttons": {
+          "keep": "Giữ trạng thái bật",
+          "revert": "Hoàn tác & Khởi động lại"
+        },
+        "detail": "Đã phát hiện bộ điều hợp WebGPU: {{adapter}} (tự kiểm tra thành công).\n\nNếu cửa sổ bị lỗi hiển thị hoặc đen, hãy đợi {{seconds}} giây để ứng dụng tự động hoàn tác và khởi động lại.",
+        "message": "Giữ WebGPU thử nghiệm trên Linux ở trạng thái bật?",
+        "title": "Xác nhận Linux WebGPU"
+      },
+      "linux-webgpu-enable": {
+        "detail-gpu": "GPU phát hiện được: {{gpu}}",
+        "detail-safety": "Sử dụng khả năng tương tác GL-Vulkan WebGPU của Chromium (--ignore-gpu-blocklist) trong khi vẫn giữ WebGL2/Shaders trên OpenGL ES. Tự động hoàn tác nếu gặp sự cố, tự kiểm tra điểm ảnh thất bại hoặc không được xác nhận trong 15 giây ở lần khởi chạy tiếp theo. Lối thoát khẩn cấp: khởi chạy với --disable-webgpu hoặc GLASSY_DISABLE_WEBGPU=1.",
+        "ha-disabled": "Tăng tốc phần cứng hiện đang bị tắt. Hãy bật lại tăng tốc phần cứng và khởi động lại trước khi bật Linux WebGPU.",
+        "message": "Bật WebGPU phần cứng thử nghiệm trên Linux?",
+        "software-renderer": "Đã phát hiện kết xuất phần mềm, vì vậy WebGPU phần cứng không khả dụng trong phiên này.",
+        "title": "Bật Linux WebGPU (Thử nghiệm)",
+        "unknown-gpu": "GPU không xác định",
+        "warn-no-icd": "Cảnh báo: Không tìm thấy tệp ICD Vulkan nào trong /usr/share/vulkan/icd.d hoặc /etc/vulkan/icd.d. WebGPU có thể không khởi tạo được và tự động hoàn tác.",
+        "warn-no-mesa-layer": "Cảnh báo: Đã phát hiện nhiều GPU, nhưng không tìm thấy lớp VkLayer_MESA_device_select của Mesa. Nếu WebGPU chọn nhầm GPU, bước tự kiểm tra sẽ tự động hoàn tác."
+      },
+      "linux-webgpu-failed": {
+        "detail": "Lý do: {{reason}}\n\nCài đặt đã được tự động tắt. Hãy khởi động lại để quay về các cờ khởi chạy bình thường.",
+        "message": "Tự kiểm tra WebGPU thử nghiệm trên Linux thất bại và đã bị tắt.",
+        "title": "Đã tắt Linux WebGPU"
+      },
+      "linux-webgpu-reverted": {
+        "detail-crash": "Lần khởi chạy trước không kết thúc bình thường khi WebGPU thử nghiệm trên Linux đang bật, nên nó đã được tự động tắt.",
+        "detail-gpu-crash": "Tiến trình GPU gặp sự cố liên tục khi WebGPU thử nghiệm trên Linux đang bật, nên nó đã được tự động tắt.",
+        "detail-unconfirmed": "WebGPU thử nghiệm trên Linux không được xác nhận trong vòng 15 giây ở lần khởi chạy trước, nên nó đã được tự động tắt.",
+        "message": "WebGPU thử nghiệm trên Linux đã được tự động tắt.",
+        "title": "Đã hoàn tác Linux WebGPU"
+      },
       "need-to-restart": {
         "buttons": {
           "later": "Để sau",
@@ -56,6 +114,26 @@
         "detail": "Phần mở rộng \"{{pluginName}}\" yêu cầu khởi động lại ứng dụng để áp dụng",
         "message": "\"{{pluginName}}\" cần khởi động lại",
         "title": "Yêu cầu khởi động lại"
+      },
+      "restart-required": {
+        "buttons": {
+          "later": "Để sau",
+          "restart-now": "Khởi động lại ngay"
+        },
+        "message": "Cần khởi động lại để áp dụng cài đặt này.",
+        "title": "Yêu cầu khởi động lại"
+      },
+      "waapi-polyfill-warning": {
+        "buttons": {
+          "allow-and-switch": "Cho phép + chuyển sang Cuộn mượt",
+          "allow-anyway": "Vẫn cho phép",
+          "keep-blocked": "Tiếp tục chặn"
+        },
+        "detail-smooth": "Cuộn mượt vẫn hoạt động với polyfill, nhưng WAAPI gốc nhanh hơn.",
+        "detail-super": "Hãy tiếp tục chặn nó, hoặc cho phép và chuyển sang Cuộn mượt.",
+        "message-smooth": "Polyfill WAAPI của YouTube Music là lớp tương thích gây thêm tải cho luồng chính trên Chromium. Nên chặn nó.",
+        "message-super": "GlassyFlow Super cần Web Animations API gốc. Polyfill của YouTube Music thay thế document.timeline và sẽ làm hỏng chế độ cuộn Super; đồng thời nó cũng làm tăng tải trên luồng chính.",
+        "title": "Cho phép polyfill WAAPI?"
       },
       "unresponsive": {
         "buttons": {
@@ -71,7 +149,8 @@
         "buttons": {
           "disable": "Tắt cập nhật",
           "download": "Tải xuống",
-          "ok": "Đồng ý"
+          "ok": "Đồng ý",
+          "whats-new": "Có gì mới"
         },
         "detail": "Đã có phiên bản mới hơn, bạn có thể tải xuống tại {{downloadLink}}",
         "message": "Đã có một phiên bản mới",
@@ -97,7 +176,19 @@
             "label": "Tùy chọn nâng cao",
             "submenu": {
               "auto-reset-app-cache": "Làm mới bộ nhớ đệm khi mở ứng dụng",
+              "background-throttling-warning": {
+                "title": "Bật giới hạn chạy nền",
+                "message": "Chuyển bài mờ dần loại 1 (âm thanh bóng) điều khiển hiệu ứng bằng bộ hẹn giờ JS, vốn bị Chromium giới hạn khi cửa sổ bị ẩn hoặc bị che khuất. Khi bật giới hạn chạy nền, hiệu ứng chuyển bài loại 1 có thể bị giật hoặc không kích hoạt. Loại 2 (liền mạch) không bị ảnh hưởng.",
+                "cancel": "Hủy",
+                "enable-anyway": "Vẫn bật"
+              },
+              "disable-background-throttling": "Tắt giới hạn chạy nền",
               "disable-hardware-acceleration": "Vô hiệu hóa tăng tốc phần cứng",
+              "disable-min-size": "Tắt kích thước cửa sổ tối thiểu",
+              "disable-splash": "Tắt màn hình chờ khởi động",
+              "disable-waapi-polyfill": "Chặn polyfill WAAPI của YouTube Music",
+              "enable-linux-webgpu": "Bật WebGPU (Thử nghiệm)",
+              "handle-external-links": "Mở liên kết nhạc bên ngoài",
               "edit-config-json": "Chỉnh sửa config.json",
               "override-user-agent": "Ghi đè User-Agent",
               "restart-on-config-changes": "Khởi động lại khi thay đổi cấu hình",
@@ -147,9 +238,23 @@
               "play-pause-on-click": "Phát/Tạm dừng khi nhấp chuột"
             }
           },
+          "artwork-resolution": {
+            "label": "Độ phân giải ảnh bìa bên ngoài",
+            "low": "Thấp (480p)",
+            "medium": "Trung bình (544p, mặc định)",
+            "high": "Cao (1024p)",
+            "hint": "Dùng cho trình điều khiển đa phương tiện hệ thống, Discord và thông báo — không ảnh hưởng trình phát trong ứng dụng."
+          },
           "visual-tweaks": {
             "label": "Tinh chỉnh hình ảnh",
             "submenu": {
+              "like-buttons": {
+                "default": "Mặc định",
+                "force-show": "Tập trung hiển thị",
+                "hide": "Ẩn",
+                "swap": "Hoán đổi thứ tự nút Thích",
+                "label": "Nút thích"
+              },
               "custom-window-title": {
                 "label": "Tiêu đề cửa sổ tùy chỉnh",
                 "prompt": {
@@ -157,15 +262,9 @@
                   "placeholder": "Ví dụ: {{applicationName}}"
                 }
               },
-              "like-buttons": {
-                "default": "Mặc định",
-                "force-show": "Tập trung hiển thị",
-                "hide": "Ẩn",
-                "label": "Nút thích",
-                "swap": "Hoán đổi thứ tự nút Thích"
-              },
               "remove-upgrade-button": "Xóa nút nâng cấp",
               "hide-comments-button": "Tắt nút bình luận",
+              "custom-css": "CSS tùy chỉnh...",
               "theme": {
                 "dialog": {
                   "button": {
@@ -198,7 +297,20 @@
           "reset-zoom": "Đặt lại",
           "toggle-fullscreen": "Bật chế độ toàn màn hình",
           "zoom-in": "Phóng to",
-          "zoom-out": "Thu nhỏ"
+          "zoom-out": "Thu nhỏ",
+          "fullscreen-mode": {
+            "label": "Chế độ toàn màn hình",
+            "submenu": {
+              "os-fullscreen": "Toàn màn hình hệ điều hành",
+              "windowed-fullscreen": "Toàn màn hình trong cửa sổ",
+              "toggle-lyrics-window": "Bật/tắt cửa sổ lời bài hát riêng",
+              "always-on-top": "Luôn giữ cửa sổ lời bài hát ở trên cùng",
+              "remember-bounds": "Ghi nhớ kích thước và vị trí cửa sổ lời bài hát",
+              "show-timeline": "Hiển thị thanh tiến trình phát trong cửa sổ lời bài hát",
+              "duplicate-lyrics-notice": "Cảnh báo khi lời bài hát hiển thị ở cả hai cửa sổ"
+            }
+          },
+          "resync-lyrics": "Đồng bộ lại lời bài hát"
         }
       }
     },
@@ -213,6 +325,96 @@
         "default": "{{applicationName}}",
         "with-song-info": "{{applicationName}}: {{artist}} - {{title}}"
       }
+    },
+    "about": {
+      "title": "Giới thiệu về Glassy Music",
+      "close": "Đóng",
+      "developed-by": "Phát triển bởi",
+      "whats-new": "Có gì mới",
+      "version": "Phiên bản {{version}}",
+      "based-on": "Dựa trên",
+      "by": "bởi",
+      "source-code": "Mã nguồn có tại"
+    },
+    "custom-css": {
+      "title": "CSS tùy chỉnh",
+      "badge": "Glassy Merge Theme",
+      "close": "Đóng",
+      "enabled": "Đã bật",
+      "live-sync": "Đồng bộ trực tiếp",
+      "hint": "Ctrl+S / Ctrl+Enter để áp dụng",
+      "placeholder": "/* Thêm CSS tùy chỉnh cho Glassy Merge Theme tại đây. Dùng !important nếu cần ghi đè quy tắc bị khóa. */",
+      "loading": "Đang tải…",
+      "clear": "Xóa",
+      "confirm-clear": "Xác nhận xóa?",
+      "apply": "Áp dụng",
+      "counts": "{{lines}} dòng · {{chars}} ký tự",
+      "status": {
+        "error": "Lỗi: {{error}}",
+        "applied-live": "Đã áp dụng trực tiếp",
+        "saved-disabled": "Đã lưu (đang tắt)",
+        "empty": "Trống — không có CSS tùy chỉnh nào đang hoạt động",
+        "saved-theme": "Đã lưu (không hoạt động trên Better Lyrics Theme)",
+        "saved": "Đã lưu",
+        "save-failed": "Lưu thất bại",
+        "unsaved": "Thay đổi chưa lưu",
+        "syncing": "Đang đồng bộ…",
+        "disabled": "Đã tắt",
+        "synced": "Đã đồng bộ",
+        "load-failed": "Tải thất bại"
+      }
+    },
+    "font-settings": {
+      "title": "Cài đặt phông chữ",
+      "subtitle": "Tùy chỉnh phông chữ cho giao diện YouTube Music và Lời bài hát",
+      "close": "Đóng",
+      "save": "Lưu & Áp dụng",
+      "help": {
+        "summary": "Hướng dẫn sử dụng — nhấn để mở rộng",
+        "family-label": "Họ phông chữ:",
+        "family-desc": "Nhập tên phông chữ đã cài đặt trên máy tính của bạn.",
+        "common": "Phổ biến:",
+        "fallback": "Nếu không tìm thấy phông chữ, trình duyệt sẽ dùng phông dự phòng.",
+        "size-label": "Cỡ chữ:",
+        "size-desc": "Chỉ nhập số. <code>px</code> = cố định, <code>rem</code> = tương đối.",
+        "weight-label": "Độ đậm phông chữ:",
+        "weight-desc": "100 (mảnh) → 900 (đậm đặc). Phổ biến: 400 (thường), 700 (đậm).",
+        "note": "Lưu ý: Chỉ hỗ trợ Merge Theme."
+      },
+      "sections": {
+        "youtube-ui": "Giao diện YouTube Music & Thông tin bài hát",
+        "lyrics": "Lời bài hát (Better Lyrics)"
+      },
+      "fields": {
+        "family": "Phông chữ",
+        "google-font": "Tải từ Google Fonts",
+        "google-font-tooltip": "Nhập chính xác tên phông chữ từ fonts.google.com. Ứng dụng sẽ tự động tải về!",
+        "size": "Kích thước",
+        "size-tooltip": "Kích thước này chỉ áp dụng cho phần thông tin bài hát (tên bài & nghệ sĩ) nhằm giữ nguyên bố cục phân cấp mặc định của YouTube Music.",
+        "weight": "Độ đậm"
+      },
+      "weights": {
+        "light": "Nhạt",
+        "regular": "Thường",
+        "medium": "Trung bình",
+        "semi": "Hơi đậm",
+        "bold": "Đậm",
+        "extra": "Rất đậm"
+      },
+      "status": {
+        "checking": "Đang kiểm tra...",
+        "found": "✓ Đã tìm thấy",
+        "not-found": "Không tìm thấy",
+        "offline": "Ngoại tuyến"
+      },
+      "toast": {
+        "invalid": "⚠️ Giá trị không hợp lệ — hãy kiểm tra các trường được đánh dấu",
+        "saved": "✅ Đã lưu! Có thể xảy ra một số lỗi hiển thị, vui lòng khởi động lại ứng dụng để đạt kết quả tốt nhất."
+      }
+    },
+    "fullscreen-lyrics-notice": {
+      "message": "Lời bài hát đang chạy hiệu ứng ở cả đây và trong cửa sổ lời bài hát riêng, nên bài hát này đang được kết xuất hai lần.",
+      "dismiss": "Ẩn thông báo"
     }
   },
   "plugins": {
@@ -222,7 +424,13 @@
     },
     "album-actions": {
       "description": "Thêm nút Hủy không thích, Không thích, Thích và Hủy thích để áp dụng cho tất cả bài hát trong danh sách phát hoặc album",
-      "name": "Tác vụ với album"
+      "name": "Tác vụ với album",
+      "templates": {
+        "like-all": "Thích tất cả",
+        "unlike-all": "Bỏ thích tất cả",
+        "dislike-all": "Không thích tất cả",
+        "undislike-all": "Bỏ không thích tất cả"
+      }
     },
     "album-color-theme": {
       "description": "Áp dụng chủ đề động và hiệu ứng hình ảnh dựa trên bảng màu của album",
@@ -316,24 +524,24 @@
         "hostname": {
           "label": "Tên máy chủ"
         },
+        "port": {
+          "label": "Cổng"
+        },
         "https": {
           "label": "HTTPS & Chứng chỉ",
           "submenu": {
-            "cert": {
-              "dialogTitle": "Chọn tệp chứng chỉ HTTPS",
-              "label": "Tệp chứng chỉ (.crt/.pem)"
-            },
             "enable-https": {
               "label": "Bật HTTPS"
             },
+            "cert": {
+              "label": "Tệp chứng chỉ (.crt/.pem)",
+              "dialogTitle": "Chọn tệp chứng chỉ HTTPS"
+            },
             "key": {
-              "dialogTitle": "Chọn tệp khóa riêng HTTPS",
-              "label": "Tệp khóa riêng (.key/.pem)"
+              "label": "Tệp khóa riêng (.key/.pem)",
+              "dialogTitle": "Chọn tệp khóa riêng HTTPS"
             }
           }
-        },
-        "port": {
-          "label": "Cổng"
         }
       },
       "name": "Máy chủ API [Thử nghiệm]",
@@ -367,12 +575,12 @@
       "name": "Bộ chuyển đổi xác minh máy chủ Proxy",
       "prompt": {
         "hostname": {
-          "label": "Nhập tên của máy chủ proxy lân cận (yêu cầu khởi động lại ứng dụng):",
-          "title": "Tên máy chủ Proxy"
+          "title": "Tên máy chủ Proxy",
+          "label": "Nhập tên của máy chủ proxy lân cận (yêu cầu khởi động lại ứng dụng):"
         },
         "port": {
-          "label": "Nhập cổng của máy chủ proxy lận cận (bắt buộc khởi động lại ứng dụng):",
-          "title": "Cổng máy chủ Proxy"
+          "title": "Cổng máy chủ Proxy",
+          "label": "Nhập cổng của máy chủ proxy lận cận (bắt buộc khởi động lại ứng dụng):"
         }
       }
     },
@@ -409,14 +617,14 @@
     },
     "clock": {
       "description": "Thêm đồng hồ vào thanh điều hướng",
+      "name": "Đồng hồ",
       "menu": {
         "format": {
-          "24-hour-format": "Định dạng 24h",
+          "label": "Định dạng",
           "display-seconds": "Hiển thị giây",
-          "label": "Định dạng"
+          "24-hour-format": "Định dạng 24h"
         }
-      },
-      "name": "Đồng hồ"
+      }
     },
     "compact-sidebar": {
       "description": "Luôn đặt thanh bên ở chế độ thu gọn",
@@ -425,7 +633,8 @@
     "crossfade": {
       "description": "Chuyển tiếp giữa các bài hát",
       "menu": {
-        "advanced": "Nâng cao"
+        "advanced": "Nâng cao",
+        "use-po-token": "Dùng PoToken (nếu chuyển bài mờ dần không hoạt động tốt)"
       },
       "name": "Xen kẽ [Thử nghiệm]",
       "prompt": {
@@ -438,9 +647,24 @@
               "linear": "Trực tuyến",
               "logarithmic": "Logarit"
             },
-            "seconds-before-end": "Xen kẽ N giây trước khi kết thúc"
+            "seconds-before-end": "Xen kẽ N giây trước khi kết thúc",
+            "type": {
+              "1": "Loại 1 — âm thanh bóng (cũ)",
+              "2": "Loại 2 — liền mạch (tải trước bài tiếp theo)",
+              "label": "Loại chuyển bài mờ dần"
+            }
           },
           "title": "Tùy chọn xen kẽ"
+        },
+        "throttle-warning": {
+          "title": "Giới hạn chạy nền đang bật",
+          "message": "Chuyển bài mờ dần loại 1 dùng bộ hẹn giờ JS, vốn bị Chromium giới hạn khi cửa sổ bị ẩn hoặc bị che khuất — hiệu ứng có thể bị giật hoặc không kích hoạt. Hãy tắt giới hạn chạy nền (Tùy chọn > Tùy chọn nâng cao), hoặc dùng loại 2 vốn được lập lịch theo đồng hồ âm thanh và không bị ảnh hưởng.",
+          "buttons": {
+            "cancel": "Hủy",
+            "disable-throttling": "Tắt giới hạn & dùng loại 1",
+            "switch-to-type-2": "Chuyển sang loại 2",
+            "use-anyway": "Vẫn dùng loại 1"
+          }
         }
       }
     },
@@ -498,6 +722,10 @@
         }
       }
     },
+    "dismiss-multidevice-popup": {
+      "description": "Tự động đóng cửa sổ bật lên đa thiết bị",
+      "name": "Đóng cửa sổ đa thiết bị"
+    },
     "do-not-track": {
       "description": "Chặn mọi trình theo dõi từ đầu",
       "menu": {
@@ -546,6 +774,12 @@
           "trying-to-get-playlist-id": "Đang lấy ID danh sách phát: {{playlistId}}",
           "video-id-not-found": "Không tìm thấy video",
           "writing-id3": "Đang ghi thẻ ID3…"
+        },
+        "notification": {
+          "done": {
+            "body": "{{name}}\n{{format}}",
+            "title": "Tải xuống hoàn tất"
+          }
         }
       },
       "description": "Tải xuống MP3 / âm thanh nguồn trực tiếp từ giao diện",
@@ -566,6 +800,7 @@
             "seconds": "Giây"
           }
         },
+        "download-now-playing": "Tải xuống bài đang phát (chất lượng gốc)",
         "download-playlist": "Tải danh sách phát",
         "presets": "Tùy chọn định dạng",
         "skip-existing": "Bỏ qua các tập tin đã có"
@@ -581,14 +816,36 @@
     "equalizer": {
       "description": "Thêm bộ chỉnh âm để điều chỉnh âm thanh cho trình phát nhạc",
       "menu": {
+        "auto-preamp": "Tự động tiền khuếch đại (chống rè tiếng)",
+        "open": "Mở bộ chỉnh âm",
         "presets": {
           "label": "Thiết lập có sẵn",
           "list": {
-            "bass-booster": "Tăng âm trầm"
+            "acoustic": "Acoustic",
+            "bass-booster": "Tăng âm trầm",
+            "bass-reducer": "Giảm âm trầm",
+            "electronic": "Điện tử",
+            "flat": "Cân bằng",
+            "pop": "Pop",
+            "rock": "Rock",
+            "treble-booster": "Tăng âm bổng",
+            "vocal": "Giọng hát"
           }
-        }
+        },
+        "show-player-bar-control": "Hiện nút trên thanh phát nhạc"
       },
-      "name": "Bộ chỉnh âm"
+      "name": "Bộ chỉnh âm",
+      "ui": {
+        "auto-preamp": "Tự động tiền khuếch đại",
+        "auto-preamp-tooltip": "Tự động giảm mức khuếch đại để tránh méo tiếng khi tăng các dải tần",
+        "bypass": "Bỏ qua hiệu ứng",
+        "close": "Đóng bộ chỉnh âm",
+        "custom": "Tùy chỉnh",
+        "preamp-off": "Tắt tiền khuếch đại",
+        "preamp-value": "Tiền khuếch đại {{value}} dB",
+        "reset": "Đặt lại",
+        "reset-band": "Đặt lại dải tần về 0 dB"
+      }
     },
     "exponential-volume": {
       "description": "Làm cho thanh trượt âm lượng theo cấp số nhân để dễ dàng chọn âm lượng thấp hơn.",
@@ -697,6 +954,15 @@
     },
     "performance-improvement": {
       "description": "Cải thiện hiệu suất thông qua kích hoạt scripts thử nghiệm",
+      "menu": {
+        "content-visibility-list-items": "Bỏ qua dàn trang danh sách phát ngoài màn hình (content-visibility)",
+        "defer-offscreen-redux": "Trì hoãn cập nhật Redux store ngoài màn hình",
+        "remove-touch-overlay-will-change": "Xóa will-change khỏi lớp phủ nút",
+        "rewrite-expensive-has-selectors": "Viết lại các bộ chọn :has() tốn tài nguyên của YTM",
+        "rm3": "Tái chế các thành phần Polymer đã tách rời (RM3)",
+        "skip-list-item-padding-reflow": "Bỏ qua tính lại khoảng đệm menu danh sách phát",
+        "skip-visibility-logging": "Bỏ qua trình theo dõi hiển thị lượt xem"
+      },
       "name": "Cải thiện hiệu năng [Thử nghiệm]"
     },
     "picture-in-picture": {
@@ -722,8 +988,31 @@
         "button": "Ảnh trong ảnh"
       }
     },
+    "pitch-shift": {
+      "description": "Đổi tông bài hát mà không thay đổi tốc độ. Tăng hoặc giảm tối đa 12 nửa cung, dùng phím [ và ] để chỉnh và \\ để đặt lại. Tạo thêm khoảng 60 ms độ trễ âm thanh, có thể khiến lời bài hát lệch nhịp nhẹ",
+      "menu": {
+        "down": "Giảm cao độ (−1 nửa cung)",
+        "original-key": "Tông gốc",
+        "phase-locking": "Khóa pha chất lượng cao",
+        "reset": "Đặt lại về tông gốc",
+        "semitones": "{{value}} nửa cung",
+        "set": {
+          "label": "Đặt tông"
+        },
+        "show-player-bar-control": "Hiện điều khiển trên thanh phát nhạc",
+        "up": "Tăng cao độ (+1 nửa cung)"
+      },
+      "name": "Đổi cao độ",
+      "templates": {
+        "control": "Cao độ (nửa cung)",
+        "reset": "Đặt lại cao độ về tông gốc"
+      }
+    },
     "playback-speed": {
       "description": "Nghe nhanh, nghe chậm! Thêm thanh trượt kiểm soát tốc độ bài hát",
+      "menu": {
+        "vinyl-mode": "Chế độ đĩa than (tốc độ thay đổi cả cao độ)"
+      },
       "name": "Tốc độ phát lại",
       "templates": {
         "button": "Tốc độ"
@@ -787,8 +1076,8 @@
         "listenbrainz": {
           "token": "Nhập mã người dùng ListenBrainz"
         },
-        "scrobble-alternative-artist": "Dùng nghệ sĩ thay thế",
         "scrobble-alternative-title": "Dùng tiêu đề thay thế",
+        "scrobble-alternative-artist": "Dùng nghệ sĩ thay thế",
         "scrobble-other-media": "Scrobber nội dung khác"
       },
       "name": "Scrobbler",
@@ -824,6 +1113,78 @@
         }
       }
     },
+    "skip-ai-music": {
+      "description": "Bỏ qua nghệ sĩ và bài hát liên quan đến AI bằng Zoundhub, danh sách chặn tùy chỉnh và từ khóa tiêu đề",
+      "menu": {
+        "allowed-artists": {
+          "label": "Nghệ sĩ được phép ({{count}})"
+        },
+        "behavior": {
+          "label": "Khi bỏ qua"
+        },
+        "blocked-artists": {
+          "label": "Nghệ sĩ bị chặn ({{count}})"
+        },
+        "blocked-songs": {
+          "label": "Bài hát bị chặn ({{count}})"
+        },
+        "dislike-on-skip": "Không thích bài bị bỏ qua",
+        "keywords": {
+          "label": "Từ khóa tiêu đề ({{count}})"
+        },
+        "skip-common-keywords": "Bỏ qua các từ khóa tiêu đề AI phổ biến",
+        "use-community-list": "Dùng danh sách nghệ sĩ Zoundhub",
+        "zoundhub": {
+          "label": "Zoundhub",
+          "never": "chưa bao giờ",
+          "refresh": "Làm mới danh sách",
+          "status": "{{count}} nghệ sĩ từ {{score}}%+ (cập nhật {{fetched}})",
+          "threshold-value": "Ngưỡng SubmitHub: {{score}}%"
+        }
+      },
+      "name": "Bỏ qua nhạc AI",
+      "prompt": {
+        "threshold": {
+          "description": "Bỏ qua nghệ sĩ Zoundhub có điểm AI SubmitHub bằng hoặc cao hơn mức này.",
+          "title": "Ngưỡng SubmitHub",
+          "value": "{score}% trở lên"
+        },
+        "list-editor": {
+          "add": "Thêm",
+          "cancel": "Hủy",
+          "duplicate": "{name} đã có trong danh sách",
+          "empty": "Chưa thêm mục nào",
+          "remove": "Xóa",
+          "remove-named": "Xóa {name}",
+          "save": "Lưu"
+        },
+        "allowed-artists": {
+          "description": "Các nghệ sĩ này sẽ luôn được phát, ngay cả khi nằm trong danh sách bỏ qua.",
+          "placeholder": "Tên nghệ sĩ",
+          "title": "Nghệ sĩ được phép"
+        },
+        "blocked-artists": {
+          "description": "Thêm từng nghệ sĩ bạn muốn bỏ qua.",
+          "placeholder": "Tên nghệ sĩ",
+          "title": "Nghệ sĩ bị chặn"
+        },
+        "blocked-songs": {
+          "artist-placeholder": "Nghệ sĩ (tùy chọn)",
+          "description": "Thêm riêng nghệ sĩ và tên bài hát. Để trống nghệ sĩ nếu chỉ muốn chặn theo tên bài hát.",
+          "title": "Bài hát bị chặn",
+          "title-placeholder": "Tên bài hát"
+        },
+        "keywords": {
+          "description": "Thêm cụm từ cần bỏ qua khi xuất hiện trong tiêu đề hoặc tên nghệ sĩ.",
+          "placeholder": "Cụm từ",
+          "title": "Từ khóa tiêu đề"
+        }
+      },
+      "renderer": {
+        "block-artist": "Chặn nghệ sĩ",
+        "block-song": "Chặn bài hát"
+      }
+    },
     "skip-disliked-songs": {
       "description": "Tự động bỏ qua những bài hát bạn nhấn không thích",
       "name": "Bỏ qua bài hát không thích"
@@ -831,6 +1192,18 @@
     "skip-silences": {
       "description": "Tự động bỏ qua các đoạn im lặng trong bài hát",
       "name": "Bỏ qua đoạn im lặng"
+    },
+    "small-windows": {
+      "description": "Bố cục thích ứng và trình phát mini nổi cho cửa sổ nhỏ (Glassy theme). Tự động hạ kích thước cửa sổ tối thiểu.",
+      "name": "Small Windows (Beta)"
+    },
+    "smooth-transitions": {
+      "name": "Chuyển tiếp mượt mà",
+      "description": "Điều chỉnh âm lượng tăng/giảm mượt mà khi tạm dừng, tiếp tục hoặc chuyển bài thủ công thay vì dừng đột ngột. Không xử lý tiếng tách/ngắt khi đổi thiết bị đầu ra âm thanh hệ thống vì việc đó diễn ra bên dưới lớp âm thanh của trình duyệt.",
+      "menu": {
+        "fade-on-pause": "Giảm dần âm lượng khi tạm dừng",
+        "fade-on-skip": "Chuyển mượt khi bỏ qua thủ công (tiếp/trước)"
+      }
     },
     "sponsorblock": {
       "description": "Tự động bỏ qua các phần không phải âm nhạc như phần intro/outro hoặc các phần không được phát của video nhạc",
@@ -843,23 +1216,13 @@
         "not-found": "⚠️ Không tìm thấy lời cho bài hát này."
       },
       "menu": {
-        "convert-chinese-character": {
-          "label": "Chuyển đổi kí tự tiếng Trung",
-          "submenu": {
-            "disabled": {
-              "label": "Vô hiệu hóa",
-              "tooltip": "Vô hiệu hóa chuyển đổi kí tự tiếng Trung"
-            },
-            "simplified-to-traditional": {
-              "label": "Giản thể sang Phồn thể",
-              "tooltip": "Chuyển đổi tiếng Trung Giản thể sang tiếng Trung Phồn thể"
-            },
-            "traditional-to-simplified": {
-              "label": "Phồn thể sang Giản thể",
-              "tooltip": "Chuyển đổi tiếng Trung Phồn thể sang tiếng Trung Giản thể"
-            }
-          },
-          "tooltip": "Chuyển đổi kí tự tiếng Trung sang Phồn thể hoặc Giản thể"
+        "preferred-provider": {
+          "label": "Nhà cung cấp ưa thích",
+          "tooltip": "Chọn nhà cung cấp lời bài hát mặc định để sử dụng",
+          "none": {
+            "label": "Không có",
+            "tooltip": "Không có nhà cung cấp ưu thích"
+          }
         },
         "default-text-string": {
           "label": "Kí tự giữa các lời bài hát",
@@ -891,14 +1254,6 @@
           "label": "Làm cho lời bài hát được đồng bộ hoàn hảo",
           "tooltip": "Tính toán chính xác đến mili giây thời gian hiển thị dòng tiếp theo (có thể có tác động nhỏ đến hiệu suất)"
         },
-        "preferred-provider": {
-          "label": "Nhà cung cấp ưa thích",
-          "none": {
-            "label": "Không có",
-            "tooltip": "Không có nhà cung cấp ưu thích"
-          },
-          "tooltip": "Chọn nhà cung cấp lời bài hát mặc định để sử dụng"
-        },
         "romanization": {
           "label": "Chuyển lời bài hát sang chữ Latin",
           "tooltip": "Nếu lời bài hát đang ở ngôn ngữ khác, thử hiển thị phiên bản bảng chữ cái La-tinh."
@@ -910,6 +1265,24 @@
         "show-time-codes": {
           "label": "Hiện mốc thời gian",
           "tooltip": "Hiện mốc thời gian bên cạnh lời bài hát"
+        },
+        "convert-chinese-character": {
+          "label": "Chuyển đổi kí tự tiếng Trung",
+          "submenu": {
+            "disabled": {
+              "label": "Vô hiệu hóa",
+              "tooltip": "Vô hiệu hóa chuyển đổi kí tự tiếng Trung"
+            },
+            "simplified-to-traditional": {
+              "label": "Giản thể sang Phồn thể",
+              "tooltip": "Chuyển đổi tiếng Trung Giản thể sang tiếng Trung Phồn thể"
+            },
+            "traditional-to-simplified": {
+              "label": "Phồn thể sang Giản thể",
+              "tooltip": "Chuyển đổi tiếng Trung Phồn thể sang tiếng Trung Giản thể"
+            }
+          },
+          "tooltip": "Chuyển đổi kí tự tiếng Trung sang Phồn thể hoặc Giản thể"
         }
       },
       "name": "Lời bài hát được đồng bộ hoá",
@@ -923,13 +1296,14 @@
         "instrumental": "⚠️ - Đây là một bài hát không lời"
       }
     },
-    "small-windows": {
-      "description": "Bố cục thích ứng và trình phát mini nổi cho cửa sổ nhỏ (Glassy theme). Tự động hạ kích thước cửa sổ tối thiểu.",
-      "name": "Small Windows (Beta)"
-    },
     "taskbar-mediacontrol": {
       "description": "Điều khiển nhạc từ cửa sổ xem trước trên thanh tác vụ Windows của bạn",
-      "name": "Điều khiển phương tiện trên thanh tác vụ"
+      "name": "Điều khiển phương tiện trên thanh tác vụ",
+      "templates": {
+        "previous": "Trước",
+        "play-pause": "Phát/Tạm dừng",
+        "next": "Tiếp"
+      }
     },
     "touchbar": {
       "description": "Thêm tiện ích TouchBar cho người dùng macOS",
@@ -937,6 +1311,7 @@
     },
     "transparent-player": {
       "description": "Làm cửa sổ ứng dụng trong suốt với thanh trượt độ mờ riêng cho nền cửa sổ, shader và nền mờ trang chủ",
+      "name": "Trình phát trong suốt",
       "menu": {
         "open-settings": "Thanh trượt độ mờ…",
         "transparent-fullscreen": "Giữ trong suốt khi toàn màn hình",
@@ -953,27 +1328,26 @@
             "content": "Nội dung",
             "fullscreen-ui": "Giao diện toàn màn hình",
             "mica": "Mica",
-            "none": "Không có",
             "tabbed": "Tabbed",
             "under-page": "Phía dưới trang",
             "under-window": "Ở dưới cửa sổ",
-            "window": "Cửa sổ"
+            "window": "Cửa sổ",
+            "none": "Không có"
           }
         }
       },
-      "name": "Trình phát trong suốt",
       "panel": {
-        "close": "Đóng",
-        "homepage-blur-opacity": "Độ mờ nền trang chủ",
-        "homepage-blur-opacity-hint": "Nền ảnh bìa làm mờ trên Trang chủ & Tìm kiếm",
+        "title": "Cài đặt độ trong suốt",
         "reset": "Đặt lại",
+        "close": "Đóng",
+        "window-opacity": "Độ mờ nền cửa sổ",
+        "window-opacity-hint": "Lớp phủ tối phía trên màn hình nền / hiệu ứng hệ thống",
         "shader-opacity": "Độ mờ Shader",
         "shader-opacity-hint": "Độ đậm của shader động và nền trang phát nhạc",
-        "title": "Cài đặt độ trong suốt",
+        "homepage-blur-opacity": "Độ mờ nền trang chủ",
+        "homepage-blur-opacity-hint": "Nền ảnh bìa làm mờ trên Trang chủ & Tìm kiếm",
         "transparent-fullscreen": "Giữ trong suốt khi toàn màn hình",
-        "transparent-fullscreen-hint": "Tắt để dùng nền đặc khi vào toàn màn hình",
-        "window-opacity": "Độ mờ nền cửa sổ",
-        "window-opacity-hint": "Lớp phủ tối phía trên màn hình nền / hiệu ứng hệ thống"
+        "transparent-fullscreen-hint": "Tắt để dùng nền đặc khi vào toàn màn hình"
       }
     },
     "tuna-obs": {
@@ -1017,6 +1391,57 @@
         "visualizer-type": "Loại Sóng nhạc"
       },
       "name": "Sóng nhạc"
+    },
+    "better-lyrics": {
+      "name": "Better Lyrics",
+      "menu": {
+        "open-settings": "Mở cài đặt",
+        "change-fonts": "Đổi phông chữ...",
+        "scrolling": {
+          "label": "Cuộn lời bài hát",
+          "smooth": {
+            "label": "Cuộn mượt",
+            "sublabel": "Cuộn tích hợp của công cụ lời (Nhẹ & phản hồi nhanh)",
+            "tooltip": "Để công cụ lời bài hát tự xử lý chuyển dòng — không chèn mã cuộn nào. Tùy chọn nhẹ nhất và phản hồi nhanh nhất."
+          },
+          "super": {
+            "label": "GlassyFlow Super",
+            "sublabel": "Sóng đàn hồi chồng lấp, tăng tốc GPU (Mặc định)",
+            "tooltip": "Chồng lấp giải tích các sóng cuộn đàn hồi thành một hoạt ảnh WAAPI tăng tốc GPU duy nhất cho mỗi dòng. Các dòng lời mới có thể nối vào giữa chừng mà không bị trì hoãn, khựng hay tăng tốc giả tạo."
+          }
+        }
+      },
+      "settings-window": {
+        "title": "Cài đặt Better Lyrics"
+      },
+      "dialog": {
+        "scrolling-changed": {
+          "title": "Đã đổi chế độ cuộn",
+          "message-smooth": "Chế độ cuộn đã được đổi sang Cuộn mượt. Ứng dụng cần khởi động lại để áp dụng thay đổi.",
+          "message-super": "Chế độ cuộn đã được đổi sang GlassyFlow Super. Ứng dụng cần khởi động lại để áp dụng thay đổi."
+        },
+        "theme-changed": {
+          "title": "Đã đổi giao diện",
+          "message": "Giao diện đã được thay đổi. Ứng dụng cần khởi động lại để áp dụng giao diện mới."
+        }
+      }
+    },
+    "better-lyrics-shaders": {
+      "name": "Better Lyrics Shaders",
+      "description": "Thêm hiệu ứng shader vào nền lời bài hát",
+      "menu": {
+        "open-settings": "Mở cài đặt"
+      }
+    },
+    "youtubediscordpresence": {
+      "name": "Discord Rich Presence (XFG16)",
+      "description": "Phiên bản thay thế của plugin Discord Rich Presence mặc định, do XFG16 phát triển. Cần thiết lập thêm một vài bước để hoạt động, xem chi tiết tại https://github.com/XFG16/YouTubeDiscordPresence.",
+      "menu": {
+        "open-settings": "Mở cài đặt"
+      },
+      "settings-window": {
+        "title": "Cài đặt YouTube Discord Presence"
+      }
     }
   }
 }

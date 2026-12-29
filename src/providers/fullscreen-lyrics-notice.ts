@@ -2,6 +2,7 @@ import {
   FULLSCREEN_WINDOW_NOTICE_STATE,
   FULLSCREEN_WINDOW_NOTICE_STATE_REQUEST,
 } from '@/fullscreen-lyrics-window/channels';
+import { t } from '@/i18n';
 
 import type { FullscreenNoticeState } from '@/fullscreen-lyrics-window/types';
 
@@ -158,14 +159,13 @@ function ensureNotice(): HTMLDivElement {
   element.setAttribute('role', 'status');
 
   const text = document.createElement('span');
-  text.textContent =
-    'Lyrics are animating here and in the separate lyrics window, so this song is rendered twice.';
+  text.textContent = t('main.fullscreen-lyrics-notice.message');
   element.append(text);
 
   const dismiss = document.createElement('button');
   dismiss.type = 'button';
   dismiss.className = 'blfw-duplicate-lyrics-notice__dismiss';
-  dismiss.textContent = 'Dismiss';
+  dismiss.textContent = t('main.fullscreen-lyrics-notice.dismiss');
   dismiss.addEventListener('click', (event) => {
     event.stopPropagation();
     dismissed = true;

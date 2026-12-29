@@ -48,6 +48,64 @@
         "message": "메뉴 숨기기가 활성화되어 있음",
         "title": "메뉴 숨기기 활성화됨"
       },
+      "disable-min-size": {
+        "buttons": {
+          "cancel": "취소",
+          "turn-off": "끄기"
+        },
+        "message": "이 기능을 끄면 창 크기를 자유롭게 조절할 수 있지만, 창을 너무 작게 만들면 레이아웃이 깨질 수 있으며 문제를 해결하려면 앱을 다시 시작해야 할 수도 있습니다. 무엇을 하는지 정확히 알고 있는 경우에만 끄세요.",
+        "title": "최소 창 크기 비활성화"
+      },
+      "fullscreen-window": {
+        "load-failed-message": "Better Lyrics 전체 화면 페이지를 불러오지 못했습니다.",
+        "load-failed-title": "전체 화면 창을 불러오지 못함",
+        "unavailable-message": "Better Lyrics가 로드되지 않았습니다. 활성화한 후 다시 시도하세요.",
+        "unavailable-title": "전체 화면 창을 사용할 수 없음",
+        "window-title": "전체 화면 지금 재생 중"
+      },
+      "linux-webgpu": {
+        "buttons": {
+          "cancel": "취소",
+          "enable-and-restart": "활성화 및 다시 시작",
+          "enable-later": "활성화 (나중에 다시 시작)",
+          "restart-later": "나중에 다시 시작",
+          "restart-now": "지금 다시 시작"
+        },
+        "disabled-message": "실험적 Linux WebGPU가 비활성화되었습니다. 변경 사항을 적용하려면 앱을 다시 시작하세요.",
+        "restart-title": "다시 시작 필요"
+      },
+      "linux-webgpu-confirm": {
+        "buttons": {
+          "keep": "활성화 유지",
+          "revert": "되돌리고 다시 시작"
+        },
+        "detail": "감지된 WebGPU 어댑터: {{adapter}} (자체 테스트 통과).\n\n창이 깨지거나 검게 표시되면 {{seconds}}초 동안 기다리세요. 앱이 자동으로 되돌리고 다시 시작됩니다.",
+        "message": "실험적 Linux WebGPU를 계속 활성화할까요?",
+        "title": "Linux WebGPU 확인"
+      },
+      "linux-webgpu-enable": {
+        "detail-gpu": "감지된 GPU: {{gpu}}",
+        "detail-safety": "WebGL2/셰이더는 OpenGL ES로 유지하면서 Chromium의 GL-Vulkan WebGPU 상호 운용성(--ignore-gpu-blocklist)을 사용합니다. 충돌, 픽셀 자체 테스트 실패, 또는 다음 실행 시 15초 이내에 확인하지 않으면 자동으로 되돌립니다. 복구 방법: --disable-webgpu 또는 GLASSY_DISABLE_WEBGPU=1로 실행하세요.",
+        "ha-disabled": "현재 하드웨어 가속이 비활성화되어 있습니다. Linux WebGPU를 활성화하기 전에 하드웨어 가속을 다시 활성화하고 앱을 다시 시작하세요.",
+        "message": "Linux에서 실험적 하드웨어 WebGPU를 활성화할까요?",
+        "software-renderer": "소프트웨어 렌더링이 감지되어 이 세션에서는 하드웨어 WebGPU를 사용할 수 없습니다.",
+        "title": "Linux WebGPU 활성화 (실험적)",
+        "unknown-gpu": "알 수 없는 GPU",
+        "warn-no-icd": "경고: /usr/share/vulkan/icd.d 또는 /etc/vulkan/icd.d에서 Vulkan ICD 파일을 찾을 수 없습니다. WebGPU 초기화에 실패하여 자동으로 되돌릴 수 있습니다.",
+        "warn-no-mesa-layer": "경고: 여러 GPU가 감지되었지만 Mesa의 VkLayer_MESA_device_select 레이어를 찾을 수 없습니다. WebGPU가 잘못된 GPU를 선택하면 자체 테스트에서 자동으로 되돌립니다."
+      },
+      "linux-webgpu-failed": {
+        "detail": "원인: {{reason}}\n\n설정이 자동으로 꺼졌습니다. 일반 시작 플래그로 돌아가려면 다시 시작하세요.",
+        "message": "실험적 Linux WebGPU 자체 테스트에 실패하여 비활성화되었습니다.",
+        "title": "Linux WebGPU 비활성화됨"
+      },
+      "linux-webgpu-reverted": {
+        "detail-crash": "실험적 Linux WebGPU가 활성화된 상태에서 이전 실행이 정상적으로 종료되지 않아 자동으로 꺼졌습니다.",
+        "detail-gpu-crash": "실험적 Linux WebGPU가 활성화된 상태에서 GPU 프로세스가 반복적으로 충돌하여 자동으로 꺼졌습니다.",
+        "detail-unconfirmed": "이전 실행 시 15초 이내에 실험적 Linux WebGPU를 확인하지 않아 자동으로 꺼졌습니다.",
+        "message": "실험적 Linux WebGPU가 자동으로 비활성화되었습니다.",
+        "title": "Linux WebGPU 되돌려짐"
+      },
       "need-to-restart": {
         "buttons": {
           "later": "나중에",
@@ -56,6 +114,26 @@
         "detail": "\"{{pluginName}}\" 확장을 적용하려면 재시작해야 합니다",
         "message": "\"{{pluginName}}\"은(는) 재시작이 필요합니다",
         "title": "재시작 필요함"
+      },
+      "restart-required": {
+        "buttons": {
+          "later": "나중에",
+          "restart-now": "지금 다시 시작"
+        },
+        "message": "이 설정을 적용하려면 다시 시작해야 합니다.",
+        "title": "다시 시작 필요"
+      },
+      "waapi-polyfill-warning": {
+        "buttons": {
+          "allow-and-switch": "허용 + 부드러운 스크롤로 전환",
+          "allow-anyway": "그래도 허용",
+          "keep-blocked": "차단 유지"
+        },
+        "detail-smooth": "부드러운 스크롤은 폴리필이 있어도 계속 작동하지만, 네이티브 WAAPI가 더 빠릅니다.",
+        "detail-super": "차단을 유지하거나, 허용하고 부드러운 스크롤로 전환하세요.",
+        "message-smooth": "YouTube Music의 WAAPI 폴리필은 Chromium에서 메인 스레드 오버헤드를 유발하는 호환성 심(shim)입니다. 차단을 권장합니다.",
+        "message-super": "GlassyFlow Super에는 네이티브 Web Animations API가 필요합니다. YouTube Music의 폴리필은 document.timeline을 대체하여 Super 스크롤을 망가뜨리며 메인 스레드 오버헤드도 추가합니다.",
+        "title": "WAAPI 폴리필을 허용할까요?"
       },
       "unresponsive": {
         "buttons": {
@@ -71,7 +149,8 @@
         "buttons": {
           "disable": "업데이트 비활성화하기",
           "download": "다운로드",
-          "ok": "확인"
+          "ok": "확인",
+          "whats-new": "새로운 기능"
         },
         "detail": "새 버전을 {{downloadLink}}에서 설치할 수 있습니다",
         "message": "새 버전을 사용할 수 있습니다",
@@ -97,7 +176,19 @@
             "label": "고급 설정",
             "submenu": {
               "auto-reset-app-cache": "앱 시작 시 앱 캐시 초기화하기",
+              "background-throttling-warning": {
+                "title": "백그라운드 스로틀링 활성화",
+                "message": "크로스페이드 타입 1(섀도우 오디오)은 JS 타이머로 페이드를 처리하므로 창이 숨겨지거나 가려지면 Chromium이 스로틀링을 적용합니다. 백그라운드 스로틀링을 켜면 타입 1 크로스페이드가 끊기거나 아예 작동하지 않을 수 있습니다. 타입 2(갭리스)는 영향을 받지 않습니다.",
+                "cancel": "취소",
+                "enable-anyway": "그래도 활성화"
+              },
+              "disable-background-throttling": "백그라운드 스로틀링 비활성화",
               "disable-hardware-acceleration": "하드웨어 가속 비활성화",
+              "disable-min-size": "최소 창 크기 비활성화",
+              "disable-splash": "시작 스플래시 화면 비활성화",
+              "disable-waapi-polyfill": "YouTube Music WAAPI 폴리필 차단",
+              "enable-linux-webgpu": "WebGPU 활성화 (실험적)",
+              "handle-external-links": "외부 음악 링크 열기",
               "edit-config-json": "config.json 편집",
               "override-user-agent": "User-Agent 재정의하기",
               "restart-on-config-changes": "설정 변경 시 재시작하기",
@@ -147,9 +238,23 @@
               "play-pause-on-click": "클릭 시 재생/일시 정지"
             }
           },
+          "artwork-resolution": {
+            "label": "외부 아트워크 해상도",
+            "low": "낮음 (480p)",
+            "medium": "중간 (544p, 기본값)",
+            "high": "높음 (1024p)",
+            "hint": "앱 내 플레이어가 아닌 시스템 미디어 컨트롤, Discord 및 알림에 사용됩니다."
+          },
           "visual-tweaks": {
             "label": "시각적 변경",
             "submenu": {
+              "like-buttons": {
+                "default": "기본",
+                "force-show": "강제로 표시하기",
+                "hide": "숨기기",
+                "swap": "\"좋아요\" 버튼 순서 변경하기",
+                "label": "좋아요 버튼"
+              },
               "custom-window-title": {
                 "label": "사용자 정의 앱 제목",
                 "prompt": {
@@ -157,14 +262,9 @@
                   "placeholder": "예: {{applicationName}}"
                 }
               },
-              "like-buttons": {
-                "default": "기본",
-                "force-show": "강제로 표시하기",
-                "hide": "숨기기",
-                "label": "좋아요 버튼",
-                "swap": "\"좋아요\" 버튼 순서 변경하기"
-              },
               "remove-upgrade-button": "업그레이드 버튼 제거",
+              "hide-comments-button": "댓글 버튼 비활성화",
+              "custom-css": "사용자 지정 CSS...",
               "theme": {
                 "dialog": {
                   "button": {
@@ -197,7 +297,20 @@
           "reset-zoom": "원래 크기",
           "toggle-fullscreen": "전체 화면 전환",
           "zoom-in": "확대",
-          "zoom-out": "축소"
+          "zoom-out": "축소",
+          "fullscreen-mode": {
+            "label": "전체 화면 모드",
+            "submenu": {
+              "os-fullscreen": "OS 전체 화면",
+              "windowed-fullscreen": "창 전체 화면",
+              "toggle-lyrics-window": "별도 가사 창 전환",
+              "always-on-top": "가사 창 항상 위에 표시",
+              "remember-bounds": "가사 창 크기 및 위치 기억",
+              "show-timeline": "가사 창에 재생 타임라인 표시",
+              "duplicate-lyrics-notice": "양쪽 창에 가사가 렌더링될 때 경고"
+            }
+          },
+          "resync-lyrics": "가사 다시 동기화"
         }
       }
     },
@@ -212,6 +325,96 @@
         "default": "{{applicationName}}",
         "with-song-info": "{{applicationName}}: {{artist}} - {{title}}"
       }
+    },
+    "about": {
+      "title": "Glassy Music 정보",
+      "close": "닫기",
+      "developed-by": "개발자:",
+      "whats-new": "새로운 기능",
+      "version": "버전 {{version}}",
+      "based-on": "기반 프로젝트:",
+      "by": "제작:",
+      "source-code": "소스 코드:"
+    },
+    "custom-css": {
+      "title": "사용자 지정 CSS",
+      "badge": "Glassy Merge Theme",
+      "close": "닫기",
+      "enabled": "활성화됨",
+      "live-sync": "실시간 동기화",
+      "hint": "Ctrl+S / Ctrl+Enter로 적용",
+      "placeholder": "/* 여기에 Glassy Merge Theme용 사용자 지정 CSS를 추가하세요. 잠긴 규칙을 덮어쓰려면 !important를 사용하세요. */",
+      "loading": "불러오는 중…",
+      "clear": "지우기",
+      "confirm-clear": "지우기를 확인할까요?",
+      "apply": "적용",
+      "counts": "{{lines}}줄 · {{chars}}자",
+      "status": {
+        "error": "오류: {{error}}",
+        "applied-live": "실시간 적용됨",
+        "saved-disabled": "저장됨 (비활성화)",
+        "empty": "비어 있음 — 활성화된 사용자 지정 CSS 없음",
+        "saved-theme": "저장됨 (Better Lyrics Theme에서는 비활성)",
+        "saved": "저장됨",
+        "save-failed": "저장 실패",
+        "unsaved": "저장되지 않은 변경 사항",
+        "syncing": "동기화 중…",
+        "disabled": "비활성화됨",
+        "synced": "동기화됨",
+        "load-failed": "불러오기 실패"
+      }
+    },
+    "font-settings": {
+      "title": "글꼴 설정",
+      "subtitle": "YouTube Music UI 및 가사 글꼴 사용자 지정",
+      "close": "닫기",
+      "save": "저장 및 적용",
+      "help": {
+        "summary": "사용 방법 — 클릭하여 펼치기",
+        "family-label": "글꼴 패밀리:",
+        "family-desc": "컴퓨터에 설치된 글꼴 이름을 입력하세요.",
+        "common": "자주 쓰는 글꼴:",
+        "fallback": "글꼴을 찾을 수 없으면 브라우저가 대체 글꼴을 사용합니다.",
+        "size-label": "글꼴 크기:",
+        "size-desc": "숫자만 입력하세요. <code>px</code> = 고정, <code>rem</code> = 상대.",
+        "weight-label": "글꼴 굵기:",
+        "weight-desc": "100 (thin) → 900 (black). 보통: 400 (regular), 700 (bold).",
+        "note": "참고: Merge Theme만 지원됩니다."
+      },
+      "sections": {
+        "youtube-ui": "YouTube Music UI 및 곡 정보",
+        "lyrics": "가사 (Better Lyrics)"
+      },
+      "fields": {
+        "family": "패밀리",
+        "google-font": "Google Fonts에서 불러오기",
+        "google-font-tooltip": "fonts.google.com의 정확한 글꼴 이름을 입력하세요. 자동으로 다운로드됩니다!",
+        "size": "크기",
+        "size-tooltip": "이 크기는 YouTube Music의 기본 시각적 계층 구조를 유지하기 위해 곡 정보 텍스트(제목 및 아티스트)에만 적용됩니다.",
+        "weight": "굵기"
+      },
+      "weights": {
+        "light": "Light",
+        "regular": "Regular",
+        "medium": "Medium",
+        "semi": "Semi",
+        "bold": "Bold",
+        "extra": "Extra"
+      },
+      "status": {
+        "checking": "확인 중...",
+        "found": "✓ 찾음",
+        "not-found": "찾을 수 없음",
+        "offline": "오프라인"
+      },
+      "toast": {
+        "invalid": "⚠️ 잘못된 값 — 강조된 필드를 확인하세요",
+        "saved": "✅ 저장되었습니다! 일부 표시 문제가 발생할 수 있으니 최상의 결과를 위해 앱을 다시 시작하세요."
+      }
+    },
+    "fullscreen-lyrics-notice": {
+      "message": "가사가 여기와 별도 가사 창 모두에서 애니메이션되고 있어 이 곡이 두 번 렌더링되고 있습니다.",
+      "dismiss": "닫기"
     }
   },
   "plugins": {
@@ -221,7 +424,13 @@
     },
     "album-actions": {
       "description": "좋아요, 싫어요 버튼을 추가하고, 결과를 재생 목록 또는 앨범의 모든 노래에 적용합니다",
-      "name": "앨범 액션"
+      "name": "앨범 액션",
+      "templates": {
+        "like-all": "모두 좋아요",
+        "unlike-all": "모두 좋아요 취소",
+        "dislike-all": "모두 싫어요",
+        "undislike-all": "모두 싫어요 취소"
+      }
     },
     "album-color-theme": {
       "description": "앨범 색상 팔레트를 기반으로 동적 테마 및 시각 효과를 적용합니다",
@@ -315,24 +524,24 @@
         "hostname": {
           "label": "호스트 명"
         },
+        "port": {
+          "label": "포트"
+        },
         "https": {
           "label": "HTTPS 및 인증서",
           "submenu": {
-            "cert": {
-              "dialogTitle": "HTTPS 인증서 파일을 선택해 주세요",
-              "label": "인증서 파일(.crt/.pem)"
-            },
             "enable-https": {
               "label": "HTTPS 활성화"
             },
+            "cert": {
+              "label": "인증서 파일(.crt/.pem)",
+              "dialogTitle": "HTTPS 인증서 파일을 선택해 주세요"
+            },
             "key": {
-              "dialogTitle": "HTTPS 개인 키 파일을 선택해 주세요",
-              "label": "개인 키 파일(.key/.pem)"
+              "label": "개인 키 파일(.key/.pem)",
+              "dialogTitle": "HTTPS 개인 키 파일을 선택해 주세요"
             }
           }
-        },
-        "port": {
-          "label": "포트"
         }
       },
       "name": "API 서버 [베타]",
@@ -366,12 +575,12 @@
       "name": "권한 프록시 어댑터",
       "prompt": {
         "hostname": {
-          "label": "로컬 프록시 서버의 호스트명을 입력해주세요 (재시작이 필요합니다):",
-          "title": "프록시 호스트명"
+          "title": "프록시 호스트명",
+          "label": "로컬 프록시 서버의 호스트명을 입력해주세요 (재시작이 필요합니다):"
         },
         "port": {
-          "label": "로컬 프록시 서버의 포트를 입력 해주세요 (재시작이 필요합니다):",
-          "title": "프록시 포트"
+          "title": "프록시 포트",
+          "label": "로컬 프록시 서버의 포트를 입력 해주세요 (재시작이 필요합니다):"
         }
       }
     },
@@ -408,14 +617,14 @@
     },
     "clock": {
       "description": "네비게이션 바 옆 시계 추가하기",
+      "name": "시계",
       "menu": {
         "format": {
-          "24-hour-format": "24시간 형식",
+          "label": "형식",
           "display-seconds": "초 표시하기",
-          "label": "형식"
+          "24-hour-format": "24시간 형식"
         }
-      },
-      "name": "시계"
+      }
     },
     "compact-sidebar": {
       "description": "사이드바를 항상 컴팩트 모드로 설정합니다",
@@ -424,7 +633,8 @@
     "crossfade": {
       "description": "노래 사이에 크로스페이드 효과를 적용합니다",
       "menu": {
-        "advanced": "고급 설정"
+        "advanced": "고급 설정",
+        "use-po-token": "PoToken 사용 (크로스페이드가 잘 작동하지 않는 경우)"
       },
       "name": "크로스페이드 [베타]",
       "prompt": {
@@ -437,9 +647,24 @@
               "linear": "선형",
               "logarithmic": "로그스케일"
             },
-            "seconds-before-end": "종료되기 N초 전에 크로스페이드 적용"
+            "seconds-before-end": "종료되기 N초 전에 크로스페이드 적용",
+            "type": {
+              "1": "타입 1 — 섀도우 오디오 (레거시)",
+              "2": "타입 2 — 갭리스 (다음 트랙 미리 불러오기)",
+              "label": "크로스페이드 타입"
+            }
           },
           "title": "크로스페이드 설정"
+        },
+        "throttle-warning": {
+          "title": "백그라운드 스로틀링이 활성화되어 있음",
+          "message": "크로스페이드 타입 1은 JS 타이머로 페이드하며 창이 숨겨지거나 가려지면 Chromium이 이를 스로틀링하므로 페이드가 끊기거나 작동하지 않을 수 있습니다. 백그라운드 스로틀링을 비활성화하거나(옵션 > 고급 옵션), 오디오 클럭에 예약되어 영향을 받지 않는 타입 2를 사용하세요.",
+          "buttons": {
+            "cancel": "취소",
+            "disable-throttling": "스로틀링 비활성화 및 타입 1 사용",
+            "switch-to-type-2": "타입 2로 전환",
+            "use-anyway": "그래도 타입 1 사용"
+          }
         }
       }
     },
@@ -497,6 +722,10 @@
         }
       }
     },
+    "dismiss-multidevice-popup": {
+      "description": "멀티 디바이스 팝업을 자동으로 닫습니다",
+      "name": "멀티 디바이스 팝업 닫기"
+    },
     "do-not-track": {
       "description": "트래커를 차단합니다",
       "menu": {
@@ -545,6 +774,12 @@
           "trying-to-get-playlist-id": "재생목록 ID를 가져오는 중: {{playlistId}}",
           "video-id-not-found": "영상을 찾을 수 없습니다",
           "writing-id3": "ID3 태그 작성 중…"
+        },
+        "notification": {
+          "done": {
+            "body": "{{name}}\n{{format}}",
+            "title": "다운로드 완료"
+          }
         }
       },
       "description": "UI에서 직접 MP3/소스 오디오를 다운로드하세요",
@@ -565,6 +800,7 @@
             "seconds": "초 기준"
           }
         },
+        "download-now-playing": "지금 재생 중인 곡 다운로드 (원본 화질/음질)",
         "download-playlist": "재생목록 다운로드",
         "presets": "프리셋",
         "skip-existing": "이미 존재하는 파일 넘기기"
@@ -580,14 +816,36 @@
     "equalizer": {
       "description": "플레이어에 이퀄라이저를 추가합니다",
       "menu": {
+        "auto-preamp": "자동 프리앰프 (클리핑 방지)",
+        "open": "이퀄라이저 열기",
         "presets": {
           "label": "프리셋",
           "list": {
-            "bass-booster": "베이스 부스터"
+            "acoustic": "어쿠스틱",
+            "bass-booster": "베이스 부스터",
+            "bass-reducer": "저음 감소",
+            "electronic": "일렉트로닉",
+            "flat": "플랫",
+            "pop": "팝",
+            "rock": "록",
+            "treble-booster": "고음 부스트",
+            "vocal": "보컬"
           }
-        }
+        },
+        "show-player-bar-control": "플레이어 바에 버튼 표시"
       },
-      "name": "이퀄라이저"
+      "name": "이퀄라이저",
+      "ui": {
+        "auto-preamp": "자동 프리앰프",
+        "auto-preamp-tooltip": "대역을 높일 때 왜곡을 방지하기 위해 게인을 자동으로 낮춥니다",
+        "bypass": "바이패스",
+        "close": "이퀄라이저 닫기",
+        "custom": "사용자 지정",
+        "preamp-off": "프리앰프 꺼짐",
+        "preamp-value": "프리앰프 {{value}} dB",
+        "reset": "초기화",
+        "reset-band": "대역을 0 dB로 초기화"
+      }
     },
     "exponential-volume": {
       "description": "음량 슬라이더를 지수적으로 만들어 더 낮은 음량을 쉽게 선택할 수 있도록 합니다.",
@@ -696,6 +954,15 @@
     },
     "performance-improvement": {
       "description": "실험적인 스크립트를 활성화하여 성능을 개선합니다",
+      "menu": {
+        "content-visibility-list-items": "화면 밖 재생목록 레이아웃 건너뛰기 (content-visibility)",
+        "defer-offscreen-redux": "화면 밖 Redux 스토어 업데이트 지연",
+        "remove-touch-overlay-will-change": "버튼 오버레이에서 will-change 제거",
+        "rewrite-expensive-has-selectors": "비용이 큰 YTM :has() 선택자 재작성",
+        "rm3": "분리된 Polymer 컴포넌트 재활용 (RM3)",
+        "skip-list-item-padding-reflow": "재생목록 메뉴 패딩 리플로우 건너뛰기",
+        "skip-visibility-logging": "노출 가시성 옵저버 건너뛰기"
+      },
       "name": "성능 개선 [베타]"
     },
     "picture-in-picture": {
@@ -721,8 +988,31 @@
         "button": "PiP"
       }
     },
+    "pitch-shift": {
+      "description": "속도를 바꾸지 않고 곡의 키를 변경합니다. [ 및 ] 키로 단계별로 최대 12반음 위아래로 조옮김하고 \\ 키로 초기화할 수 있습니다. 약 60 ms의 오디오 지연이 추가되어 가사 싱크가 약간 어긋날 수 있습니다",
+      "menu": {
+        "down": "피치 낮추기 (−1반음)",
+        "original-key": "원래 키",
+        "phase-locking": "고품질 위상 고정",
+        "reset": "원래 키로 초기화",
+        "semitones": "{{value}}반음",
+        "set": {
+          "label": "키 설정"
+        },
+        "show-player-bar-control": "플레이어 바에 컨트롤 표시",
+        "up": "피치 높이기 (+1반음)"
+      },
+      "name": "피치 시프트",
+      "templates": {
+        "control": "피치 (반음)",
+        "reset": "피치를 원래 키로 초기화"
+      }
+    },
     "playback-speed": {
       "description": "빨리 듣거나, 천천히 들어보세요! 노래 속도를 제어하는 슬라이더를 추가합니다",
+      "menu": {
+        "vinyl-mode": "바이닐 모드 (속도에 따라 피치도 변경)"
+      },
       "name": "재생 속도",
       "templates": {
         "button": "배속"
@@ -786,8 +1076,8 @@
         "listenbrainz": {
           "token": "ListenBrainz 유저 토큰 입력"
         },
-        "scrobble-alternative-artist": "대체 아티스트 명 사용",
         "scrobble-alternative-title": "대체 제목 사용하기",
+        "scrobble-alternative-artist": "대체 아티스트 명 사용",
         "scrobble-other-media": "다른 미디어 스크로블하기"
       },
       "name": "스크로블러",
@@ -823,6 +1113,78 @@
         }
       }
     },
+    "skip-ai-music": {
+      "description": "Zoundhub, 사용자 지정 차단 목록, 제목 키워드를 사용해 AI 관련 아티스트와 트랙을 건너뜁니다",
+      "menu": {
+        "allowed-artists": {
+          "label": "허용된 아티스트 ({{count}})"
+        },
+        "behavior": {
+          "label": "건너뛸 때"
+        },
+        "blocked-artists": {
+          "label": "차단된 아티스트 ({{count}})"
+        },
+        "blocked-songs": {
+          "label": "차단된 곡 ({{count}})"
+        },
+        "dislike-on-skip": "건너뛴 트랙 싫어요 표시",
+        "keywords": {
+          "label": "제목 키워드 ({{count}})"
+        },
+        "skip-common-keywords": "흔한 AI 제목 키워드 건너뛰기",
+        "use-community-list": "Zoundhub 아티스트 목록 사용",
+        "zoundhub": {
+          "label": "Zoundhub",
+          "never": "없음",
+          "refresh": "목록 새로고침",
+          "status": "{{score}}%+ 아티스트 {{count}}명 (업데이트: {{fetched}})",
+          "threshold-value": "SubmitHub 임계값: {{score}}%"
+        }
+      },
+      "name": "AI 음악 건너뛰기",
+      "prompt": {
+        "threshold": {
+          "description": "이 SubmitHub AI 점수 이상인 Zoundhub 아티스트를 건너뜁니다.",
+          "title": "SubmitHub 임계값",
+          "value": "{score}% 이상"
+        },
+        "list-editor": {
+          "add": "추가",
+          "cancel": "취소",
+          "duplicate": "{name} 항목이 이미 목록에 있습니다",
+          "empty": "아직 추가된 항목이 없습니다",
+          "remove": "제거",
+          "remove-named": "{name} 제거",
+          "save": "저장"
+        },
+        "allowed-artists": {
+          "description": "이 아티스트는 건너뛰기 목록에 있더라도 항상 재생됩니다.",
+          "placeholder": "아티스트 이름",
+          "title": "허용된 아티스트"
+        },
+        "blocked-artists": {
+          "description": "건너뛸 아티스트를 각각 추가하세요.",
+          "placeholder": "아티스트 이름",
+          "title": "차단된 아티스트"
+        },
+        "blocked-songs": {
+          "artist-placeholder": "아티스트 (선택 사항)",
+          "description": "아티스트와 제목을 따로 추가하세요. 제목만으로 차단하려면 아티스트를 비워 두세요.",
+          "title": "차단된 곡",
+          "title-placeholder": "제목"
+        },
+        "keywords": {
+          "description": "제목이나 아티스트 이름에 포함될 때 건너뛸 문구를 추가하세요.",
+          "placeholder": "문구",
+          "title": "제목 키워드"
+        }
+      },
+      "renderer": {
+        "block-artist": "아티스트 차단",
+        "block-song": "곡 차단"
+      }
+    },
     "skip-disliked-songs": {
       "description": "싫어요 표시된 노래를 건너뜁니다",
       "name": "싫어요 표시 노래 건너뛰기"
@@ -830,6 +1192,18 @@
     "skip-silences": {
       "description": "노래의 무음 부분을 자동으로 건너뜁니다",
       "name": "무음 건너뛰기"
+    },
+    "small-windows": {
+      "description": "작은 창을 위한 반응형 레이아웃 및 플로팅 미니 플레이어(Glassy 테마)입니다. 최소 창 크기를 자동으로 낮춥니다.",
+      "name": "작은 창 (베타)"
+    },
+    "smooth-transitions": {
+      "name": "부드러운 전환",
+      "description": "일시정지, 다시 재생 또는 수동으로 곡을 바꿀 때 갑자기 끊기지 않고 볼륨을 부드럽게 페이드합니다. 시스템 오디오 출력 장치를 전환할 때의 클릭음이나 끊김은 브라우저 오디오 계층 아래에서 발생하므로 여기서는 부드럽게 처리할 수 없습니다.",
+      "menu": {
+        "fade-on-pause": "일시정지 시 페이드 아웃",
+        "fade-on-skip": "수동 건너뛰기(다음/이전) 시 페이드"
+      }
     },
     "sponsorblock": {
       "description": "인트로/아웃트로와 같은 음악이 아닌 부분이나, 노래가 재생되지 않는 뮤직 비디오의 일부를 자동으로 건너뜁니다",
@@ -842,23 +1216,13 @@
         "not-found": "⚠️ 이 노래의 가사를 찾을 수 없습니다."
       },
       "menu": {
-        "convert-chinese-character": {
-          "label": "중국어 변환",
-          "submenu": {
-            "disabled": {
-              "label": "비활성화됨",
-              "tooltip": "중국어 변환 비활성화"
-            },
-            "simplified-to-traditional": {
-              "label": "간체에서 번체로",
-              "tooltip": "중국어 간체에서 번체로 번역"
-            },
-            "traditional-to-simplified": {
-              "label": "번체에서 간체",
-              "tooltip": "번체에서 간체로 변환"
-            }
-          },
-          "tooltip": "중국어 간체 또는 번체로 변환하기"
+        "preferred-provider": {
+          "label": "선호하는 가사 제공자",
+          "tooltip": "사용할 기본 가사 제공자를 선택하세요",
+          "none": {
+            "label": "없음",
+            "tooltip": "선호하는 가사 제공자 없음"
+          }
         },
         "default-text-string": {
           "label": "가사 사이에 표시할 문자",
@@ -890,14 +1254,6 @@
           "label": "가사를 최대한 정교하게 동기화",
           "tooltip": "다음 줄의 표시를 밀리초 단위로 계산합니다 (성능에 약간의 영향을 미칠 수 있음)"
         },
-        "preferred-provider": {
-          "label": "선호하는 가사 제공자",
-          "none": {
-            "label": "없음",
-            "tooltip": "선호하는 가사 제공자 없음"
-          },
-          "tooltip": "사용할 기본 가사 제공자를 선택하세요"
-        },
         "romanization": {
           "label": "가사 로마자 변환",
           "tooltip": "가사가 영어가 아닌 언어로 되어있는 경우, 로마자 표기를 표시합니다."
@@ -909,6 +1265,24 @@
         "show-time-codes": {
           "label": "시간 코드 표시",
           "tooltip": "가사 옆에 시간 코드 표시"
+        },
+        "convert-chinese-character": {
+          "label": "중국어 변환",
+          "submenu": {
+            "disabled": {
+              "label": "비활성화됨",
+              "tooltip": "중국어 변환 비활성화"
+            },
+            "simplified-to-traditional": {
+              "label": "간체에서 번체로",
+              "tooltip": "중국어 간체에서 번체로 번역"
+            },
+            "traditional-to-simplified": {
+              "label": "번체에서 간체",
+              "tooltip": "번체에서 간체로 변환"
+            }
+          },
+          "tooltip": "중국어 간체 또는 번체로 변환하기"
         }
       },
       "name": "싱크 가사",
@@ -924,7 +1298,12 @@
     },
     "taskbar-mediacontrol": {
       "description": "Windows 작업 표시줄에서 재생을 제어하세요",
-      "name": "작업표시줄 미디어 컨트롤"
+      "name": "작업표시줄 미디어 컨트롤",
+      "templates": {
+        "previous": "이전",
+        "play-pause": "재생/일시정지",
+        "next": "다음"
+      }
     },
     "touchbar": {
       "description": "macOS 사용자를 위한 TouchBar 위젯을 추가합니다",
@@ -932,7 +1311,10 @@
     },
     "transparent-player": {
       "description": "애플리케이션 창을 투명하게 만듭니다",
+      "name": "투명 플레이어",
       "menu": {
+        "open-settings": "투명도 슬라이더…",
+        "transparent-fullscreen": "전체 화면에서 투명도 유지",
         "opacity": {
           "label": "불투명도",
           "submenu": {
@@ -946,15 +1328,27 @@
             "content": "컨텐츠",
             "fullscreen-ui": "전체화면 UI",
             "mica": "미카",
-            "none": "없음",
             "tabbed": "탭",
             "under-page": "페이지 밑",
             "under-window": "창 밑",
-            "window": "창"
+            "window": "창",
+            "none": "없음"
           }
         }
       },
-      "name": "투명 플레이어"
+      "panel": {
+        "title": "투명도 설정",
+        "reset": "초기화",
+        "close": "닫기",
+        "window-opacity": "창 색조 불투명도",
+        "window-opacity-hint": "데스크톱 또는 OS 재질 위의 어두운 배경 색조",
+        "shader-opacity": "셰이더 불투명도",
+        "shader-opacity-hint": "애니메이션 셰이더 및 플레이어 페이지 배경 강도",
+        "homepage-blur-opacity": "홈페이지 블러 불투명도",
+        "homepage-blur-opacity-hint": "홈 및 검색의 흐림 처리된 앨범 아트 배경",
+        "transparent-fullscreen": "전체 화면에서 투명도 유지",
+        "transparent-fullscreen-hint": "끄면 전체 화면에서 불투명한 배경으로 복원됩니다"
+      }
     },
     "tuna-obs": {
       "description": "OBS의 확장인 Tuna와의 통합을 활성화합니다",
@@ -997,6 +1391,57 @@
         "visualizer-type": "비주얼라이저 타입"
       },
       "name": "비주얼라이저"
+    },
+    "better-lyrics": {
+      "name": "Better Lyrics",
+      "menu": {
+        "open-settings": "설정 열기",
+        "change-fonts": "글꼴 변경...",
+        "scrolling": {
+          "label": "스크롤",
+          "smooth": {
+            "label": "부드러운 스크롤",
+            "sublabel": "엔진 내장 스크롤 (가볍고 반응성이 뛰어남)",
+            "tooltip": "줄 전환을 가사 엔진 자체에 맡기며 별도의 스크롤 스크립트를 주입하지 않습니다. 가장 가볍고 반응성이 좋은 옵션입니다."
+          },
+          "super": {
+            "label": "GlassyFlow Super",
+            "sublabel": "중첩 스프링 웨이브, GPU 합성 (기본값)",
+            "tooltip": "중첩되는 스프링 스크롤 웨이브를 해석적으로 합성해 각 줄마다 단일 GPU 합성 WAAPI 애니메이션으로 만듭니다. 새 가사 줄이 지연, 멈춤, 인위적인 가속 없이 스크롤 도중 언제든 자연스럽게 합류할 수 있습니다."
+          }
+        }
+      },
+      "settings-window": {
+        "title": "Better Lyrics 설정"
+      },
+      "dialog": {
+        "scrolling-changed": {
+          "title": "스크롤 모드 변경됨",
+          "message-smooth": "스크롤 모드가 부드러운 스크롤로 변경되었습니다. 변경 사항을 적용하려면 앱을 다시 시작해야 합니다.",
+          "message-super": "스크롤 모드가 GlassyFlow Super로 변경되었습니다. 변경 사항을 적용하려면 앱을 다시 시작해야 합니다."
+        },
+        "theme-changed": {
+          "title": "테마 변경됨",
+          "message": "테마가 변경되었습니다. 새 테마를 적용하려면 앱을 다시 시작해야 합니다."
+        }
+      }
+    },
+    "better-lyrics-shaders": {
+      "name": "Better Lyrics Shaders",
+      "description": "가사 배경에 셰이더 효과를 추가합니다",
+      "menu": {
+        "open-settings": "설정 열기"
+      }
+    },
+    "youtubediscordpresence": {
+      "name": "Discord Rich Presence (XFG16)",
+      "description": "XFG16이 제작한 기본 Discord Rich Presence 플러그인의 대체 버전입니다. 작동하려면 몇 가지 추가 설정이 필요하며, 자세한 내용은 https://github.com/XFG16/YouTubeDiscordPresence 에서 확인할 수 있습니다.",
+      "menu": {
+        "open-settings": "설정 열기"
+      },
+      "settings-window": {
+        "title": "YouTube Discord Presence 설정"
+      }
     }
   }
 }
