@@ -54,18 +54,18 @@
 		}
 
 		try {
-			const keyProps = {
+			// Dispatch keyup only: YouTube's _lact idle timer resets on keyup, while
+			// ytmusicweb's keyboard-in-use tracker listens to keydown and would make
+			// #layout inert when non-modal popups open while idle.
+			const kuEvent = new KeyboardEvent('keyup', {
 				key: 'Shift',
 				code: 'ShiftLeft',
 				keyCode: 16,
 				which: 16,
-				shiftKey: true,
+				shiftKey: false,
 				bubbles: true,
 				cancelable: true,
-			};
-			const kdEvent = new KeyboardEvent('keydown', keyProps);
-			targetElement.dispatchEvent(kdEvent);
-			const kuEvent = new KeyboardEvent('keyup', { ...keyProps, shiftKey: false });
+			});
 			targetElement.dispatchEvent(kuEvent);
 		} catch (error) {
 			// Silently catch potential errors
