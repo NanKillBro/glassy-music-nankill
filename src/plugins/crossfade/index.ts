@@ -665,6 +665,9 @@ export default createPlugin<
       let lastTraceAt = 0;
       // The [Durations] mismatch warning fires at most once per track.
       let mismatchWarnedTrackId: string | null = null;
+      // When crossfade fails to load or start for the active track, latch it
+      // so the track plays out normally and the error is logged once.
+      let crossfadeFailedTrackId: string | null = null;
 
       const log = {
         info: (msg: string, ...args: unknown[]) => {
@@ -704,6 +707,14 @@ export default createPlugin<
       // Formats a seconds value for log lines; '?' for unknown/invalid.
       const fmtSec = (v: number | null | undefined) =>
         typeof v === 'number' && Number.isFinite(v) ? `${v.toFixed(1)}s` : '?';
+
+      const markCrossfadeFailed = (trackId: string | null, reason: string) => {
+        if (!trackId || crossfadeFailedTrackId === trackId) return;
+        crossfadeFailedTrackId = trackId;
+        log.error(
+          `[Crossfade] Disabled for track ${trackId}: ${reason}. Letting song play normally.`,
+        );
+      };
 
       // Type 2: decodes both songs and plays them from the shared
       // AudioContext (see handoff.ts). Falls back to type 1 whenever a
@@ -842,10 +853,12 @@ export default createPlugin<
         try {
           url = await getStreamURL(videoId);
         } catch (err) {
+          if (token !== loadToken || currentTrackId !== videoId) return;
           log.error(
             `[Preload] IPC error while fetching stream URL for ${videoId}:`,
             err,
           );
+          markCrossfadeFailed(videoId, 'IPC error fetching stream URL');
           return;
         }
 
@@ -858,9 +871,7 @@ export default createPlugin<
         }
 
         if (!url) {
-          log.warn(
-            `[Preload] No audio URL returned for ${videoId}. Crossfade will be skipped for this track.`,
-          );
+          markCrossfadeFailed(videoId, 'no audio stream URL returned');
           return;
         }
 
@@ -952,14 +963,16 @@ export default createPlugin<
             }
           },
           onloaderror: (_id, err) => {
-            log.error(`[Preload] Howl load error for ${videoId}:`, err);
             if (syncedAudio === howl) syncedAudio = null;
             howl.unload();
+            if (token !== loadToken || currentTrackId !== videoId) return;
+            markCrossfadeFailed(videoId, `Howl load error (${String(err)})`);
           },
           onplayerror: (_id, err) => {
-            log.error(`[Preload] Howl play error for ${videoId}:`, err);
             if (syncedAudio === howl) syncedAudio = null;
             howl.unload();
+            if (token !== loadToken || currentTrackId !== videoId) return;
+            markCrossfadeFailed(videoId, `Howl play error (${String(err)})`);
           },
         });
       };
@@ -1006,8 +1019,10 @@ export default createPlugin<
           if (!ok) {
             preloadFailedId = nextId;
             preloadFailedAt = Date.now();
+            log.error(`[Type2] Preload failed for ${nextId}.`);
+          } else {
+            log.info(`[Type2] Preload ready for ${nextId}.`);
           }
-          log.info(`[Type2] Preload ${ok ? 'ready' : 'failed'} for ${nextId}.`);
         });
       };
 
@@ -1015,65 +1030,17 @@ export default createPlugin<
         const video = getPlayerVideo();
         if (!video) return;
 
-        const activeTransitionToken = ++transitionToken;
-        if (fadeInPollTimer) clearInterval(fadeInPollTimer);
-        if (fadeInTimeoutTimer) clearTimeout(fadeInTimeoutTimer);
-
-        state = 'TRANSITIONING';
-
-        // Claim the shared Web Audio line for this transition. In graph
-        // mode all video-side fade control happens on a crossfade-owned
-        // GainNode enforced by the audio rendering thread: YouTube's own
-        // element volume writes (g.uz.setVolume on track load and on every
-        // videodatachange) multiply into the gain and stay inaudible while
-        // it is held at 0, with no reactive guard left to race CPU
-        // throttling. When the line cannot be claimed (conflicting plugin,
-        // capture failure) the element-mode defenses below carry the
-        // transition instead.
-        let useGraph = graph.claim(video);
-        graph.setTransitionActive(useGraph);
-
-        log.info(
-          `[Transition] Crossfade started (${useGraph ? 'graph' : 'element'} mode)! Track: ${currentTrackId}, Time: ${video.currentTime.toFixed(1)}s / ${trackDuration.toFixed(1)}s (video element: ${video.duration.toFixed(1)}s)`,
-        );
-
-        if (useGraph) {
-          log.info(
-            '[Graph] Video audio line claimed; element volume/mute guard stays disarmed for this transition.',
-          );
-        } else {
-          // Take ownership of the element's volume/mute state from here on:
-          // the guard reverts any foreign write back to what crossfade last
-          // intended, until the transition finishes or is aborted.
-          guardVolume = video.volume;
-          guardMuted = video.muted;
-        }
-
         const fadingAudio = syncedAudio;
-        syncedAudio = null; // Detach so it cannot be re-triggered
-
-        const targetVolume = getUserVolume();
-        log.info(`[Transition] Target volume: ${targetVolume}`);
-
-        // Full duration matrix at the moment of the trigger. The three sources
-        // can disagree (see DURATION RESOLUTION in onTimeUpdate); this line is
-        // what tells us which timeline actually armed a possibly wrong
-        // transition.
-        const fadingSeekRaw =
-          fadingAudio && fadingAudio.state() === 'loaded'
-            ? fadingAudio.seek()
-            : null;
-        const fadingSeek =
-          typeof fadingSeekRaw === 'number' ? fadingSeekRaw : null;
-        const fadingDur =
-          fadingAudio && fadingAudio.state() === 'loaded'
-            ? fadingAudio.duration()
-            : null;
-        log.info(
-          `[Transition] Trigger context: chosen=${fmtSec(trackDuration)} (source: ${lastTriggerEval?.durationSource ?? 'unknown'}), video=${fmtSec(Number.isFinite(video.duration) ? video.duration : null)}, playerApi=${fmtSec(lastTriggerEval?.playerDuration ?? null)}, howl=${fmtSec(fadingDur)}@${fmtSec(fadingSeek)} (drift vs video: ${fadingSeek !== null ? fmtSec(video.currentTime - fadingSeek) : '?'}), threshold=${fmtSec(trackDuration - (this.config?.secondsBeforeEnd ?? 10))}`,
+        const hasLoadedShadow = Boolean(
+          fadingAudio && fadingAudio.state() === 'loaded',
         );
-
+        const targetVolume = getUserVolume();
         const fadeInDuration = this.config?.fadeInDuration ?? 5000;
+
+        // Claim the shared Web Audio line only after confirming a transition
+        // can actually run (or release the claim immediately if Type 2 refuses
+        // and no Howl shadow is available), so failed tracks never mute/skip.
+        let useGraph = graph.claim(video);
 
         // --- Type 2: precise, decoded handoff ----------------------------
         // Both songs play from the shared AudioContext; the player is
@@ -1151,12 +1118,69 @@ export default createPlugin<
                 '[Type2] Precise handoff engaged; Howl shadow unloaded for this transition.',
               );
             } else {
-              log.info(
-                '[Type2] Engine refused the handoff (copies/correlation unavailable); using type 1.',
+              log.warn(
+                '[Type2] Engine refused the handoff (copies/correlation unavailable).',
               );
             }
           }
         }
+
+        if (!type2Started && !hasLoadedShadow) {
+          graph.setTransitionActive(false);
+          guardVolume = null;
+          guardMuted = null;
+          markCrossfadeFailed(
+            currentTrackId,
+            type2Enabled()
+              ? 'Type 2 handoff unavailable and no loaded fallback audio'
+              : 'shadow audio failed to load or is not ready',
+          );
+          return;
+        }
+
+        const activeTransitionToken = ++transitionToken;
+        if (fadeInPollTimer) clearInterval(fadeInPollTimer);
+        if (fadeInTimeoutTimer) clearTimeout(fadeInTimeoutTimer);
+
+        state = 'TRANSITIONING';
+        graph.setTransitionActive(useGraph);
+        syncedAudio = null; // Detach so it cannot be re-triggered
+
+        log.info(
+          `[Transition] Crossfade started (${useGraph ? 'graph' : 'element'} mode)! Track: ${currentTrackId}, Time: ${video.currentTime.toFixed(1)}s / ${trackDuration.toFixed(1)}s (video element: ${video.duration.toFixed(1)}s)`,
+        );
+
+        if (useGraph) {
+          log.info(
+            '[Graph] Video audio line claimed; element volume/mute guard stays disarmed for this transition.',
+          );
+        } else {
+          // Take ownership of the element's volume/mute state from here on:
+          // the guard reverts any foreign write back to what crossfade last
+          // intended, until the transition finishes or is aborted.
+          guardVolume = video.volume;
+          guardMuted = video.muted;
+        }
+
+        log.info(`[Transition] Target volume: ${targetVolume}`);
+
+        // Full duration matrix at the moment of the trigger. The three sources
+        // can disagree (see DURATION RESOLUTION in onTimeUpdate); this line is
+        // what tells us which timeline actually armed a possibly wrong
+        // transition.
+        const fadingSeekRaw =
+          fadingAudio && fadingAudio.state() === 'loaded'
+            ? fadingAudio.seek()
+            : null;
+        const fadingSeek =
+          typeof fadingSeekRaw === 'number' ? fadingSeekRaw : null;
+        const fadingDur =
+          fadingAudio && fadingAudio.state() === 'loaded'
+            ? fadingAudio.duration()
+            : null;
+        log.info(
+          `[Transition] Trigger context: chosen=${fmtSec(trackDuration)} (source: ${lastTriggerEval?.durationSource ?? 'unknown'}), video=${fmtSec(Number.isFinite(video.duration) ? video.duration : null)}, playerApi=${fmtSec(lastTriggerEval?.playerDuration ?? null)}, howl=${fmtSec(fadingDur)}@${fmtSec(fadingSeek)} (drift vs video: ${fadingSeek !== null ? fmtSec(video.currentTime - fadingSeek) : '?'}), threshold=${fmtSec(trackDuration - (this.config?.secondsBeforeEnd ?? 10))}`,
+        );
 
         // 1. Hand off to the shadow audio, then fade it out.
         if (!type2Started && fadingAudio && fadingAudio.state() === 'loaded') {
@@ -1216,11 +1240,6 @@ export default createPlugin<
               fadeOutFader = null;
             });
           });
-        } else if (!type2Started) {
-          log.warn(
-            '[Transition] No preloaded Howl audio to fade out; proceeding with video transition.',
-          );
-          fadingAudio?.unload();
         }
 
         // 2. Fade in the active incoming video once it has started playing
@@ -1546,10 +1565,31 @@ export default createPlugin<
             // Shadow is not producing audio (e.g. stalled): keep the video
             // audible until the shadow actually starts, then cross-ramp.
             fadingAudio.once('play', startVideoHandoffRamp);
-            fadingAudio.once('playerror', advanceToNextTrack);
+            fadingAudio.once('playerror', (_id, err) => {
+              if (hasAdvanced || activeTransitionToken !== transitionToken) {
+                return;
+              }
+              if (bridgeStartTimer) clearTimeout(bridgeStartTimer);
+              markCrossfadeFailed(
+                currentTrackId,
+                `shadow audio play error before handoff (${String(err)})`,
+              );
+              fadingAudio.unload();
+              flushTransition('shadow audio play error before handoff');
+            });
             fadingAudio.seek(video.currentTime);
             fadingAudio.play();
-            bridgeStartTimer = setTimeout(advanceToNextTrack, 1500);
+            bridgeStartTimer = setTimeout(() => {
+              if (hasAdvanced || activeTransitionToken !== transitionToken) {
+                return;
+              }
+              markCrossfadeFailed(
+                currentTrackId,
+                'shadow audio stalled before handoff',
+              );
+              fadingAudio.unload();
+              flushTransition('shadow audio stalled before handoff');
+            }, 1500);
           }
         } else {
           advanceToNextTrack();
@@ -1741,6 +1781,8 @@ export default createPlugin<
 
         // Check if threshold is reached
         if (currentTime >= threshold) {
+          if (crossfadeFailedTrackId === currentTrackId) return;
+
           if (type2Enabled()) {
             // With no next track (queue end, autoplay off) or repeat-one,
             // advancing early would cut the song short — let it play out /
@@ -1760,6 +1802,42 @@ export default createPlugin<
               }
               return;
             }
+            if (!engine.available()) {
+              markCrossfadeFailed(
+                currentTrackId,
+                'Type 2 audio engine unavailable',
+              );
+              return;
+            }
+            if (!engine.hasCopy(currentTrackId ?? '')) {
+              markCrossfadeFailed(
+                currentTrackId,
+                'current track audio copy failed to load or is not ready',
+              );
+              return;
+            }
+            if (next && next.videoId !== currentTrackId) {
+              if (preloadFailedId === next.videoId) {
+                markCrossfadeFailed(
+                  currentTrackId,
+                  `next track ${next.videoId} failed to preload`,
+                );
+                return;
+              }
+              if (!engine.hasCopy(next.videoId)) {
+                markCrossfadeFailed(
+                  currentTrackId,
+                  `next track ${next.videoId} audio copy is not ready`,
+                );
+                return;
+              }
+            }
+          } else if (!syncedAudio || syncedAudio.state() !== 'loaded') {
+            markCrossfadeFailed(
+              currentTrackId,
+              'shadow audio failed to load or is not ready',
+            );
+            return;
           }
           startCrossfade(duration);
         }
@@ -1777,6 +1855,7 @@ export default createPlugin<
         // Forensics state is per-track; start clean for the new track.
         lastTriggerEval = null;
         mismatchWarnedTrackId = null;
+        crossfadeFailedTrackId = null;
 
         // If manual track change while not transitioning
         if (state !== 'TRANSITIONING') {
@@ -1826,9 +1905,18 @@ export default createPlugin<
         // a lazy backup from maybePreloadNext when copies fall behind.
         if (type2Enabled() && engine.available()) {
           engine.ensureCurrent(newVideoId).then((ok) => {
-            log.info(
-              `[Type2] Copy ${ok ? 'ready' : 'unavailable'} for ${newVideoId}.`,
-            );
+            if (!ok) {
+              if (currentTrackId === newVideoId) {
+                markCrossfadeFailed(
+                  newVideoId,
+                  'Type 2 audio copy unavailable or failed to decode',
+                );
+              } else {
+                log.error(`[Type2] Copy unavailable for ${newVideoId}.`);
+              }
+            } else {
+              log.info(`[Type2] Copy ready for ${newVideoId}.`);
+            }
           });
         } else {
           // Preload audio for this new track for its upcoming crossfade transition
@@ -1909,6 +1997,12 @@ export default createPlugin<
       // was never armed. Explain with the last evaluation snapshot.
       const onEnded = () => {
         if (state !== 'IDLE') return;
+        if (crossfadeFailedTrackId === currentTrackId) {
+          log.info(
+            `[Crossfade] Track ${currentTrackId ?? '?'} ended naturally (crossfade was skipped due to earlier load failure).`,
+          );
+          return;
+        }
         const videoEl = getPlayerVideo();
         const endedAt =
           videoEl && Number.isFinite(videoEl.currentTime)
