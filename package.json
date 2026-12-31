@@ -159,7 +159,7 @@
     "vite-plugin-inspect": "12.1.0",
     "vite-plugin-resolve": "2.5.2",
     "vite-plugin-solid": "2.11.16",
-    "ws": "8.23.0"
+    "ws": "8.23.4"
   },
   "auto-changelog": {
     "hideCredit": true,
