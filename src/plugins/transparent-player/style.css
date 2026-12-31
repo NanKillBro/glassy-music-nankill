@@ -136,17 +136,19 @@ html.glassy-transparent-player body #layout ytmusic-miniplayer {
 }
 
 /* Translucent black gradient fade on the top nav bar outside the player page.
-   Feathers past the bar with pointer-events: none so artist hero banners stay
-   full-bleed uncut and scrolled cards never hit a hard edge. */
+   Spans from top: 0 (covering the title bar) and feathers past the bar with
+   pointer-events: none; gated on scroll to match the dynamic nav bar blur. */
 html.glassy-transparent-player
   body
   ytmusic-app-layout#layout:not([player-page-open])
   #nav-bar-background.ytmusic-app-layout {
-  opacity: 1 !important;
+  top: 0 !important;
+  opacity: 0 !important;
   height: calc(
     var(--ytmusic-nav-bar-height, 90px) + var(--menu-bar-height, 0px) + 28px
   ) !important;
   pointer-events: none !important;
+  transition: opacity 0.2s !important;
   background: linear-gradient(
     to bottom,
     rgb(0 0 0 / 0.5) 0%,
@@ -154,6 +156,17 @@ html.glassy-transparent-player
     rgb(0 0 0 / 0.18) 82%,
     transparent 100%
   ) !important;
+}
+
+html.glassy-transparent-player
+  body
+  ytmusic-app-layout#layout:not([player-page-open])
+  #nav-bar-background.ytmusic-app-layout.glassy-page-scrolled,
+html.glassy-transparent-player
+  body
+  ytmusic-app-layout#layout.content-scrolled:not([player-page-open])
+  #nav-bar-background.ytmusic-app-layout {
+  opacity: 1 !important;
 }
 
 /* Clip #layout at the top of the bottom player bar (keeping the top full-bleed) so
