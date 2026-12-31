@@ -9,9 +9,10 @@ import {
   webFrame,
   type MenuItemConstructorOptions,
 } from 'electron';
+import { availableLanguages } from 'virtual:i18n';
 
 import * as config from '@/config';
-import { t } from '@/i18n';
+import { setLanguage, t } from '@/i18n';
 import { restart } from '@/providers/app-controls';
 import {
   loadExtensionOnce,
@@ -26,6 +27,15 @@ import {
   isNewBetterLyricsEngine,
   normalizeBetterLyricsEngine,
 } from './engine';
+import {
+  betterLyricsToAppLocale,
+  buildPublishLanguageScript,
+  GLASSY_APP_LANGUAGE_KEY,
+  GLASSY_LANGUAGE_EVENT,
+  GLASSY_TRANSLATION_LANGUAGE_ATTR,
+  GLASSY_UI_LANGUAGE_ATTR,
+  resolveSyncedLanguagePayload,
+} from './language';
 import { settingsWindowThemeCss } from './settings-theme';
 import {
   GLASSY_THEME_LOCK_ATTRIBUTE,
@@ -42,6 +52,23 @@ const FALLBACK_SETTINGS_PAGES = {
   optionsPage: 'options/index.html',
   popupPage: 'action/index.html',
 } as const;
+
+let activeSettingsWindow: BrowserWindow | null = null;
+
+export function notifyBetterLyricsLanguageChanged(
+  mainWindow: BrowserWindow,
+  appLanguage: string,
+): void {
+  const payload = resolveSyncedLanguagePayload(appLanguage);
+  if (!mainWindow.isDestroyed()) {
+    mainWindow.webContents
+      .executeJavaScript(buildPublishLanguageScript(appLanguage))
+      .catch(() => {});
+  }
+  if (activeSettingsWindow && !activeSettingsWindow.isDestroyed()) {
+    activeSettingsWindow.webContents.send('bl-app-language-changed', payload);
+  }
+}
 
 function extensionDir(engine?: unknown): string {
   return resolveBundledExtensionDir(betterLyricsExtensionFolder(engine));
@@ -121,6 +148,13 @@ export default createPlugin({
             contextBridge.exposeInMainWorld('electronBL', {
               getActiveTheme: () => ipcRenderer.invoke('bl-get-active-theme'),
               setActiveTheme: (name) => ipcRenderer.invoke('bl-set-active-theme', name),
+              getAppLanguage: () => ipcRenderer.invoke('bl-get-app-language'),
+              setAppLanguage: (blLocale) => ipcRenderer.invoke('bl-set-app-language', blLocale),
+              onAppLanguageChanged: (callback) => {
+                const listener = (_event, payload) => callback(payload);
+                ipcRenderer.on('bl-app-language-changed', listener);
+                return () => ipcRenderer.removeListener('bl-app-language-changed', listener);
+              },
             });
           `;
           const preloadPath = path.join(
@@ -147,6 +181,12 @@ export default createPlugin({
 
           // Force canvas transparency for chrome-extension pages
           settingsWin.setBackgroundColor('#00000000');
+          activeSettingsWindow = settingsWin;
+          settingsWin.on('closed', () => {
+            if (activeSettingsWindow === settingsWin) {
+              activeSettingsWindow = null;
+            }
+          });
 
           const { optionsPage, popupPage } = resolveSettingsPages(currentEngine);
 
@@ -487,6 +527,46 @@ export default createPlugin({
         const cfg = await getConfig();
         return cfg.activeTheme || 'glassy-merge-theme';
       });
+
+      // --- IPC handlers for Glassy Music <-> Better Lyrics language sync ---
+      ipcMain.removeHandler('bl-get-app-language');
+      ipcMain.handle('bl-get-app-language', () => {
+        return resolveSyncedLanguagePayload(
+          config.get('options.language') ?? 'en',
+        );
+      });
+
+      ipcMain.removeHandler('bl-set-app-language');
+      ipcMain.handle(
+        'bl-set-app-language',
+        async (_event, blLocale: string) => {
+          const appLang = betterLyricsToAppLocale(blLocale, availableLanguages);
+          if (!appLang) {
+            return { changed: false };
+          }
+          const currentLang = config.get('options.language') ?? 'en';
+          if (currentLang === appLang) {
+            return { changed: false, appLanguage: appLang };
+          }
+
+          config.setMenuOption('options.language', appLang);
+          await setLanguage(appLang);
+          try {
+            const { refreshMenu } = await import('@/menu');
+            await refreshMenu(window);
+          } catch (err) {
+            console.warn('[BetterLyrics] Failed to refresh menu:', err);
+          }
+          notifyBetterLyricsLanguageChanged(window, appLang);
+
+          await dialog.showMessageBox(window, {
+            title: t('main.menu.options.submenu.language.dialog.title'),
+            message: t('main.menu.options.submenu.language.dialog.message'),
+          });
+
+          return { changed: true, appLanguage: appLang };
+        },
+      );
     },
   },
   preload: {
@@ -538,6 +618,41 @@ export default createPlugin({
       // YouTube Music replaces the document element during its own boot, which
       // would drop the attribute set above.
       window.addEventListener('DOMContentLoaded', publishThemeLock);
+
+      const syncedLanguage = resolveSyncedLanguagePayload(
+        config.get('options.language') ?? 'en',
+      );
+      const publishAppLanguage = () => {
+        try {
+          localStorage.setItem(
+            GLASSY_APP_LANGUAGE_KEY,
+            JSON.stringify(syncedLanguage),
+          );
+        } catch (err) {
+          console.error(
+            '[BetterLyrics Preload] Could not publish app language:',
+            err,
+          );
+        }
+
+        const root = document.documentElement;
+        if (!root) return;
+        root.setAttribute(GLASSY_UI_LANGUAGE_ATTR, syncedLanguage.uiLanguage);
+        if (syncedLanguage.translationLanguage) {
+          root.setAttribute(
+            GLASSY_TRANSLATION_LANGUAGE_ATTR,
+            syncedLanguage.translationLanguage,
+          );
+        } else {
+          root.removeAttribute(GLASSY_TRANSLATION_LANGUAGE_ATTR);
+        }
+        window.dispatchEvent(
+          new CustomEvent(GLASSY_LANGUAGE_EVENT, { detail: syncedLanguage }),
+        );
+      };
+
+      publishAppLanguage();
+      window.addEventListener('DOMContentLoaded', publishAppLanguage);
 
       let basePath = path.join(__dirname, '../../');
       if (!fs.existsSync(path.join(basePath, 'extensions', extFolder))) {

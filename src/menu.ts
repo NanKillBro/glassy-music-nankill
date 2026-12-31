@@ -704,6 +704,13 @@ export const mainMenuTemplate = async (
                   async click() {
                     config.setMenuOption('options.language', lang);
                     await setLanguage(lang);
+                    try {
+                      const { notifyBetterLyricsLanguageChanged } =
+                        await import('@/plugins/better-lyrics');
+                      notifyBetterLyricsLanguageChanged(win, lang);
+                    } catch {
+                      // Better Lyrics plugin may be disabled or unavailable.
+                    }
                     await refreshMenu(win);
                     dialog.showMessageBox(win, {
                       title: t(
