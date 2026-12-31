@@ -103,6 +103,9 @@ importers:
       butterchurn-presets:
         specifier: 3.0.0-beta.4
         version: 3.0.0-beta.4
+      chamdom:
+        specifier: 0.1.5
+        version: 0.1.5
       chinese-conv:
         specifier: 4.1.0
         version: 4.1.0
@@ -154,9 +157,6 @@ importers:
       hanja:
         specifier: 1.1.5
         version: 1.1.5
-      happy-dom:
-        specifier: 21.0.4
-        version: 21.0.4(bufferutil@4.2.0)(utf-8-validate@6.0.6)
       hono:
         specifier: 4.13.18
         version: 4.13.18
@@ -459,6 +459,58 @@ packages:
 
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
+
+  '@chamdom/binding-darwin-arm64@0.1.5':
+    resolution: {integrity: sha512-QZTrmhiLynPbE+/of8lpJCuGoLlC8yxMAEJNN6TCuhN4vnciYZpaK2lqIpkO9IMVANhkQr3We+Otn+K31PquWA==}
+    engines: {node: '>=22.14'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@chamdom/binding-darwin-x64@0.1.5':
+    resolution: {integrity: sha512-iRAPnjGTvI3X9NDo6aXEYmD7oWwhknd+7NvuPjhTocUz8L9cBEloa96LkpU5jdve53/qKEeBetEOBnTiVCcYew==}
+    engines: {node: '>=22.14'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@chamdom/binding-linux-arm64-gnu@0.1.5':
+    resolution: {integrity: sha512-RD8I4JhjOETgxSx3o1kDfBbKGiUoNRiciuo01L0gAf789eF8WEz59ew9VrP9clNP6b2DsEyiHV95R+FHkIqavQ==}
+    engines: {node: '>=22.14'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@chamdom/binding-linux-arm64-musl@0.1.5':
+    resolution: {integrity: sha512-UX1M4sE+W474gZ5wiXsqTVfSntzgiVcNvBFey2OIKuY4d6j7N1dLia3Yyhv3Wt0XABfmH4mfIAlEgTAgVG52nA==}
+    engines: {node: '>=22.14'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@chamdom/binding-linux-x64-gnu@0.1.5':
+    resolution: {integrity: sha512-YG6xg3a4dgK18Zciwi746gV37HwzlzcFIamp6My+zW5XzAiff1va4bciCGf2hIF2AmBlZ6JCdUKpEzaXQLfmQQ==}
+    engines: {node: '>=22.14'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@chamdom/binding-linux-x64-musl@0.1.5':
+    resolution: {integrity: sha512-pFFhWc3Q6/GoT+hZ3RRIWPFtujVJRFSg04SLjUpHZ/gHGe1yUKfNTMVO6lzfyeIMP4igf3gT1fhbYTiZcBZLSQ==}
+    engines: {node: '>=22.14'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@chamdom/binding-win32-arm64-msvc@0.1.5':
+    resolution: {integrity: sha512-IlHuBGkcvX8dW98coMgqYrhLsjQL0CSccdgIWzdUACWcjnCxKRTuj3Jw5/7qsZF7sAbYHqyNWAEANxMmB1OwyA==}
+    engines: {node: '>=22.14'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@chamdom/binding-win32-x64-msvc@0.1.5':
+    resolution: {integrity: sha512-W7Kvf28b+M0x8sxW1kTSYL2+ZY9UViiXjPEyrnGC/rysXlX1fOip+51XpPVAJ2gNqfL6QVCngql7sGKUYxJgqw==}
+    engines: {node: '>=22.14'}
+    cpu: [x64]
+    os: [win32]
 
   '@dehoist/romanize-thai@1.0.0':
     resolution: {integrity: sha512-6SqD4vyZ48otnypLXMh901CeQetoP5ptYOaIr58N6zDqjjoN0bHszMb5d/6AXJJQf8kIvbmSWBeuDrbAWLajPQ==}
@@ -1352,9 +1404,6 @@ packages:
   '@types/trusted-types@2.0.7':
     resolution: {integrity: sha512-ScaPdn1dQczgbl0QFTeTOmVHFULt394XJgOQNoyVhZ6r2vLnMLJfBPd53SB52T/3G36VI1/g2MZaX0cwDuXsfw==}
 
-  '@types/whatwg-mimetype@3.0.2':
-    resolution: {integrity: sha512-c2AKvDT8ToxLIOUlN51gTiHXflsfIFisS4pO7pDPoKouJCESkhZnEy623gwP9laCy5lnLDAw1vAzu2vM2YLOrA==}
-
   '@types/ws@8.18.2':
     resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
 
@@ -1717,10 +1766,6 @@ packages:
   buffer-from@1.1.2:
     resolution: {integrity: sha512-E+XQCRwSbaaiChtv6k6Dwgc+bx+Bs6vuKJHHl5kox/BaKbhiXzqQOwK4cO22yElGp2OCmjwVhT3HmxgyPGnJfQ==}
 
-  buffer-image-size@0.6.4:
-    resolution: {integrity: sha512-nEh+kZOPY1w+gcCMobZ6ETUp9WfibndnosbpwB1iJk/8Gt5ZF2bhS6+B6bPYz424KtwsR6Rflc3tCz1/ghX2dQ==}
-    engines: {node: '>=4.0'}
-
   bufferutil@4.2.0:
     resolution: {integrity: sha512-gyy58jET9kst2IGyBKb96a4Y2bPGTHXGyCd0/1eqIV3hr1Sz3VxtA8n7bXh8fLIuE2K6Z0Upax5a5Msx+HU1IQ==}
     engines: {node: '>=6.14.2'}
@@ -1796,6 +1841,27 @@ packages:
   chalk@5.0.1:
     resolution: {integrity: sha512-Fo07WOYGqMfCWHOzSXOt2CxDbC6skS/jO9ynEcmpANMoPrD+W1r1K6Vx7iNm+AQmETU1Xr2t+n8nzkV9t6xh3w==}
     engines: {node: ^12.17.0 || ^14.13 || >=16.0.0}
+
+  chamdom@0.1.5:
+    resolution: {integrity: sha512-hwdLk+I/buYFG+QC7Y+qqZcEfmGmh/RgTD1SPVzlVynI8bf6nLPYJMyoo/gL/4GPvZ5Mr1WkSI9wp1YRlRx9HQ==}
+    engines: {node: '>=22.14'}
+    peerDependencies:
+      '@jest/fake-timers': '>=29'
+      jest-mock: '>=29'
+      jest-util: '>=29'
+      tough-cookie: '>=6'
+      vitest: '>=3'
+    peerDependenciesMeta:
+      '@jest/fake-timers':
+        optional: true
+      jest-mock:
+        optional: true
+      jest-util:
+        optional: true
+      tough-cookie:
+        optional: true
+      vitest:
+        optional: true
 
   chinese-conv@4.1.0:
     resolution: {integrity: sha512-w3KTlunEXdFgKFIcfiMpBiWtz+sq8VXNHxJDJI3bVDNJFBMqwM+jE7mA1/Cl99X1V9lcmqqn1/JdBirvEmoXng==}
@@ -2535,10 +2601,6 @@ packages:
 
   hanja@1.1.5:
     resolution: {integrity: sha512-gKNEkX+IIBmxXUIm5Lf859YlvHnGD01kbiHL+7CoV1ZxGI+EttflD1k/Ntz8zbymMVIlVELunTk8pK5SNYOVlg==}
-
-  happy-dom@21.0.4:
-    resolution: {integrity: sha512-tFm+GaLBgo6o0awHnvHaNoraVo27qJ+2tZEtZ+cIa08hXbeitrxAJajLI05hsUy/2/YTKcUjQYzHe5mCcraLBw==}
-    engines: {node: '>=20.0.0'}
 
   has-flag@4.0.0:
     resolution: {integrity: sha512-EykJT/Q1KjTWctppgIAgfSO0tKVuZUjhgMr17kqTumMl6Afv3EISleU7qZUzoXDFTAHTDC4NOoG/ZxU3EvlMPQ==}
@@ -3988,10 +4050,6 @@ packages:
     resolution: {integrity: sha512-CHbl2ZQbxx164IgWRgzJno4hWtM4tFbRam1QfI3Yxhs3w/DvqluVxVWeXs3oL5/fbGkSNLKo0Ty5MgUWceNhog==}
     engines: {node: '>=6.0.0', npm: '>=3.10.0'}
 
-  whatwg-mimetype@3.0.0:
-    resolution: {integrity: sha512-nt+N2dzIutVRxARx1nghPKGv1xHikU7HKdfafKkLNLindmPU/ch3U31NOCGGA/dmPcmb1VlofO0vnKAcsm0o/Q==}
-    engines: {node: '>=12'}
-
   when-exit@2.1.5:
     resolution: {integrity: sha512-VGkKJ564kzt6Ms1dbgPP/yuIoQCrsFAnRbptpC5wOEsDaNsbCB2bnfnaA8i/vRs5tjUSEOtIuvl9/MyVsvQZCg==}
 
@@ -4244,6 +4302,30 @@ snapshots:
     dependencies:
       hashery: 1.5.1
       keyv: 5.6.0
+
+  '@chamdom/binding-darwin-arm64@0.1.5':
+    optional: true
+
+  '@chamdom/binding-darwin-x64@0.1.5':
+    optional: true
+
+  '@chamdom/binding-linux-arm64-gnu@0.1.5':
+    optional: true
+
+  '@chamdom/binding-linux-arm64-musl@0.1.5':
+    optional: true
+
+  '@chamdom/binding-linux-x64-gnu@0.1.5':
+    optional: true
+
+  '@chamdom/binding-linux-x64-musl@0.1.5':
+    optional: true
+
+  '@chamdom/binding-win32-arm64-msvc@0.1.5':
+    optional: true
+
+  '@chamdom/binding-win32-x64-msvc@0.1.5':
+    optional: true
 
   '@dehoist/romanize-thai@1.0.0': {}
 
@@ -5035,8 +5117,6 @@ snapshots:
 
   '@types/trusted-types@2.0.7': {}
 
-  '@types/whatwg-mimetype@3.0.2': {}
-
   '@types/ws@8.18.2':
     dependencies:
       '@types/node': 26.6.6
@@ -5392,10 +5472,6 @@ snapshots:
 
   buffer-from@1.1.2: {}
 
-  buffer-image-size@0.6.4:
-    dependencies:
-      '@types/node': 26.6.6
-
   bufferutil@4.2.0:
     dependencies:
       node-gyp-build: 4.8.4
@@ -5489,6 +5565,17 @@ snapshots:
       supports-color: 7.2.0
 
   chalk@5.0.1: {}
+
+  chamdom@0.1.5:
+    optionalDependencies:
+      '@chamdom/binding-darwin-arm64': 0.1.5
+      '@chamdom/binding-darwin-x64': 0.1.5
+      '@chamdom/binding-linux-arm64-gnu': 0.1.5
+      '@chamdom/binding-linux-arm64-musl': 0.1.5
+      '@chamdom/binding-linux-x64-gnu': 0.1.5
+      '@chamdom/binding-linux-x64-musl': 0.1.5
+      '@chamdom/binding-win32-arm64-msvc': 0.1.5
+      '@chamdom/binding-win32-x64-msvc': 0.1.5
 
   chinese-conv@4.1.0: {}
 
@@ -6319,19 +6406,6 @@ snapshots:
       crossws: 0.4.17(srvx@1.0.8)
 
   hanja@1.1.5: {}
-
-  happy-dom@21.0.4(bufferutil@4.2.0)(utf-8-validate@6.0.6):
-    dependencies:
-      '@types/node': 26.6.6
-      '@types/whatwg-mimetype': 3.0.2
-      '@types/ws': 8.18.2
-      buffer-image-size: 0.6.4
-      entities: 7.0.1
-      whatwg-mimetype: 3.0.0
-      ws: 8.23.0(bufferutil@4.2.0)(utf-8-validate@6.0.6)
-    transitivePeerDependencies:
-      - bufferutil
-      - utf-8-validate
 
   has-flag@4.0.0: {}
 
@@ -7681,8 +7755,6 @@ snapshots:
   webrtc-adapter@9.0.6:
     dependencies:
       sdp: 3.2.3
-
-  whatwg-mimetype@3.0.0: {}
 
   when-exit@2.1.5: {}
 
