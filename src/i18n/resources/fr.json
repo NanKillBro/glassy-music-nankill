@@ -176,12 +176,6 @@
             "label": "Options avancées",
             "submenu": {
               "auto-reset-app-cache": "Réinitialiser le cache de l'application au démarrage",
-              "background-throttling-warning": {
-                "title": "Activer la limitation en arrière-plan",
-                "message": "Le fondu enchaîné de type 1 (audio fantôme) pilote sa transition avec des minuteurs JS, que Chromium limite lorsque la fenêtre est masquée ou recouverte. Avec la limitation en arrière-plan activée, les fondus enchaînés de type 1 peuvent saccader ou ne jamais se déclencher. Le type 2 (sans interruption) n'est pas affecté.",
-                "cancel": "Annuler",
-                "enable-anyway": "Activer quand même"
-              },
               "disable-background-throttling": "Désactiver la limitation en arrière-plan",
               "disable-hardware-acceleration": "Désactiver les accélérations matérielles",
               "disable-min-size": "Désactiver la taille minimale de la fenêtre",
@@ -647,24 +641,9 @@
               "linear": "Linéaire",
               "logarithmic": "Logarithmique"
             },
-            "seconds-before-end": "Fondu enchaîné N secondes avant la fin",
-            "type": {
-              "1": "Type 1 — audio fantôme (ancien)",
-              "2": "Type 2 — sans interruption (précharge le titre suivant)",
-              "label": "Type de fondu enchaîné"
-            }
+            "seconds-before-end": "Fondu enchaîné N secondes avant la fin"
           },
           "title": "Options de fondu enchaîné"
-        },
-        "throttle-warning": {
-          "title": "La limitation en arrière-plan est activée",
-          "message": "Le fondu enchaîné de type 1 utilise des minuteurs JS, que Chromium limite lorsque la fenêtre est masquée ou recouverte — le fondu peut saccader ou ne jamais se déclencher. Désactivez la limitation en arrière-plan (Options > Options avancées), ou utilisez le type 2, dont l'audio est planifié sur l'horloge audio et n'est pas affecté.",
-          "buttons": {
-            "cancel": "Annuler",
-            "disable-throttling": "Désactiver la limitation et utiliser le type 1",
-            "switch-to-type-2": "Passer au type 2",
-            "use-anyway": "Utiliser le type 1 quand même"
-          }
         }
       }
     },

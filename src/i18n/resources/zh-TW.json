@@ -176,12 +176,6 @@
             "label": "進階選項",
             "submenu": {
               "auto-reset-app-cache": "啟動時清除應用程式快取",
-              "background-throttling-warning": {
-                "title": "啟用背景節流",
-                "message": "交叉淡入淡出類型 1（影子音訊）使用 JS 計時器控制音量漸變，而 Chromium 會在視窗隱藏或被遮蔽時對其進行節流。啟用背景節流後，類型 1 的交叉淡入淡出可能會卡頓或完全不觸發。類型 2（無縫播放）不受影響。",
-                "cancel": "取消",
-                "enable-anyway": "仍然啟用"
-              },
               "disable-background-throttling": "停用背景節流",
               "disable-hardware-acceleration": "關閉硬體加速",
               "disable-min-size": "停用最小視窗大小限制",
@@ -647,24 +641,9 @@
               "linear": "線性",
               "logarithmic": "對數"
             },
-            "seconds-before-end": "交叉淡化持續時間 (秒)",
-            "type": {
-              "1": "類型 1 — 影子音訊（舊版）",
-              "2": "類型 2 — 無縫播放（預先載入下一首）",
-              "label": "交叉淡入淡出類型"
-            }
+            "seconds-before-end": "交叉淡化持續時間 (秒)"
           },
           "title": "交叉淡化選項"
-        },
-        "throttle-warning": {
-          "title": "背景節流已啟用",
-          "message": "交叉淡入淡出類型 1 使用 JS 計時器進行漸變，而 Chromium 會在視窗隱藏或被遮蔽時對其節流，導致漸變可能卡頓或無法觸發。請停用背景節流（選項 > 進階選項），或改用類型 2；類型 2 依據音訊時鐘排程，不受影響。",
-          "buttons": {
-            "cancel": "取消",
-            "disable-throttling": "停用節流並使用類型 1",
-            "switch-to-type-2": "切換至類型 2",
-            "use-anyway": "仍然使用類型 1"
-          }
         }
       }
     },

@@ -176,12 +176,6 @@
             "label": "Opções avançadas",
             "submenu": {
               "auto-reset-app-cache": "Limpar cache ao iniciar aplicativo",
-              "background-throttling-warning": {
-                "title": "Ativar limitação em segundo plano",
-                "message": "O crossfade tipo 1 (áudio em sombra) controla a transição com temporizadores JS, que o Chromium limita quando a janela está oculta ou coberta. Com a limitação em segundo plano ativada, os crossfades do tipo 1 podem engasgar ou nunca ser acionados. O tipo 2 (sem pausas) não é afetado.",
-                "cancel": "Cancelar",
-                "enable-anyway": "Ativar mesmo assim"
-              },
               "disable-background-throttling": "Desativar limitação em segundo plano",
               "disable-hardware-acceleration": "Desativar aceleração de hardware",
               "disable-min-size": "Desativar tamanho mínimo da janela",
@@ -647,24 +641,9 @@
               "linear": "Linear",
               "logarithmic": "Logarítmico"
             },
-            "seconds-before-end": "Crossfade N segundos antes do fim",
-            "type": {
-              "1": "Tipo 1 — áudio em sombra (legado)",
-              "2": "Tipo 2 — sem pausas (pré-carrega a próxima faixa)",
-              "label": "Tipo de crossfade"
-            }
+            "seconds-before-end": "Crossfade N segundos antes do fim"
           },
           "title": "Opções de crossfade"
-        },
-        "throttle-warning": {
-          "title": "A limitação em segundo plano está ativada",
-          "message": "O crossfade tipo 1 faz a transição com temporizadores JS, que o Chromium limita quando a janela está oculta ou coberta — a transição pode engasgar ou nunca ser acionada. Desative a limitação em segundo plano (Opções > Opções avançadas) ou use o tipo 2, cujo áudio é agendado pelo relógio de áudio e não é afetado.",
-          "buttons": {
-            "cancel": "Cancelar",
-            "disable-throttling": "Desativar limitação e usar tipo 1",
-            "switch-to-type-2": "Mudar para o tipo 2",
-            "use-anyway": "Usar tipo 1 mesmo assim"
-          }
         }
       }
     },

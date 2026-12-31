@@ -176,12 +176,6 @@
             "label": "고급 설정",
             "submenu": {
               "auto-reset-app-cache": "앱 시작 시 앱 캐시 초기화하기",
-              "background-throttling-warning": {
-                "title": "백그라운드 스로틀링 활성화",
-                "message": "크로스페이드 타입 1(섀도우 오디오)은 JS 타이머로 페이드를 처리하므로 창이 숨겨지거나 가려지면 Chromium이 스로틀링을 적용합니다. 백그라운드 스로틀링을 켜면 타입 1 크로스페이드가 끊기거나 아예 작동하지 않을 수 있습니다. 타입 2(갭리스)는 영향을 받지 않습니다.",
-                "cancel": "취소",
-                "enable-anyway": "그래도 활성화"
-              },
               "disable-background-throttling": "백그라운드 스로틀링 비활성화",
               "disable-hardware-acceleration": "하드웨어 가속 비활성화",
               "disable-min-size": "최소 창 크기 비활성화",
@@ -647,24 +641,9 @@
               "linear": "선형",
               "logarithmic": "로그스케일"
             },
-            "seconds-before-end": "종료되기 N초 전에 크로스페이드 적용",
-            "type": {
-              "1": "타입 1 — 섀도우 오디오 (레거시)",
-              "2": "타입 2 — 갭리스 (다음 트랙 미리 불러오기)",
-              "label": "크로스페이드 타입"
-            }
+            "seconds-before-end": "종료되기 N초 전에 크로스페이드 적용"
           },
           "title": "크로스페이드 설정"
-        },
-        "throttle-warning": {
-          "title": "백그라운드 스로틀링이 활성화되어 있음",
-          "message": "크로스페이드 타입 1은 JS 타이머로 페이드하며 창이 숨겨지거나 가려지면 Chromium이 이를 스로틀링하므로 페이드가 끊기거나 작동하지 않을 수 있습니다. 백그라운드 스로틀링을 비활성화하거나(옵션 > 고급 옵션), 오디오 클럭에 예약되어 영향을 받지 않는 타입 2를 사용하세요.",
-          "buttons": {
-            "cancel": "취소",
-            "disable-throttling": "스로틀링 비활성화 및 타입 1 사용",
-            "switch-to-type-2": "타입 2로 전환",
-            "use-anyway": "그래도 타입 1 사용"
-          }
         }
       }
     },

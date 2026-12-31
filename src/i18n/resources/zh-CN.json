@@ -176,12 +176,6 @@
             "label": "高级选项",
             "submenu": {
               "auto-reset-app-cache": "启动时重置应用缓存",
-              "background-throttling-warning": {
-                "title": "启用后台节流",
-                "message": "淡入淡出类型 1（影子音频）使用 JS 定时器驱动渐变，窗口隐藏或被遮挡时 Chromium 会对其进行节流。启用后台节流后，类型 1 的淡入淡出可能出现卡顿或无法触发。类型 2（无缝衔接）不受影响。",
-                "cancel": "取消",
-                "enable-anyway": "仍然启用"
-              },
               "disable-background-throttling": "禁用后台节流",
               "disable-hardware-acceleration": "禁用硬件加速",
               "disable-min-size": "禁用最小窗口尺寸",
@@ -647,24 +641,9 @@
               "linear": "线性",
               "logarithmic": "对数"
             },
-            "seconds-before-end": "歌曲结束前持续交叉淡化时长",
-            "type": {
-              "1": "类型 1 — 影子音频（旧版）",
-              "2": "类型 2 — 无缝衔接（预加载下一首）",
-              "label": "淡入淡出类型"
-            }
+            "seconds-before-end": "歌曲结束前持续交叉淡化时长"
           },
           "title": "交叉淡化选项"
-        },
-        "throttle-warning": {
-          "title": "已启用后台节流",
-          "message": "淡入淡出类型 1 使用 JS 定时器进行渐变，窗口隐藏或被遮挡时 Chromium 会对其进行节流，可能导致渐变卡顿或无法触发。请禁用后台节流（选项 > 高级选项），或使用基于音频时钟调度且不受影响的类型 2。",
-          "buttons": {
-            "cancel": "取消",
-            "disable-throttling": "禁用节流并使用类型 1",
-            "switch-to-type-2": "切换到类型 2",
-            "use-anyway": "仍然使用类型 1"
-          }
         }
       }
     },

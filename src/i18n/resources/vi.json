@@ -176,12 +176,6 @@
             "label": "Tùy chọn nâng cao",
             "submenu": {
               "auto-reset-app-cache": "Làm mới bộ nhớ đệm khi mở ứng dụng",
-              "background-throttling-warning": {
-                "title": "Bật giới hạn chạy nền",
-                "message": "Chuyển bài mờ dần loại 1 (âm thanh bóng) điều khiển hiệu ứng bằng bộ hẹn giờ JS, vốn bị Chromium giới hạn khi cửa sổ bị ẩn hoặc bị che khuất. Khi bật giới hạn chạy nền, hiệu ứng chuyển bài loại 1 có thể bị giật hoặc không kích hoạt. Loại 2 (liền mạch) không bị ảnh hưởng.",
-                "cancel": "Hủy",
-                "enable-anyway": "Vẫn bật"
-              },
               "disable-background-throttling": "Tắt giới hạn chạy nền",
               "disable-hardware-acceleration": "Vô hiệu hóa tăng tốc phần cứng",
               "disable-min-size": "Tắt kích thước cửa sổ tối thiểu",
@@ -647,24 +641,9 @@
               "linear": "Trực tuyến",
               "logarithmic": "Logarit"
             },
-            "seconds-before-end": "Xen kẽ N giây trước khi kết thúc",
-            "type": {
-              "1": "Loại 1 — âm thanh bóng (cũ)",
-              "2": "Loại 2 — liền mạch (tải trước bài tiếp theo)",
-              "label": "Loại chuyển bài mờ dần"
-            }
+            "seconds-before-end": "Xen kẽ N giây trước khi kết thúc"
           },
           "title": "Tùy chọn xen kẽ"
-        },
-        "throttle-warning": {
-          "title": "Giới hạn chạy nền đang bật",
-          "message": "Chuyển bài mờ dần loại 1 dùng bộ hẹn giờ JS, vốn bị Chromium giới hạn khi cửa sổ bị ẩn hoặc bị che khuất — hiệu ứng có thể bị giật hoặc không kích hoạt. Hãy tắt giới hạn chạy nền (Tùy chọn > Tùy chọn nâng cao), hoặc dùng loại 2 vốn được lập lịch theo đồng hồ âm thanh và không bị ảnh hưởng.",
-          "buttons": {
-            "cancel": "Hủy",
-            "disable-throttling": "Tắt giới hạn & dùng loại 1",
-            "switch-to-type-2": "Chuyển sang loại 2",
-            "use-anyway": "Vẫn dùng loại 1"
-          }
         }
       }
     },

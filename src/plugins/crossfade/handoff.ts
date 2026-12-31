@@ -1,6 +1,9 @@
+import { computeEffectiveBounds } from '@/plugins/sponsorblock/segments';
+
 import { createFadeScale, VolumeFader, type VolumeControllable } from './fader';
 
 import type { CrossfadeAudioGraph } from './audio-graph';
+import type { Segment } from '@/plugins/sponsorblock/types';
 import type { QueueItem, RepeatMode } from '@/types/datahost-get-state';
 import type { QueueElement } from '@/types/queue';
 
@@ -40,8 +43,11 @@ const HEAR_SYNC = 0.006;
 const EAR_SEEKS = 3;
 /** Measured player offsets are re-read at most this often. */
 const MEASURE_EVERY_MS = 2000;
+/** Upper bound on waiting for SponsorBlock segments during decode. */
+const SPONSORBLOCK_FETCH_TIMEOUT_MS = 2500;
 
 type Invoke = (channel: string, ...args: unknown[]) => Promise<unknown>;
+type GetSegments = (videoId: string) => Promise<Segment[]>;
 
 type Logger = {
   info: (msg: string, ...args: unknown[]) => void;
@@ -120,9 +126,16 @@ export const readNextTrack = (
   const state = getQueueStore()?.getState()?.queue;
   if (!state?.items?.length) return null;
 
-  const selected = state.items.findIndex(
-    (item) => primaryOf(item)?.selected || counterpartOf(item)?.selected,
-  );
+  // Prefer selectedItemIndex over per-item `.selected` flags: YTM leaves
+  // counterpartRenderer.selected stale on previous Song/Video wrapper items.
+  const selected =
+    typeof state.selectedItemIndex === 'number' &&
+    state.selectedItemIndex >= 0 &&
+    state.selectedItemIndex < state.items.length
+      ? state.selectedItemIndex
+      : state.items.findIndex(
+          (item) => primaryOf(item)?.selected || counterpartOf(item)?.selected,
+        );
   // Trust the song that is actually playing over the "selected" flag, which
   // can lag behind after a programmatic skip; with duplicates, take the copy
   // closest to the selected one.
@@ -273,12 +286,18 @@ interface TrackParts {
   videoId: string;
   /** The decoded stream's full length, in seconds. */
   fullDuration: number;
-  /** Last part of the track, played while the player is swapped out. */
+  /** First playable second after any leading SponsorBlock segments. */
+  effectiveStart: number;
+  /** Last playable second before any trailing SponsorBlock segments. */
+  effectiveEnd: number;
+  /** Last playable stretch of the track, played while the player is swapped out. */
   tail: AudioBuffer;
   /** Track time at which `tail` starts. */
   tailStart: number;
-  /** First part of the track, played when it comes in. */
+  /** First playable stretch of the track, played when it comes in. */
   head: AudioBuffer;
+  /** Track time at which `head` starts (equals `effectiveStart`). */
+  headStart: number;
 }
 
 export const equalPowerCurve = (peak: number, direction: 'in' | 'out') => {
@@ -353,6 +372,7 @@ export class Type2Engine {
   private readonly invoke: Invoke;
   private readonly log: Logger;
   private readonly graph: CrossfadeAudioGraph;
+  private readonly getSegments?: GetSegments;
   private decodeToken = 0;
   private readonly cache = new Map<string, TrackParts>();
 
@@ -367,11 +387,13 @@ export class Type2Engine {
   private swapGain: GainNode | null = null;
   private inSource: AudioBufferSourceNode | null = null;
   private inGain: GainNode | null = null;
+  private headStart = 0;
   private headDuration = 0;
   private cancel: GainNode | null = null;
   private inFader: VolumeFader | null = null;
   private seekedVideo: HTMLVideoElement | null = null;
   private seekedListener: (() => void) | null = null;
+  private sbPaused = false;
 
   /** True from a successful `begin` until hand-over completes or abort. */
   active = false;
@@ -393,10 +415,47 @@ export class Type2Engine {
   private pausedSince = 0;
   private realignAfter = 0;
 
-  constructor(invoke: Invoke, log: Logger, graph: CrossfadeAudioGraph) {
+  constructor(
+    invoke: Invoke,
+    log: Logger,
+    graph: CrossfadeAudioGraph,
+    getSegments?: GetSegments,
+  ) {
     this.invoke = invoke;
     this.log = log;
     this.graph = graph;
+    this.getSegments = getSegments;
+  }
+
+  private setSponsorBlockPaused(paused: boolean) {
+    if (this.sbPaused === paused) return;
+    this.sbPaused = paused;
+    if (typeof document !== 'undefined') {
+      document.dispatchEvent(
+        new CustomEvent('crossfade:transition-active', {
+          detail: { active: paused },
+        }),
+      );
+    }
+  }
+
+  private async fetchSegmentsSafe(videoId: string): Promise<Segment[]> {
+    if (!this.getSegments) return [];
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    try {
+      const timeout = new Promise<Segment[]>((resolve) => {
+        timer = setTimeout(() => resolve([]), SPONSORBLOCK_FETCH_TIMEOUT_MS);
+      });
+      const res = await Promise.race([
+        this.getSegments(videoId).catch(() => [] as Segment[]),
+        timeout,
+      ]);
+      return Array.isArray(res) ? res : [];
+    } catch {
+      return [];
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
 
   private getContext = () => window.__blyricsAudio?.context ?? null;
@@ -418,10 +477,10 @@ export class Type2Engine {
     if (!context) return null;
     const token = this.decodeToken;
     try {
-      const bytes = (await this.invoke(
-        'audio-data',
-        videoId,
-      )) as Uint8Array | null;
+      const [bytes, segments] = await Promise.all([
+        this.invoke('audio-data', videoId) as Promise<Uint8Array | null>,
+        this.fetchSegmentsSafe(videoId),
+      ]);
       if (!bytes || token !== this.decodeToken) return null;
 
       // decodeAudioData detaches its input, so hand it a private copy
@@ -448,12 +507,27 @@ export class Type2Engine {
         }
         return part;
       };
+      const bounds = computeEffectiveBounds(segments, full.duration);
+      const headStart = bounds.start;
+      const effectiveEnd = bounds.end;
+      const tailStart = Math.max(0, effectiveEnd - TAIL_SECONDS);
+      if (headStart > 0 || effectiveEnd < full.duration) {
+        this.log.info(
+          `[Type2] SponsorBlock bounds for ${videoId}: playable ${headStart.toFixed(1)}s–${effectiveEnd.toFixed(1)}s (raw ${full.duration.toFixed(1)}s).`,
+        );
+      }
       const parts: TrackParts = {
         videoId,
         fullDuration: full.duration,
-        tail: slice(Math.max(0, full.duration - TAIL_SECONDS), full.duration),
-        tailStart: Math.max(0, full.duration - TAIL_SECONDS),
-        head: slice(0, HEAD_SECONDS),
+        effectiveStart: headStart,
+        effectiveEnd,
+        tail: slice(tailStart, effectiveEnd),
+        tailStart,
+        head: slice(
+          headStart,
+          Math.min(effectiveEnd, headStart + HEAD_SECONDS),
+        ),
+        headStart,
       };
       this.cache.set(videoId, parts);
       while (this.cache.size > 2) {
@@ -498,6 +572,16 @@ export class Type2Engine {
   /** The decoded copy's own duration for a cached track, else null. */
   cachedDuration(videoId: string): number | null {
     return this.cache.get(videoId)?.fullDuration ?? null;
+  }
+
+  /** Effective end time (after trimming trailing SponsorBlock outro), else null. */
+  cachedEffectiveEnd(videoId: string): number | null {
+    return this.cache.get(videoId)?.effectiveEnd ?? null;
+  }
+
+  /** Effective start time (after trimming leading SponsorBlock intro), else null. */
+  cachedEffectiveStart(videoId: string): number | null {
+    return this.cache.get(videoId)?.effectiveStart ?? null;
   }
 
   /**
@@ -583,8 +667,8 @@ export class Type2Engine {
   }
 
   /**
-   * Starts the type-2 transition. Returns false when any precondition is
-   * missing, in which case the caller falls back to the type-1 handoff.
+   * Starts the decoded crossfade transition. Returns false when any
+   * precondition is missing, in which case the track plays out normally.
    */
   begin(opts: BeginOptions): boolean {
     const context = this.getContext();
@@ -619,9 +703,9 @@ export class Type2Engine {
 
     const offsetInTail = position - from.tailStart;
     const swapEnd = startAt + SWAP_S;
-    // The copy plays the stream that was decoded, so its own length is the
-    // honest end of the song
-    const duration = from.fullDuration || opts.duration;
+    // The copy plays the stream up to its effective end (before any trailing
+    // SponsorBlock outro segment).
+    const duration = from.effectiveEnd || from.fullDuration || opts.duration;
     if (
       offsetInTail < 0 ||
       offsetInTail >= from.tail.duration - 0.1 ||
@@ -630,7 +714,7 @@ export class Type2Engine {
       return false;
     }
 
-    // The old song's natural end on the context clock; the crossfade
+    // The old song's effective end on the context clock; the crossfade
     // window is bounded by what is left after the swap
     const oldEnd = startAt + (duration - position);
     const maxWindowMs = (oldEnd - swapEnd - 0.1) * 1000;
@@ -657,7 +741,9 @@ export class Type2Engine {
     this.realignAfter = 0;
     this.expectedNextId = opts.expectedNextId;
     this.startInAt = inAt;
+    this.headStart = to.headStart;
     this.headDuration = to.head.duration;
+    this.setSponsorBlockPaused(true);
 
     // Route decoded buffers into the shared effects bus when graph mode is active
     // so pitch-shift, equalizer, and audio-compressor stay seamless across swaps.
@@ -742,7 +828,7 @@ export class Type2Engine {
     });
 
     this.log.info(
-      `[Type2] Swap armed: copy in ${((startAt - now) * 1000).toFixed(0)}ms, next track fades in at ${(inAt - now).toFixed(2)}s, old ends at ${(oldEnd - now).toFixed(2)}s (overlap ${overlapMs.toFixed(0)}ms, ${opts.useGraph ? 'graph' : 'element'} mode).`,
+      `[Type2] Swap armed: copy in ${((startAt - now) * 1000).toFixed(0)}ms, next track fades in at ${(inAt - now).toFixed(2)}s${to.headStart > 0 ? ` (from ${to.headStart.toFixed(1)}s)` : ''}, old ends at ${(oldEnd - now).toFixed(2)}s (overlap ${overlapMs.toFixed(0)}ms, ${opts.useGraph ? 'graph' : 'element'} mode).`,
     );
     return true;
   }
@@ -847,7 +933,10 @@ export class Type2Engine {
     const rate = head.sampleRate;
     const capture = all.subarray(all.length - Math.round(HEAR_SECONDS * rate));
     const span = capture.length / rate;
-    const expected = this.copyPosition() - span;
+    // `head` begins at `this.headStart`, so buffer-local position is elapsed
+    // time since `startInAt`.
+    const copyElapsed = Math.max(0, context.currentTime - this.startInAt);
+    const expected = copyElapsed - span;
     const found = locateCapture(
       capture,
       head,
@@ -859,8 +948,10 @@ export class Type2Engine {
   }
 
   private copyPosition(): number {
-    if (!this.context) return 0;
-    return Math.max(0, this.context.currentTime - this.startInAt);
+    if (!this.context) return this.headStart;
+    return (
+      this.headStart + Math.max(0, this.context.currentTime - this.startInAt)
+    );
   }
 
   private copyLevel(): number {
@@ -919,6 +1010,7 @@ export class Type2Engine {
         this.log.warn(
           '[Type2] Hand-over completion callback missed; finalizing.',
         );
+        this.setSponsorBlockPaused(false);
         this.graph.setAuxFeedActive(false);
         this.active = false;
         opts.onHandoverDone();
@@ -941,6 +1033,7 @@ export class Type2Engine {
       );
       this.at(now + HANDOVER_S, () => {
         if (!this.active) return;
+        this.setSponsorBlockPaused(false);
         this.graph.setAuxFeedActive(false);
         this.graph.rampTo(1, remainingMs, opts.fadeScaling, () => {
           this.active = false;
@@ -992,6 +1085,7 @@ export class Type2Engine {
       });
       this.at(now + HANDOVER_S, () => {
         if (!this.active) return;
+        this.setSponsorBlockPaused(false);
         this.inFader?.fadeTo(opts.peak, () => {
           this.inFader = null;
           this.active = false;
@@ -1037,7 +1131,9 @@ export class Type2Engine {
     this.stopSwapNodes();
     this.stopInNodes();
     this.stopCancel();
+    this.setSponsorBlockPaused(false);
     this.graph.setAuxFeedActive(false);
+    this.headStart = 0;
     this.active = false;
     this.advanced = false;
     this.handedOver = false;

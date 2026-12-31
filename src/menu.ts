@@ -66,7 +66,7 @@ export const waitForApplicationMenu = (): Promise<void> =>
 const pluginEnabledMenu = async (
   plugin: string,
   label = '',
-  description?: string ,
+  description?: string,
   isNew = false,
   hasSubmenu = false,
   refreshMenu?: () => void,
@@ -183,17 +183,14 @@ export const openAboutWindow = (parentWin?: BrowserWindow) => {
       .replace(/'/g, '&#39;');
   const htmlContent = aboutHtmlRaw
     .replace('${packageJson.version}', () => packageJson.version)
-    .replace(
-      '/*__CHANGELOG_DATA__*/null',
-      () => serializeForScript(initialChangelog),
+    .replace('/*__CHANGELOG_DATA__*/null', () =>
+      serializeForScript(initialChangelog),
     )
     .replace('__ABOUT_CLOSE__', () => escapeHtml(t('main.about.close')))
     .replace('__ABOUT_DEVELOPED_BY__', () =>
       escapeHtml(t('main.about.developed-by')),
     )
-    .replace('__ABOUT_WHATS_NEW__', () =>
-      escapeHtml(t('main.about.whats-new')),
-    )
+    .replace('__ABOUT_WHATS_NEW__', () => escapeHtml(t('main.about.whats-new')))
     .replace('__ABOUT_BASED_ON__', () => escapeHtml(t('main.about.based-on')))
     .replace('__ABOUT_BY__', () => escapeHtml(t('main.about.by')))
     .replace('__ABOUT_SOURCE_CODE__', () =>
@@ -204,7 +201,9 @@ export const openAboutWindow = (parentWin?: BrowserWindow) => {
     );
 
   // Load chuỗi HTML dưới dạng Data URI
-  aboutWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(htmlContent)}`);
+  aboutWindow.loadURL(
+    `data:text/html;charset=utf-8,${encodeURIComponent(htmlContent)}`,
+  );
 
   const applyChangelog = (payload: ChangelogPayload) => {
     if (!aboutWindow || aboutWindow.isDestroyed()) return;
@@ -278,8 +277,6 @@ export const openAboutWindow = (parentWin?: BrowserWindow) => {
     aboutWindow = null;
   });
 };
-
-
 
 export const mainMenuTemplate = async (
   win: BrowserWindow,
@@ -594,40 +591,40 @@ export const mainMenuTemplate = async (
         },
         ...((is.windows() || is.linux()
           ? [
-            {
-              label: t('main.menu.options.submenu.hide-menu.label'),
-              type: 'checkbox',
-              checked: config.get('options.hideMenu'),
-              click(item) {
-                config.setMenuOption('options.hideMenu', item.checked);
-                if (item.checked && !config.get('options.hideMenuWarned')) {
-                  dialog.showMessageBox(win, {
-                    type: 'info',
-                    title: t(
-                      'main.menu.options.submenu.hide-menu.dialog.title',
-                    ),
-                    message: t(
-                      'main.menu.options.submenu.hide-menu.dialog.message',
-                    ),
-                  });
-                }
+              {
+                label: t('main.menu.options.submenu.hide-menu.label'),
+                type: 'checkbox',
+                checked: config.get('options.hideMenu'),
+                click(item) {
+                  config.setMenuOption('options.hideMenu', item.checked);
+                  if (item.checked && !config.get('options.hideMenuWarned')) {
+                    dialog.showMessageBox(win, {
+                      type: 'info',
+                      title: t(
+                        'main.menu.options.submenu.hide-menu.dialog.title',
+                      ),
+                      message: t(
+                        'main.menu.options.submenu.hide-menu.dialog.message',
+                      ),
+                    });
+                  }
+                },
               },
-            },
-          ]
+            ]
           : []) satisfies Electron.MenuItemConstructorOptions[]),
         ...((is.windows() || is.macOS()
           ? // Only works on Win/Mac
-          // https://www.electronjs.org/docs/api/app#appsetloginitemsettingssettings-macos-windows
-          [
-            {
-              label: t('main.menu.options.submenu.start-at-login'),
-              type: 'checkbox',
-              checked: config.get('options.startAtLogin'),
-              click(item) {
-                config.setMenuOption('options.startAtLogin', item.checked);
+            // https://www.electronjs.org/docs/api/app#appsetloginitemsettingssettings-macos-windows
+            [
+              {
+                label: t('main.menu.options.submenu.start-at-login'),
+                type: 'checkbox',
+                checked: config.get('options.startAtLogin'),
+                click(item) {
+                  config.setMenuOption('options.startAtLogin', item.checked);
+                },
               },
-            },
-          ]
+            ]
           : []) satisfies Electron.MenuItemConstructorOptions[]),
         {
           label: t('main.menu.options.submenu.tray.label'),
@@ -696,33 +693,29 @@ export const mainMenuTemplate = async (
             } as Electron.MenuItemConstructorOptions,
           ].concat(
             availableLanguages
-              .map(
-                (lang): Electron.MenuItemConstructorOptions => ({
-                  label: `${languageLabels[lang].name} (${languageLabels[lang].localName})`,
-                  type: 'checkbox',
-                  checked: (config.get('options.language') ?? 'en') === lang,
-                  async click() {
-                    config.setMenuOption('options.language', lang);
-                    await setLanguage(lang);
-                    try {
-                      const { notifyBetterLyricsLanguageChanged } =
-                        await import('@/plugins/better-lyrics');
-                      notifyBetterLyricsLanguageChanged(win, lang);
-                    } catch {
-                      // Better Lyrics plugin may be disabled or unavailable.
-                    }
-                    await refreshMenu(win);
-                    dialog.showMessageBox(win, {
-                      title: t(
-                        'main.menu.options.submenu.language.dialog.title',
-                      ),
-                      message: t(
-                        'main.menu.options.submenu.language.dialog.message',
-                      ),
-                    });
-                  },
-                }),
-              )
+              .map((lang): Electron.MenuItemConstructorOptions => ({
+                label: `${languageLabels[lang].name} (${languageLabels[lang].localName})`,
+                type: 'checkbox',
+                checked: (config.get('options.language') ?? 'en') === lang,
+                async click() {
+                  config.setMenuOption('options.language', lang);
+                  await setLanguage(lang);
+                  try {
+                    const { notifyBetterLyricsLanguageChanged } =
+                      await import('@/plugins/better-lyrics');
+                    notifyBetterLyricsLanguageChanged(win, lang);
+                  } catch {
+                    // Better Lyrics plugin may be disabled or unavailable.
+                  }
+                  await refreshMenu(win);
+                  dialog.showMessageBox(win, {
+                    title: t('main.menu.options.submenu.language.dialog.title'),
+                    message: t(
+                      'main.menu.options.submenu.language.dialog.message',
+                    ),
+                  });
+                },
+              }))
               .sort((a, b) => a.label!.localeCompare(b.label!)),
           ),
         },
@@ -791,28 +784,30 @@ export const mainMenuTemplate = async (
               checked: config.get('options.disableMinSize'),
               click(item: MenuItem) {
                 if (item.checked) {
-                  dialog.showMessageBox(win, {
-                    type: 'warning',
-                    title: t('main.dialog.disable-min-size.title'),
-                    message: t('main.dialog.disable-min-size.message'),
-                    buttons: [
-                      t('main.dialog.disable-min-size.buttons.cancel'),
-                      t('main.dialog.disable-min-size.buttons.turn-off'),
-                    ],
-                    defaultId: 0,
-                    cancelId: 0,
-                  }).then(({ response }) => {
-                    if (response === 1) {
-                      config.setMenuOption('options.disableMinSize', true);
-                      dialog.showMessageBox(win, {
-                        type: 'info',
-                        title: t('main.dialog.restart-required.title'),
-                        message: t('main.dialog.restart-required.message'),
-                      });
-                    } else {
-                      item.checked = false;
-                    }
-                  });
+                  dialog
+                    .showMessageBox(win, {
+                      type: 'warning',
+                      title: t('main.dialog.disable-min-size.title'),
+                      message: t('main.dialog.disable-min-size.message'),
+                      buttons: [
+                        t('main.dialog.disable-min-size.buttons.cancel'),
+                        t('main.dialog.disable-min-size.buttons.turn-off'),
+                      ],
+                      defaultId: 0,
+                      cancelId: 0,
+                    })
+                    .then(({ response }) => {
+                      if (response === 1) {
+                        config.setMenuOption('options.disableMinSize', true);
+                        dialog.showMessageBox(win, {
+                          type: 'info',
+                          title: t('main.dialog.restart-required.title'),
+                          message: t('main.dialog.restart-required.message'),
+                        });
+                      } else {
+                        item.checked = false;
+                      }
+                    });
                 } else {
                   config.setMenuOption('options.disableMinSize', false);
                   dialog.showMessageBox(win, {
@@ -829,49 +824,11 @@ export const mainMenuTemplate = async (
               ),
               type: 'checkbox',
               checked: !(config.get('options.backgroundThrottling') ?? false),
-              async click(item: MenuItem) {
-                if (item.checked) {
-                  config.setMenuOption('options.backgroundThrottling', false);
-                  dialog.showMessageBox(win, {
-                    type: 'info',
-                    title: t('main.dialog.restart-required.title'),
-                    message: t('main.dialog.restart-required.message'),
-                  });
-                  return;
-                }
-                // Type-1 crossfade relies on unthrottled JS timers (see its
-                // config comment).
-                const crossfadeConfig =
-                  config.plugins.getOptions<{
-                    enabled?: boolean;
-                    type?: 1 | 2;
-                  }>('crossfade');
-                if (crossfadeConfig?.enabled && crossfadeConfig.type === 1) {
-                  const { response } = await dialog.showMessageBox(win, {
-                    type: 'warning',
-                    title: t(
-                      'main.menu.options.submenu.advanced-options.submenu.background-throttling-warning.title',
-                    ),
-                    message: t(
-                      'main.menu.options.submenu.advanced-options.submenu.background-throttling-warning.message',
-                    ),
-                    buttons: [
-                      t(
-                        'main.menu.options.submenu.advanced-options.submenu.background-throttling-warning.cancel',
-                      ),
-                      t(
-                        'main.menu.options.submenu.advanced-options.submenu.background-throttling-warning.enable-anyway',
-                      ),
-                    ],
-                    defaultId: 0,
-                    cancelId: 0,
-                  });
-                  if (response !== 1) {
-                    item.checked = true;
-                    return;
-                  }
-                }
-                config.setMenuOption('options.backgroundThrottling', true);
+              click(item: MenuItem) {
+                config.setMenuOption(
+                  'options.backgroundThrottling',
+                  !item.checked,
+                );
                 dialog.showMessageBox(win, {
                   type: 'info',
                   title: t('main.dialog.restart-required.title'),
@@ -969,7 +926,10 @@ export const mainMenuTemplate = async (
               type: 'checkbox',
               checked: config.get('options.handleExternalLinks') ?? true,
               click(item: MenuItem) {
-                config.setMenuOption('options.handleExternalLinks', item.checked);
+                config.setMenuOption(
+                  'options.handleExternalLinks',
+                  item.checked,
+                );
               },
             },
             {
@@ -998,25 +958,25 @@ export const mainMenuTemplate = async (
             { type: 'separator' },
             is.macOS()
               ? {
-                label: t(
-                  'main.menu.options.submenu.advanced-options.submenu.toggle-dev-tools',
-                ),
-                // Cannot use "toggleDevTools" role in macOS
-                click() {
-                  const { webContents } = win;
-                  if (webContents.isDevToolsOpened()) {
-                    webContents.closeDevTools();
-                  } else {
-                    webContents.openDevTools();
-                  }
-                },
-              }
+                  label: t(
+                    'main.menu.options.submenu.advanced-options.submenu.toggle-dev-tools',
+                  ),
+                  // Cannot use "toggleDevTools" role in macOS
+                  click() {
+                    const { webContents } = win;
+                    if (webContents.isDevToolsOpened()) {
+                      webContents.closeDevTools();
+                    } else {
+                      webContents.openDevTools();
+                    }
+                  },
+                }
               : {
-                label: t(
-                  'main.menu.options.submenu.advanced-options.submenu.toggle-dev-tools',
-                ),
-                role: 'toggleDevTools',
-              },
+                  label: t(
+                    'main.menu.options.submenu.advanced-options.submenu.toggle-dev-tools',
+                  ),
+                  role: 'toggleDevTools',
+                },
             {
               label: t(
                 'main.menu.options.submenu.advanced-options.submenu.edit-config-json',
@@ -1080,10 +1040,12 @@ export const mainMenuTemplate = async (
                 'main.menu.view.submenu.fullscreen-mode.submenu.os-fullscreen',
               ),
               click() {
-                win.webContents.executeJavaScript(
-                  `window.dispatchEvent(new CustomEvent(${JSON.stringify(FULLSCREEN_APPLY_MODE_EVENT)}, { detail: 'music' }))`,
-                  true,
-                ).catch(console.error);
+                win.webContents
+                  .executeJavaScript(
+                    `window.dispatchEvent(new CustomEvent(${JSON.stringify(FULLSCREEN_APPLY_MODE_EVENT)}, { detail: 'music' }))`,
+                    true,
+                  )
+                  .catch(console.error);
               },
             },
             {
@@ -1091,10 +1053,12 @@ export const mainMenuTemplate = async (
                 'main.menu.view.submenu.fullscreen-mode.submenu.windowed-fullscreen',
               ),
               click() {
-                win.webContents.executeJavaScript(
-                  `window.dispatchEvent(new CustomEvent(${JSON.stringify(FULLSCREEN_APPLY_MODE_EVENT)}, { detail: 'lyrics' }))`,
-                  true,
-                ).catch(console.error);
+                win.webContents
+                  .executeJavaScript(
+                    `window.dispatchEvent(new CustomEvent(${JSON.stringify(FULLSCREEN_APPLY_MODE_EVENT)}, { detail: 'lyrics' }))`,
+                    true,
+                  )
+                  .catch(console.error);
               },
             },
             { type: 'separator' },
@@ -1161,12 +1125,11 @@ export const mainMenuTemplate = async (
           label: t('main.menu.view.submenu.resync-lyrics'),
           click() {
             win.webContents.executeJavaScript(
-              'window.dispatchEvent(new Event(\'resize\'));',
+              "window.dispatchEvent(new Event('resize'));",
               true,
             );
           },
         },
-
       ],
     },
     {

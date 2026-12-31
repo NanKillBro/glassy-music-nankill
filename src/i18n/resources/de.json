@@ -176,12 +176,6 @@
             "label": "Erweiterte Einstellungen",
             "submenu": {
               "auto-reset-app-cache": "Anwendungscache beim Start der Anwendung zurücksetzen",
-              "background-throttling-warning": {
-                "title": "Hintergrund-Drosselung aktivieren",
-                "message": "Überblendung Typ 1 (Schatten-Audio) steuert den Übergang mit JS-Timern, die Chromium drosselt, wenn das Fenster ausgeblendet oder verdeckt ist. Bei aktivierter Hintergrund-Drosselung können Überblendungen vom Typ 1 stottern oder gar nicht ausgelöst werden. Typ 2 (lückenlos) ist davon nicht betroffen.",
-                "cancel": "Abbrechen",
-                "enable-anyway": "Trotzdem aktivieren"
-              },
               "disable-background-throttling": "Hintergrund-Drosselung deaktivieren",
               "disable-hardware-acceleration": "Hardware-Beschleunigung deaktivieren",
               "disable-min-size": "Minimale Fenstergröße deaktivieren",
@@ -647,24 +641,9 @@
               "linear": "Linear",
               "logarithmic": "Logarithmisch"
             },
-            "seconds-before-end": "Übergang N Sekunden vor dem Ende starten",
-            "type": {
-              "1": "Typ 1 — Schatten-Audio (veraltet)",
-              "2": "Typ 2 — lückenlos (lädt den nächsten Titel vor)",
-              "label": "Überblendungs-Typ"
-            }
+            "seconds-before-end": "Übergang N Sekunden vor dem Ende starten"
           },
           "title": "Übergangseinstellungen"
-        },
-        "throttle-warning": {
-          "title": "Hintergrund-Drosselung ist aktiviert",
-          "message": "Überblendung Typ 1 verwendet JS-Timer, die Chromium drosselt, wenn das Fenster ausgeblendet oder verdeckt ist — der Übergang kann stottern oder gar nicht ausgelöst werden. Deaktivieren Sie die Hintergrund-Drosselung (Optionen > Erweiterte Optionen) oder nutzen Sie Typ 2, dessen Audio über die Audio-Uhr geplant wird und nicht betroffen ist.",
-          "buttons": {
-            "cancel": "Abbrechen",
-            "disable-throttling": "Drosselung deaktivieren & Typ 1 nutzen",
-            "switch-to-type-2": "Zu Typ 2 wechseln",
-            "use-anyway": "Typ 1 trotzdem nutzen"
-          }
         }
       }
     },

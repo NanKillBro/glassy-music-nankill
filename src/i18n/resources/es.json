@@ -176,12 +176,6 @@
             "label": "Opciones avanzadas",
             "submenu": {
               "auto-reset-app-cache": "Restablecer la caché de la aplicación al iniciarla",
-              "background-throttling-warning": {
-                "title": "Activar limitación en segundo plano",
-                "message": "El fundido cruzado tipo 1 (audio en sombra) controla su transición con temporizadores JS, que Chromium limita cuando la ventana está oculta o tapada. Con la limitación en segundo plano activada, los fundidos cruzados de tipo 1 pueden entrecortarse o no activarse nunca. El tipo 2 (sin pausas) no se ve afectado.",
-                "cancel": "Cancelar",
-                "enable-anyway": "Activar de todos modos"
-              },
               "disable-background-throttling": "Desactivar limitación en segundo plano",
               "disable-hardware-acceleration": "Desactivar la aceleración por hardware",
               "disable-min-size": "Desactivar tamaño mínimo de ventana",
@@ -647,24 +641,9 @@
               "linear": "Lineal",
               "logarithmic": "Logarítmico"
             },
-            "seconds-before-end": "Activar Crossfade N segundos antes del final",
-            "type": {
-              "1": "Tipo 1 — audio en sombra (heredado)",
-              "2": "Tipo 2 — sin pausas (precarga la siguiente pista)",
-              "label": "Tipo de fundido cruzado"
-            }
+            "seconds-before-end": "Activar Crossfade N segundos antes del final"
           },
           "title": "Opciones de Crossfade"
-        },
-        "throttle-warning": {
-          "title": "La limitación en segundo plano está activada",
-          "message": "El fundido cruzado tipo 1 hace la transición con temporizadores JS, que Chromium limita cuando la ventana está oculta o tapada; el fundido puede entrecortarse o no activarse nunca. Desactiva la limitación en segundo plano (Opciones > Opciones avanzadas) o usa el tipo 2, cuyo audio se programa en el reloj de audio y no se ve afectado.",
-          "buttons": {
-            "cancel": "Cancelar",
-            "disable-throttling": "Desactivar limitación y usar tipo 1",
-            "switch-to-type-2": "Cambiar a tipo 2",
-            "use-anyway": "Usar tipo 1 de todos modos"
-          }
         }
       }
     },
