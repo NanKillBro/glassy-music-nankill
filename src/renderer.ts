@@ -214,8 +214,70 @@ async function onApiLoaded() {
     api?.pauseVideo();
   });
   window.ipcRenderer.on('peard:toggle-play', (_) => {
-    if (api?.getPlayerState() === 2) api?.playVideo();
+    const state = api?.getPlayerState();
+    if (state === 2 || state === 5) api?.playVideo();
     else api?.pauseVideo();
+  });
+
+  // When another device takes over playback, YouTube stops the player with a
+  // heartbeat.stop error and asks whether to switch back. Declining (or
+  // auto-dismissing the dialog) leaves isError set, making playVideo() a no-op;
+  // re-cueing at the current timestamp clears it without reclaiming playback.
+  let pendingMultideviceCleanup: (() => void) | null = null;
+  api!.addEventListener('onDetailedError', (error) => {
+    if (!('errorCode' in error) || error.errorCode !== 'heartbeat.stop') return;
+
+    pendingMultideviceCleanup?.();
+
+    const recoverIfStillErrored = () => {
+      if (!api?.getPlayerStateObject?.().isError) return;
+      const videoId = api.getVideoData()?.video_id;
+      if (!videoId) return;
+      api.cueVideoById(
+        videoId,
+        api.getCurrentTime(),
+        api.getUserPlaybackQualityPreference(),
+      );
+    };
+
+    const onOverlayClosed = ({ target }: Event) => {
+      if (
+        !(target instanceof Element) ||
+        !target.querySelector('yt-confirm-dialog-renderer')
+      ) {
+        return;
+      }
+      cleanup();
+      recoverIfStillErrored();
+    };
+
+    // Guard against dismiss-multidevice-popup closing the dialog before
+    // onDetailedError attaches the iron-overlay-closed listener.
+    const fallbackTimer = window.setTimeout(() => {
+      const hasOpenConfirmDialog = Array.from(
+        document.querySelectorAll<HTMLElement & { opened?: boolean }>(
+          'tp-yt-paper-dialog',
+        ),
+      ).some(
+        (dialog) =>
+          (dialog.opened || dialog.hasAttribute('opened')) &&
+          Boolean(dialog.querySelector('yt-confirm-dialog-renderer')),
+      );
+      if (hasOpenConfirmDialog) return;
+      cleanup();
+      recoverIfStillErrored();
+    }, 500);
+
+    const cleanup = () => {
+      document.removeEventListener('iron-overlay-closed', onOverlayClosed);
+      window.clearTimeout(fallbackTimer);
+      if (pendingMultideviceCleanup === cleanup) {
+        pendingMultideviceCleanup = null;
+      }
+    };
+
+    pendingMultideviceCleanup = cleanup;
+    document.addEventListener('iron-overlay-closed', onOverlayClosed);
   });
   window.ipcRenderer.on('peard:seek-to', (_, t: number) => api!.seekTo(t));
   window.ipcRenderer.on('peard:seek-by', (_, t: number) => api!.seekBy(t));

@@ -358,8 +358,10 @@ export interface MusicPlayer {
   /**
    * 1: playing
    * 2: paused
+   * 5: cued
    */
   getPlayerState: () => number;
+  getPlayerStateObject: () => { isError: boolean };
   getAvailablePlaybackRates: () => number[];
   getPlaybackQuality: () => string;
   setPlaybackQuality: (quality: string) => void;

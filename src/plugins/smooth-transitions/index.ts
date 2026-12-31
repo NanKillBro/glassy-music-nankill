@@ -490,13 +490,12 @@ function setupSmoothTransitions(
     return result;
   };
 
-  // Route the higher-level player API through the same patched methods,
-  // in case something calls pauseVideo()/playVideo() without going
-  // through video.pause()/play() directly.
+  // Route the higher-level player API through the same patched method, in
+  // case something calls pauseVideo() without going through video.pause().
+  // playVideo() must stay native: it still reaches the patched video.play()
+  // for the fade, while first loading the stream when the track is only cued.
   const originalApiPauseVideo = api.pauseVideo.bind(api);
-  const originalApiPlayVideo = api.playVideo.bind(api);
   api.pauseVideo = () => video.pause();
-  api.playVideo = () => video.play();
 
   // --- Manual song selection / skip (next / previous / playlist clicks) ---
   const skipTeardowns: Teardown[] = [];
@@ -840,8 +839,8 @@ function setupSmoothTransitions(
       // pause/play deliberately aren't wrapped. Replacing them with
       // video.pause()/play() would drop whatever the app itself does on
       // those actions, and it isn't needed for the fade: api.pauseVideo and
-      // api.playVideo are already patched to route through the element
-      // methods, so the app's own handler reaches the fade on its own.
+      // api.playVideo both end in the patched element methods, so the app's
+      // own handler reaches the fade on its own.
       return originalSetActionHandler(action, handler);
     };
 
@@ -909,7 +908,6 @@ function setupSmoothTransitions(
     video.pause = originalVideoPause;
     video.play = originalVideoPlay;
     api.pauseVideo = originalApiPauseVideo;
-    api.playVideo = originalApiPlayVideo;
     if (originalNextVideo) api.nextVideo = originalNextVideo;
     if (originalPrevVideo) api.previousVideo = originalPrevVideo;
     if (originalLoadByVars) api.loadVideoByPlayerVars = originalLoadByVars;
