@@ -938,7 +938,6 @@
         "defer-offscreen-redux": "Trì hoãn cập nhật Redux store ngoài màn hình",
         "remove-touch-overlay-will-change": "Xóa will-change khỏi lớp phủ nút",
         "rewrite-expensive-has-selectors": "Viết lại các bộ chọn :has() tốn tài nguyên của YTM",
-        "rm3": "Tái chế các thành phần Polymer đã tách rời (RM3)",
         "skip-list-item-padding-reflow": "Bỏ qua tính lại khoảng đệm menu danh sách phát",
         "skip-visibility-logging": "Bỏ qua trình theo dõi hiển thị lượt xem"
       },

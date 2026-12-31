@@ -69,7 +69,7 @@ const patchTag = (tag: string) => {
     }
 
     let target = targets.get(this);
-    // RM3 can recycle elements across rows, so re-resolve if the cached target no longer contains host.
+    // Re-resolve if Polymer reparented the element across rows and the cached target no longer contains host.
     if (!target || !host || !target.contains(host)) {
       target = host?.closest(LIST_ITEM_TAG) ?? host ?? null;
       targets.set(this, target);

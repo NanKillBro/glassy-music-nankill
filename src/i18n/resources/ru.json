@@ -938,7 +938,6 @@
         "defer-offscreen-redux": "Откладывать обновления Redux store вне экрана",
         "remove-touch-overlay-will-change": "Убрать will-change с наложений кнопок",
         "rewrite-expensive-has-selectors": "Переписать ресурсоёмкие селекторы :has() в YTM",
-        "rm3": "Переиспользовать отсоединённые компоненты Polymer (RM3)",
         "skip-list-item-padding-reflow": "Пропускать reflow отступов в меню плейлистов",
         "skip-visibility-logging": "Пропускать наблюдатели видимости показов"
       },

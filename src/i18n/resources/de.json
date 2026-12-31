@@ -938,7 +938,6 @@
         "defer-offscreen-redux": "Offscreen-Redux-Store-Updates verzögern",
         "remove-touch-overlay-will-change": "will-change von Schaltflächen-Overlays entfernen",
         "rewrite-expensive-has-selectors": "Aufwendige YTM-:has()-Selektoren umschreiben",
-        "rm3": "Getrennte Polymer-Komponenten recyceln (RM3)",
         "skip-list-item-padding-reflow": "Reflow des Playlist-Menü-Paddings überspringen",
         "skip-visibility-logging": "Sichtbarkeitsbeobachter für Impressionen überspringen"
       },

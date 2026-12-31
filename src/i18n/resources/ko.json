@@ -938,7 +938,6 @@
         "defer-offscreen-redux": "화면 밖 Redux 스토어 업데이트 지연",
         "remove-touch-overlay-will-change": "버튼 오버레이에서 will-change 제거",
         "rewrite-expensive-has-selectors": "비용이 큰 YTM :has() 선택자 재작성",
-        "rm3": "분리된 Polymer 컴포넌트 재활용 (RM3)",
         "skip-list-item-padding-reflow": "재생목록 메뉴 패딩 리플로우 건너뛰기",
         "skip-visibility-logging": "노출 가시성 옵저버 건너뛰기"
       },

@@ -938,7 +938,6 @@
         "defer-offscreen-redux": "Différer les mises à jour hors écran du store Redux",
         "remove-touch-overlay-will-change": "Supprimer will-change des superpositions de boutons",
         "rewrite-expensive-has-selectors": "Réécrire les sélecteurs :has() coûteux de YTM",
-        "rm3": "Recycler les composants Polymer détachés (RM3)",
         "skip-list-item-padding-reflow": "Ignorer le recalcul de marge interne des menus de playlist",
         "skip-visibility-logging": "Ignorer les observateurs de visibilité des impressions"
       },

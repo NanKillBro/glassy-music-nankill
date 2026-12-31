@@ -938,7 +938,6 @@
         "defer-offscreen-redux": "画面外の Redux ストア更新を遅延",
         "remove-touch-overlay-will-change": "ボタンオーバーレイから will-change を削除",
         "rewrite-expensive-has-selectors": "高負荷な YTM :has() セレクターを書き換え",
-        "rm3": "切り離された Polymer コンポーネントを再利用（RM3）",
         "skip-list-item-padding-reflow": "プレイリストメニューのパディングリフローをスキップ",
         "skip-visibility-logging": "インプレッション可視性オブザーバーをスキップ"
       },

@@ -10,7 +10,6 @@ import { onMenu } from './menu';
 import { injectHasSelectorFix } from './scripts/has-selectors';
 import { injectListItemPaddingFix } from './scripts/list-item-padding';
 import { injectOffscreenReduxFix } from './scripts/offscreen-redux';
-import { injectRm3 } from './scripts/rm3';
 import { injectVisibilityLoggingFix } from './scripts/visibility-logging';
 import style from './style.css?inline';
 
@@ -27,13 +26,7 @@ const applyCssFlags = (config: PerformanceImprovementConfig) => {
   );
 };
 
-let rm3Injected = false;
-
 const applyJsPatches = (config: PerformanceImprovementConfig) => {
-  if (config.rm3 && !rm3Injected) {
-    rm3Injected = true;
-    injectRm3();
-  }
   if (config.skipListItemPaddingReflow) injectListItemPaddingFix();
   if (config.skipVisibilityLogging) injectVisibilityLoggingFix();
   if (config.deferOffscreenRedux) injectOffscreenReduxFix();

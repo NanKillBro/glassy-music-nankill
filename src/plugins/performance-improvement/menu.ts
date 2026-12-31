@@ -37,10 +37,6 @@ const TOGGLES: ReadonlyArray<{
     labelKey:
       'plugins.performance-improvement.menu.rewrite-expensive-has-selectors',
   },
-  {
-    key: 'rm3',
-    labelKey: 'plugins.performance-improvement.menu.rm3',
-  },
 ];
 
 export const onMenu = async ({

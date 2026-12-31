@@ -938,7 +938,6 @@
         "defer-offscreen-redux": "延迟屏幕外 Redux store 更新",
         "remove-touch-overlay-will-change": "移除按钮覆盖层的 will-change",
         "rewrite-expensive-has-selectors": "重写开销大的 YTM :has() 选择器",
-        "rm3": "回收已分离的 Polymer 组件（RM3）",
         "skip-list-item-padding-reflow": "跳过播放列表菜单内边距重排",
         "skip-visibility-logging": "跳过曝光可见性观察器"
       },
