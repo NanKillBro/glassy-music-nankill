@@ -1409,6 +1409,19 @@
             "sublabel": "Ondas de resorte superpuestas, compuesto por GPU (predeterminado)",
             "tooltip": "Superpone analíticamente ondas de resorte de desplazamiento en una única animación WAAPI compuesta por GPU por línea. Las nuevas líneas de letra pueden incorporarse en mitad del desplazamiento en cualquier momento sin retrasos, bloqueos ni aceleraciones artificiales."
           }
+        },
+        "engine": {
+          "label": "Motor",
+          "old": {
+            "label": "Old Engine (Estable)",
+            "sublabel": "DOM clásico + GlassyFlow Super y Shaders (Predeterminado)",
+            "tooltip": "Usa el renderizador DOM estable braccato-core-glassy con GlassyFlow Super, Active Reveal y Better Lyrics Shaders."
+          },
+          "new": {
+            "label": "New Engine (Beta)",
+            "sublabel": "Renderizador WebGPU / WebGL2 y fondos integrados",
+            "tooltip": "Usa el motor WebGPU/WebGL2 @braccato/core 2.0 con transiciones precargadas y fondos animados integrados de Better Lyrics (oculta Better Lyrics Shaders automáticamente)."
+          }
         }
       },
       "settings-window": {
@@ -1423,6 +1436,11 @@
         "theme-changed": {
           "title": "Tema cambiado",
           "message": "Se ha cambiado el tema. Es necesario reiniciar la aplicación para aplicar el nuevo tema."
+        },
+        "engine-changed": {
+          "title": "Motor cambiado",
+          "message-old": "El motor de letras cambió a Old Engine (Estable). La aplicación debe reiniciarse para aplicar el cambio.",
+          "message-new": "El motor de letras cambió a New Engine (Beta). Better Lyrics Shaders se ocultará automáticamente al usar los fondos GPU integrados. La aplicación debe reiniciarse para aplicar el cambio."
         }
       }
     },

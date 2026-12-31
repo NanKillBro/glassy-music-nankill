@@ -1409,6 +1409,19 @@
             "sublabel": "Overlapping spring waves, GPU-composited (Default)",
             "tooltip": "Superposes overlapping spring scroll waves analytically into a single GPU-composited WAAPI animation per line. New lyric lines can join mid-scroll at any time without deferring, freezing, or artificial speedup."
           }
+        },
+        "engine": {
+          "label": "Engine",
+          "old": {
+            "label": "Old Engine (Stable)",
+            "sublabel": "Legacy DOM + GlassyFlow Super & Shaders (Default)",
+            "tooltip": "Uses the stable braccato-core-glassy DOM renderer with GlassyFlow Super, Active Reveal, and Better Lyrics Shaders."
+          },
+          "new": {
+            "label": "New Engine (Beta)",
+            "sublabel": "WebGPU / WebGL2 renderer & built-in backgrounds",
+            "tooltip": "Uses the upstream @braccato/core 2.0 WebGPU/WebGL2 lyrics engine with prefetched song transitions and Better Lyrics built-in animated backgrounds (Better Lyrics Shaders is hidden automatically)."
+          }
         }
       },
       "settings-window": {
@@ -1423,6 +1436,11 @@
         "theme-changed": {
           "title": "Theme Changed",
           "message": "Theme has been changed. The app needs to restart to apply the new theme."
+        },
+        "engine-changed": {
+          "title": "Engine Changed",
+          "message-old": "Lyrics engine has been changed to Old Engine (Stable). The app needs to restart to apply the change.",
+          "message-new": "Lyrics engine has been changed to New Engine (Beta). Better Lyrics Shaders will be hidden automatically while Better Lyrics built-in GPU backgrounds are used. The app needs to restart to apply the change."
         }
       }
     },

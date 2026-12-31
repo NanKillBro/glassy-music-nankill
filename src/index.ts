@@ -49,9 +49,13 @@ import {
 import { openAboutWindow, refreshMenu } from '@/menu';
 import musicPlayerCss from '@/music-player.css?inline';
 import { defaultAuthProxyConfig } from '@/plugins/auth-proxy-adapter/config';
+import {
+  betterLyricsExtensionFolder,
+  isNewBetterLyricsEngine,
+} from '@/plugins/better-lyrics/engine';
+import { isGlassyMergeTheme } from '@/plugins/better-lyrics/theme';
 import { fileExists, injectCSS, injectCSSAsFile } from '@/plugins/utils/main';
 import { restart, setupAppControls } from '@/providers/app-controls';
-import { isGlassyMergeTheme } from '@/plugins/better-lyrics/theme';
 import { attachCustomCss } from '@/providers/custom-css';
 import {
   loadExtensionOnce,
@@ -1087,16 +1091,18 @@ app.whenReady().then(async () => {
 
   const blEnabled = config.plugins.isEnabledSync('better-lyrics');
   if (blEnabled) {
+    const blCfg = config.plugins.getOptions<{
+      activeTheme?: string;
+      engine?: string;
+    }>('better-lyrics');
     void loadExtensionOnce(
-      resolveBundledExtensionDir('bl-dev'),
+      resolveBundledExtensionDir(betterLyricsExtensionFolder(blCfg?.engine)),
       'Better Lyrics',
     );
-    const blCfg = config.plugins.getOptions<{ activeTheme?: string }>(
-      'better-lyrics',
-    );
     if (
-      config.plugins.isEnabledSync('better-lyrics-shaders') ||
-      isGlassyMergeTheme(blCfg?.activeTheme)
+      !isNewBetterLyricsEngine(blCfg?.engine) &&
+      (config.plugins.isEnabledSync('better-lyrics-shaders') ||
+        isGlassyMergeTheme(blCfg?.activeTheme))
     ) {
       void loadExtensionOnce(
         resolveBundledExtensionDir('bls'),

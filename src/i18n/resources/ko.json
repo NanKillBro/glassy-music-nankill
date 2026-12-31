@@ -1409,6 +1409,19 @@
             "sublabel": "중첩 스프링 웨이브, GPU 합성 (기본값)",
             "tooltip": "중첩되는 스프링 스크롤 웨이브를 해석적으로 합성해 각 줄마다 단일 GPU 합성 WAAPI 애니메이션으로 만듭니다. 새 가사 줄이 지연, 멈춤, 인위적인 가속 없이 스크롤 도중 언제든 자연스럽게 합류할 수 있습니다."
           }
+        },
+        "engine": {
+          "label": "엔진",
+          "old": {
+            "label": "Old Engine (안정판)",
+            "sublabel": "기존 DOM + GlassyFlow Super 및 셰이더 (기본값)",
+            "tooltip": "안정적인 braccato-core-glassy DOM 렌더러와 GlassyFlow Super, Active Reveal, Better Lyrics Shaders를 사용합니다."
+          },
+          "new": {
+            "label": "New Engine (베타)",
+            "sublabel": "WebGPU / WebGL2 렌더러 및 내장 배경",
+            "tooltip": "최신 @braccato/core 2.0 WebGPU/WebGL2 가사 엔진과 프리페치 전환 및 Better Lyrics 내장 애니메이션 배경을 사용합니다(Better Lyrics Shaders는 자동으로 숨겨집니다)."
+          }
         }
       },
       "settings-window": {
@@ -1423,6 +1436,11 @@
         "theme-changed": {
           "title": "테마 변경됨",
           "message": "테마가 변경되었습니다. 새 테마를 적용하려면 앱을 다시 시작해야 합니다."
+        },
+        "engine-changed": {
+          "title": "엔진 변경됨",
+          "message-old": "가사 엔진이 Old Engine (안정판)으로 변경되었습니다. 변경 사항을 적용하려면 앱을 재시작해야 합니다.",
+          "message-new": "가사 엔진이 New Engine (베타)로 변경되었습니다. 내장 GPU 배경을 사용하므로 Better Lyrics Shaders가 자동으로 숨겨집니다. 변경 사항을 적용하려면 앱을 재시작해야 합니다."
         }
       }
     },

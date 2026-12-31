@@ -11,6 +11,7 @@ import {
 } from '@/providers/extension-loader';
 import { createPlugin } from '@/utils';
 
+import { isNewBetterLyricsEngine } from '../better-lyrics/engine';
 import {
   isGlassyMergeTheme,
   POPUP_LOCK_HASH,
@@ -102,8 +103,21 @@ export default createPlugin({
   },
 
   backend: {
-    // 3. Sửa backend để luôn đọc folder 'bls'
+    // 3. Sửa backend để luôn đọc folder 'bls' (skip when New Engine GPU handles backgrounds)
     async start({ getConfig }) {
+      const blConfig = config.plugins.getOptions<{ engine?: string }>(
+        'better-lyrics',
+      );
+      if (
+        config.plugins.isEnabledSync('better-lyrics') &&
+        isNewBetterLyricsEngine(blConfig?.engine)
+      ) {
+        console.log(
+          '[Better Lyrics Shaders] Skipped: Better Lyrics New Engine (GPU) provides built-in backgrounds',
+        );
+        return;
+      }
+
       const pluginCfg = await getConfig();
       if (pluginCfg.enabled) {
         await getOrLoadExtensionId();

@@ -1409,6 +1409,19 @@
             "sublabel": "叠加弹簧波，GPU 合成（默认）",
             "tooltip": "将叠加的弹簧滚动波解析合成为每行单个 GPU 合成的 WAAPI 动画。新歌词行可随时在滚动中途加入，不会延迟、卡顿或出现人工加速。"
           }
+        },
+        "engine": {
+          "label": "引擎",
+          "old": {
+            "label": "旧引擎（稳定版）",
+            "sublabel": "传统 DOM + GlassyFlow Super 与着色器（默认）",
+            "tooltip": "使用稳定的 braccato-core-glassy DOM 渲染器，支持 GlassyFlow Super、Active Reveal 和 Better Lyrics Shaders。"
+          },
+          "new": {
+            "label": "新引擎（测试版）",
+            "sublabel": "WebGPU / WebGL2 渲染器与内置动态背景",
+            "tooltip": "使用上游 @braccato/core 2.0 WebGPU/WebGL2 歌词引擎，支持预加载切歌过渡和 Better Lyrics 内置动态背景（将自动隐藏 Better Lyrics Shaders）。"
+          }
         }
       },
       "settings-window": {
@@ -1423,6 +1436,11 @@
         "theme-changed": {
           "title": "主题已更改",
           "message": "主题已更改。需要重启应用以应用新主题。"
+        },
+        "engine-changed": {
+          "title": "引擎已更改",
+          "message-old": "歌词引擎已切换为旧引擎（稳定版）。需要重启应用以生效。",
+          "message-new": "歌词引擎已切换为新引擎（测试版）。使用 Better Lyrics 内置 GPU 背景时将自动隐藏 Better Lyrics Shaders。需要重启应用以生效。"
         }
       }
     },

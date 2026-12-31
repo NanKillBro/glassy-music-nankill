@@ -24,6 +24,7 @@ build_log.txt
 /extensions-src/shaders-glassy/.plasmo
 /extensions-src/shaders-glassy/build
 /extensions/bl-dev
+/extensions/bl-gpu
 /extensions/bls
 
 .kilo

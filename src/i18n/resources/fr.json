@@ -1409,6 +1409,19 @@
             "sublabel": "Ondes à ressort superposées, composées par GPU (Par défaut)",
             "tooltip": "Superpose analytiquement des ondes de défilement à ressort en une seule animation WAAPI composée par GPU par ligne. Les nouvelles lignes de paroles peuvent rejoindre le défilement en cours à tout moment sans délai, blocage ni accélération artificielle."
           }
+        },
+        "engine": {
+          "label": "Moteur",
+          "old": {
+            "label": "Old Engine (Stable)",
+            "sublabel": "DOM classique + GlassyFlow Super & Shaders (Par défaut)",
+            "tooltip": "Utilise le moteur DOM stable braccato-core-glassy avec GlassyFlow Super, Active Reveal et Better Lyrics Shaders."
+          },
+          "new": {
+            "label": "New Engine (Bêta)",
+            "sublabel": "Rendu WebGPU / WebGL2 et arrière-plans intégrés",
+            "tooltip": "Utilise le moteur WebGPU/WebGL2 @braccato/core 2.0 avec transitions préchargées et arrière-plans animés intégrés (masque automatiquement Better Lyrics Shaders)."
+          }
         }
       },
       "settings-window": {
@@ -1423,6 +1436,11 @@
         "theme-changed": {
           "title": "Thème modifié",
           "message": "Le thème a été modifié. L'application doit redémarrer pour appliquer le nouveau thème."
+        },
+        "engine-changed": {
+          "title": "Moteur modifié",
+          "message-old": "Le moteur de paroles est passé à Old Engine (Stable). L’application doit redémarrer pour appliquer le changement.",
+          "message-new": "Le moteur de paroles est passé à New Engine (Bêta). Better Lyrics Shaders sera masqué automatiquement au profit des arrière-plans GPU intégrés. L’application doit redémarrer pour appliquer le changement."
         }
       }
     },

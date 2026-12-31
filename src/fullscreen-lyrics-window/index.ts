@@ -12,6 +12,10 @@ import {
 
 import * as config from '@/config';
 import { t } from '@/i18n';
+import {
+  betterLyricsExtensionFolder,
+  isNewBetterLyricsEngine,
+} from '@/plugins/better-lyrics/engine';
 import { trackAuxiliaryWindow } from '@/providers/main-window-visibility';
 
 import {
@@ -130,7 +134,14 @@ function getExtensionPath(): string {
   const basePath = app.isPackaged
     ? process.resourcesPath
     : path.join(__dirname, '../../');
-  return path.join(basePath, 'extensions', 'bl-dev');
+  const blCfg = config.plugins.getOptions<{ engine?: string }>(
+    'better-lyrics',
+  );
+  return path.join(
+    basePath,
+    'extensions',
+    betterLyricsExtensionFolder(blCfg?.engine),
+  );
 }
 
 function getBlsShadersScriptPath(): string {
@@ -197,6 +208,10 @@ function notifyMainWindowNoticeState(): void {
 
 async function injectBlsIfEnabled(win: BrowserWindow): Promise<void> {
   try {
+    const blCfg = config.plugins.getOptions<{ engine?: string }>(
+      'better-lyrics',
+    );
+    if (isNewBetterLyricsEngine(blCfg?.engine)) return;
     if (!(await config.plugins.isEnabled('better-lyrics-shaders'))) return;
     const script = await readFile(getBlsShadersScriptPath(), 'utf8');
     if (isAlive(win)) {
@@ -250,11 +265,13 @@ function readWindowQuery(configValues: FullscreenLyricsWindowConfig): string {
   const timeline = configValues.showTimeline ? '1' : '0';
   try {
     const betterLyrics = config.plugins.getOptions<
-      { scrollingMode?: string; enableV4Scroll?: boolean } | undefined
+      { scrollingMode?: string; enableV4Scroll?: boolean; engine?: string } | undefined
     >('better-lyrics');
     const configured = betterLyrics?.scrollingMode;
     const scroll =
-      betterLyrics?.enableV4Scroll === false || configured === 'smooth'
+      isNewBetterLyricsEngine(betterLyrics?.engine) ||
+      betterLyrics?.enableV4Scroll === false ||
+      configured === 'smooth'
         ? 'smooth'
         : 'glassyflow-super';
     return `?scroll=${encodeURIComponent(scroll)}&timeline=${timeline}`;

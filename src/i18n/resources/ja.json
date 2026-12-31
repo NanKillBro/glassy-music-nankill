@@ -1409,6 +1409,19 @@
             "sublabel": "重なり合うスプリング波、GPU 合成（デフォルト）",
             "tooltip": "重なり合うスプリングスクロール波を解析的に重ね合わせ、各行ごとに単一の GPU 合成 WAAPI アニメーションとして処理します。新しい歌詞行は遅延・停止・不自然な加速なしに、いつでもスクロール途中で合流できます。"
           }
+        },
+        "engine": {
+          "label": "エンジン",
+          "old": {
+            "label": "Old Engine (安定版)",
+            "sublabel": "従来DOM + GlassyFlow Super・シェーダー (デフォルト)",
+            "tooltip": "安定した braccato-core-glassy DOM レンダラーと GlassyFlow Super、Active Reveal、Better Lyrics Shaders を使用します。"
+          },
+          "new": {
+            "label": "New Engine (ベータ)",
+            "sublabel": "WebGPU / WebGL2 レンダラーと内蔵背景",
+            "tooltip": "最新の @braccato/core 2.0 WebGPU/WebGL2 エンジンとプリフェッチ曲切り替え、Better Lyrics 内蔵アニメーション背景を使用します（Better Lyrics Shaders は自動で非表示になります）。"
+          }
         }
       },
       "settings-window": {
@@ -1423,6 +1436,11 @@
         "theme-changed": {
           "title": "テーマを変更しました",
           "message": "テーマを変更しました。新しいテーマを適用するにはアプリを再起動してください。"
+        },
+        "engine-changed": {
+          "title": "エンジンを変更しました",
+          "message-old": "歌詞エンジンを Old Engine (安定版) に変更しました。適用するにはアプリを再起動する必要があります。",
+          "message-new": "歌詞エンジンを New Engine (ベータ) に変更しました。内蔵 GPU 背景を使用するため Better Lyrics Shaders は自動的に非表示になります。適用するにはアプリを再起動する必要があります。"
         }
       }
     },

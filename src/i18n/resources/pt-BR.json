@@ -1409,6 +1409,19 @@
             "sublabel": "Ondas de mola sobrepostas, compostas por GPU (Padrão)",
             "tooltip": "Sobrepõe ondas de rolagem de mola analiticamente em uma única animação WAAPI composta por GPU por linha. Novas linhas de letra podem entrar durante a rolagem a qualquer momento sem atrasos, travamentos ou aceleração artificial."
           }
+        },
+        "engine": {
+          "label": "Motor",
+          "old": {
+            "label": "Old Engine (Estável)",
+            "sublabel": "DOM clássico + GlassyFlow Super e Shaders (Padrão)",
+            "tooltip": "Usa o renderizador DOM estável braccato-core-glassy com GlassyFlow Super, Active Reveal e Better Lyrics Shaders."
+          },
+          "new": {
+            "label": "New Engine (Beta)",
+            "sublabel": "Renderizador WebGPU / WebGL2 e fundos integrados",
+            "tooltip": "Usa o motor @braccato/core 2.0 WebGPU/WebGL2 com transições pré-carregadas e fundos animados integrados do Better Lyrics (oculta o Better Lyrics Shaders automaticamente)."
+          }
         }
       },
       "settings-window": {
@@ -1423,6 +1436,11 @@
         "theme-changed": {
           "title": "Tema alterado",
           "message": "O tema foi alterado. O aplicativo precisa reiniciar para aplicar o novo tema."
+        },
+        "engine-changed": {
+          "title": "Motor alterado",
+          "message-old": "O motor de letras foi alterado para Old Engine (Estável). O aplicativo precisa reiniciar para aplicar a alteração.",
+          "message-new": "O motor de letras foi alterado para New Engine (Beta). O Better Lyrics Shaders será ocultado automaticamente enquanto os fundos GPU integrados forem usados. O aplicativo precisa reiniciar para aplicar a alteração."
         }
       }
     },

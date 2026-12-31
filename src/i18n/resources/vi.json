@@ -1409,6 +1409,19 @@
             "sublabel": "Sóng đàn hồi chồng lấp, tăng tốc GPU (Mặc định)",
             "tooltip": "Chồng lấp giải tích các sóng cuộn đàn hồi thành một hoạt ảnh WAAPI tăng tốc GPU duy nhất cho mỗi dòng. Các dòng lời mới có thể nối vào giữa chừng mà không bị trì hoãn, khựng hay tăng tốc giả tạo."
           }
+        },
+        "engine": {
+          "label": "Engine",
+          "old": {
+            "label": "Old Engine (Ổn định)",
+            "sublabel": "DOM cũ + GlassyFlow Super & Shaders (Mặc định)",
+            "tooltip": "Sử dụng trình kết xuất DOM braccato-core-glassy ổn định cùng GlassyFlow Super, Active Reveal và Better Lyrics Shaders."
+          },
+          "new": {
+            "label": "New Engine (Thử nghiệm)",
+            "sublabel": "Trình kết xuất WebGPU / WebGL2 & nền tích hợp",
+            "tooltip": "Sử dụng engine lời bài hát @braccato/core 2.0 WebGPU/WebGL2 mới nhất với chuyển bài mượt và nền động tích hợp của Better Lyrics (Better Lyrics Shaders sẽ tự động ẩn)."
+          }
         }
       },
       "settings-window": {
@@ -1423,6 +1436,11 @@
         "theme-changed": {
           "title": "Đã đổi giao diện",
           "message": "Giao diện đã được thay đổi. Ứng dụng cần khởi động lại để áp dụng giao diện mới."
+        },
+        "engine-changed": {
+          "title": "Đã thay đổi Engine",
+          "message-old": "Đã chuyển sang Old Engine (Ổn định). Ứng dụng cần khởi động lại để áp dụng thay đổi.",
+          "message-new": "Đã chuyển sang New Engine (Thử nghiệm). Better Lyrics Shaders sẽ tự động ẩn để sử dụng nền GPU tích hợp của Better Lyrics. Ứng dụng cần khởi động lại để áp dụng thay đổi."
         }
       }
     },

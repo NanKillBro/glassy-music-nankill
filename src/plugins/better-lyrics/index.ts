@@ -20,6 +20,12 @@ import {
 import { openFontSettingsWindow } from '@/providers/font-settings';
 import { createPlugin } from '@/utils';
 
+import {
+  betterLyricsExtensionFolder,
+  DEFAULT_BETTER_LYRICS_ENGINE,
+  isNewBetterLyricsEngine,
+  normalizeBetterLyricsEngine,
+} from './engine';
 import { settingsWindowThemeCss } from './settings-theme';
 import {
   GLASSY_THEME_LOCK_ATTRIBUTE,
@@ -37,23 +43,25 @@ const FALLBACK_SETTINGS_PAGES = {
   popupPage: 'action/index.html',
 } as const;
 
-function extensionDir(): string {
-  return resolveBundledExtensionDir('bl-dev');
+function extensionDir(engine?: unknown): string {
+  return resolveBundledExtensionDir(betterLyricsExtensionFolder(engine));
 }
 
-function ensureBetterLyricsExtensionLoaded(): Promise<Electron.Extension | null> {
-  return loadExtensionOnce(extensionDir(), 'Better Lyrics');
+function ensureBetterLyricsExtensionLoaded(
+  engine?: unknown,
+): Promise<Electron.Extension | null> {
+  return loadExtensionOnce(extensionDir(engine), 'Better Lyrics');
 }
 
 // Reads the settings page paths out of the extension's own manifest so an upstream
 // rename cannot silently break the menu item again. Falls back to the known-good
 // pair when the manifest is missing, unreadable, or does not declare the fields.
-function resolveSettingsPages(): {
+function resolveSettingsPages(engine?: unknown): {
   optionsPage: string;
   popupPage: string;
 } {
   try {
-    const manifestPath = path.join(extensionDir(), 'manifest.json');
+    const manifestPath = path.join(extensionDir(engine), 'manifest.json');
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as {
       options_ui?: { page?: unknown };
       action?: { default_popup?: unknown };
@@ -86,6 +94,7 @@ export default createPlugin({
   restartNeeded: false,
   config: {
     enabled: true,
+    engine: DEFAULT_BETTER_LYRICS_ENGINE,
     enableV4Scroll: true,
     // Super is the default: it folds overlapping spring waves into one
     // compositor animation per line, so new lines can join mid-scroll without
@@ -96,11 +105,16 @@ export default createPlugin({
   // THÊM PHẦN NÀY: Tạo menu để mở cài đặt
   menu: async ({ getConfig, setConfig, window, refresh }) => {
     const pluginConfig = await getConfig();
+    const currentEngine = normalizeBetterLyricsEngine(pluginConfig.engine);
+    const isNewEngine = isNewBetterLyricsEngine(currentEngine);
 
     const menuItems: MenuItemConstructorOptions[] = [
       {
         label: t('plugins.better-lyrics.menu.open-settings'),
-        click: () => {
+        click: async () => {
+          const loadedExt = await ensureBetterLyricsExtensionLoaded(currentEngine);
+          const extensionId = loadedExt?.id ?? EXTENSION_ID;
+
           // Create a temp preload script for the settings window
           const preloadCode = `
             const { contextBridge, ipcRenderer } = require('electron');
@@ -134,14 +148,14 @@ export default createPlugin({
           // Force canvas transparency for chrome-extension pages
           settingsWin.setBackgroundColor('#00000000');
 
-          const { optionsPage, popupPage } = resolveSettingsPages();
+          const { optionsPage, popupPage } = resolveSettingsPages(currentEngine);
 
           settingsWin
-            .loadURL(`chrome-extension://${EXTENSION_ID}/${optionsPage}`)
+            .loadURL(`chrome-extension://${extensionId}/${optionsPage}`)
             .catch((err) => {
               console.error('Cannot open settings page:', err);
               settingsWin.loadURL(
-                `chrome-extension://${EXTENSION_ID}/${popupPage}`,
+                `chrome-extension://${extensionId}/${popupPage}`,
               );
             });
 
@@ -244,30 +258,24 @@ export default createPlugin({
       },
     ];
 
-    const savedScrolling = pluginConfig.scrollingMode as string | undefined;
-    const currentScrolling =
-      savedScrolling === 'smooth' ? 'smooth' : 'glassyflow-super';
-
-    // 'smooth' means "let the engine do its own scrolling" (its built-in WAAPI
-    // scroll) and injects no scroll script at all.
     menuItems.push({
-      label: t('plugins.better-lyrics.menu.scrolling.label'),
+      label: t('plugins.better-lyrics.menu.engine.label'),
       submenu: [
         {
-          label: t('plugins.better-lyrics.menu.scrolling.smooth.label'),
-          sublabel: t('plugins.better-lyrics.menu.scrolling.smooth.sublabel'),
-          toolTip: t('plugins.better-lyrics.menu.scrolling.smooth.tooltip'),
+          label: t('plugins.better-lyrics.menu.engine.old.label'),
+          sublabel: t('plugins.better-lyrics.menu.engine.old.sublabel'),
+          toolTip: t('plugins.better-lyrics.menu.engine.old.tooltip'),
           type: 'radio',
-          checked: currentScrolling === 'smooth',
+          checked: currentEngine === 'old',
           click: async () => {
-            if (currentScrolling === 'smooth') return;
-            await setConfig({ scrollingMode: 'smooth' });
+            if (currentEngine === 'old') return;
+            await setConfig({ engine: 'old' });
             await refresh?.();
             const result = await dialog.showMessageBox(window, {
               type: 'info',
-              title: t('plugins.better-lyrics.dialog.scrolling-changed.title'),
+              title: t('plugins.better-lyrics.dialog.engine-changed.title'),
               message: t(
-                'plugins.better-lyrics.dialog.scrolling-changed.message-smooth',
+                'plugins.better-lyrics.dialog.engine-changed.message-old',
               ),
               buttons: [
                 t('main.dialog.restart-required.buttons.restart-now'),
@@ -283,20 +291,20 @@ export default createPlugin({
           },
         },
         {
-          label: t('plugins.better-lyrics.menu.scrolling.super.label'),
-          sublabel: t('plugins.better-lyrics.menu.scrolling.super.sublabel'),
-          toolTip: t('plugins.better-lyrics.menu.scrolling.super.tooltip'),
+          label: t('plugins.better-lyrics.menu.engine.new.label'),
+          sublabel: t('plugins.better-lyrics.menu.engine.new.sublabel'),
+          toolTip: t('plugins.better-lyrics.menu.engine.new.tooltip'),
           type: 'radio',
-          checked: currentScrolling === 'glassyflow-super',
+          checked: currentEngine === 'new',
           click: async () => {
-            if (currentScrolling === 'glassyflow-super') return;
-            await setConfig({ scrollingMode: 'glassyflow-super' });
+            if (currentEngine === 'new') return;
+            await setConfig({ engine: 'new' });
             await refresh?.();
             const result = await dialog.showMessageBox(window, {
               type: 'info',
-              title: t('plugins.better-lyrics.dialog.scrolling-changed.title'),
+              title: t('plugins.better-lyrics.dialog.engine-changed.title'),
               message: t(
-                'plugins.better-lyrics.dialog.scrolling-changed.message-super',
+                'plugins.better-lyrics.dialog.engine-changed.message-new',
               ),
               buttons: [
                 t('main.dialog.restart-required.buttons.restart-now'),
@@ -314,33 +322,115 @@ export default createPlugin({
       ],
     });
 
+    const savedScrolling = pluginConfig.scrollingMode as string | undefined;
+    const currentScrolling =
+      savedScrolling === 'smooth' ? 'smooth' : 'glassyflow-super';
+
+    // 'smooth' means "let the engine do its own scrolling" (its built-in WAAPI
+    // scroll) and injects no scroll script at all. The GPU engine handles
+    // scrolling natively so the Scrolling submenu only applies to Old Engine.
+    if (!isNewEngine) {
+      menuItems.push({
+        label: t('plugins.better-lyrics.menu.scrolling.label'),
+        submenu: [
+          {
+            label: t('plugins.better-lyrics.menu.scrolling.smooth.label'),
+            sublabel: t('plugins.better-lyrics.menu.scrolling.smooth.sublabel'),
+            toolTip: t('plugins.better-lyrics.menu.scrolling.smooth.tooltip'),
+            type: 'radio',
+            checked: currentScrolling === 'smooth',
+            click: async () => {
+              if (currentScrolling === 'smooth') return;
+              await setConfig({ scrollingMode: 'smooth' });
+              await refresh?.();
+              const result = await dialog.showMessageBox(window, {
+                type: 'info',
+                title: t('plugins.better-lyrics.dialog.scrolling-changed.title'),
+                message: t(
+                  'plugins.better-lyrics.dialog.scrolling-changed.message-smooth',
+                ),
+                buttons: [
+                  t('main.dialog.restart-required.buttons.restart-now'),
+                  t('main.dialog.restart-required.buttons.later'),
+                ],
+                defaultId: 0,
+                cancelId: 1,
+              });
+
+              if (result.response === 0) {
+                restart();
+              }
+            },
+          },
+          {
+            label: t('plugins.better-lyrics.menu.scrolling.super.label'),
+            sublabel: t('plugins.better-lyrics.menu.scrolling.super.sublabel'),
+            toolTip: t('plugins.better-lyrics.menu.scrolling.super.tooltip'),
+            type: 'radio',
+            checked: currentScrolling === 'glassyflow-super',
+            click: async () => {
+              if (currentScrolling === 'glassyflow-super') return;
+              await setConfig({ scrollingMode: 'glassyflow-super' });
+              await refresh?.();
+              const result = await dialog.showMessageBox(window, {
+                type: 'info',
+                title: t('plugins.better-lyrics.dialog.scrolling-changed.title'),
+                message: t(
+                  'plugins.better-lyrics.dialog.scrolling-changed.message-super',
+                ),
+                buttons: [
+                  t('main.dialog.restart-required.buttons.restart-now'),
+                  t('main.dialog.restart-required.buttons.later'),
+                ],
+                defaultId: 0,
+                cancelId: 1,
+              });
+
+              if (result.response === 0) {
+                restart();
+              }
+            },
+          },
+        ],
+      });
+    }
+
     return menuItems;
   },
   backend: {
     async start({ getConfig, setConfig, window }) {
       const pluginConfig = await getConfig();
       const isGlassyTheme = isGlassyMergeTheme(pluginConfig.activeTheme);
+      const isNewEngine = isNewBetterLyricsEngine(pluginConfig.engine);
 
       console.log(
         '[BetterLyrics] Active theme:',
         pluginConfig.activeTheme || 'glassy-merge-theme (default)',
+        '| Engine:',
+        isNewEngine ? 'new (GPU)' : 'old (Legacy)',
       );
 
-      // --- Manage album-color-theme-modded and better-lyrics-shaders based on active theme ---
+      // --- Manage album-color-theme-modded and better-lyrics-shaders based on active theme & engine ---
       if (isGlassyTheme) {
         config.plugins.setOptions(
           'album-color-theme-modded',
           { enabled: true },
           [],
         );
-        config.plugins.setOptions(
-          'better-lyrics-shaders',
-          { enabled: true },
-          [],
-        );
-        console.log(
-          '[BetterLyrics] Glassy theme active → album-color-theme-modded and better-lyrics-shaders enabled',
-        );
+        if (!isNewEngine) {
+          config.plugins.setOptions(
+            'better-lyrics-shaders',
+            { enabled: true },
+            [],
+          );
+          console.log(
+            '[BetterLyrics] Glassy theme active (Old Engine) → album-color-theme-modded and better-lyrics-shaders enabled',
+          );
+        } else {
+          console.log(
+            '[BetterLyrics] Glassy theme active (New Engine) → album-color-theme-modded enabled; Better Lyrics built-in GPU background handles shaders',
+          );
+        }
       } else {
         config.plugins.setOptions(
           'album-color-theme-modded',
@@ -352,7 +442,7 @@ export default createPlugin({
         );
       }
 
-      await ensureBetterLyricsExtensionLoaded();
+      await ensureBetterLyricsExtensionLoaded(pluginConfig.engine);
 
       // (The merge theme and scroll scripts have been moved to the preload script for instant execution without IPC delay)
 
@@ -403,6 +493,8 @@ export default createPlugin({
     async start({ getConfig }) {
       const pluginConfig = await getConfig();
       const isGlassyTheme = isGlassyMergeTheme(pluginConfig.activeTheme);
+      const isNewEngine = isNewBetterLyricsEngine(pluginConfig.engine);
+      const extFolder = betterLyricsExtensionFolder(pluginConfig.engine);
 
       // The shaders content script reads these to pin itself to default settings.
       // Published on two channels because they fail in different ways: the DOM is
@@ -410,9 +502,10 @@ export default createPlugin({
       // localStorage is available immediately. Either one is enough.
       // Both branches run so a flag left behind by a previous session on the
       // glassy theme is cleared when the user switches away from it.
+      const shouldLockShaders = isGlassyTheme && !isNewEngine;
       const publishThemeLock = () => {
         try {
-          if (isGlassyTheme) {
+          if (shouldLockShaders) {
             localStorage.setItem(GLASSY_THEME_LOCK_KEY, '1');
           } else {
             localStorage.removeItem(GLASSY_THEME_LOCK_KEY);
@@ -426,7 +519,7 @@ export default createPlugin({
 
         const root = document.documentElement;
         if (!root) return;
-        if (isGlassyTheme) {
+        if (shouldLockShaders) {
           root.setAttribute(GLASSY_THEME_LOCK_ATTRIBUTE, '1');
         } else {
           root.removeAttribute(GLASSY_THEME_LOCK_ATTRIBUTE);
@@ -447,11 +540,11 @@ export default createPlugin({
       window.addEventListener('DOMContentLoaded', publishThemeLock);
 
       let basePath = path.join(__dirname, '../../');
-      if (!fs.existsSync(path.join(basePath, 'extensions', 'bl-dev'))) {
+      if (!fs.existsSync(path.join(basePath, 'extensions', extFolder))) {
         basePath = process.resourcesPath;
       }
 
-      const blExtRoot = path.join(basePath, 'extensions', 'bl-dev');
+      const blExtRoot = path.join(basePath, 'extensions', extFolder);
       const scriptFileNames: string[] = [];
 
       // 1. Eagerly read theme files only if Glassy Merge Theme is active
@@ -459,8 +552,8 @@ export default createPlugin({
         scriptFileNames.push('mergetheme.js', 'fix.js');
       }
 
-      // 2. Which scroll script to inject, for ANY theme. 'smooth' means the
-      // engine handles its own scrolling, so nothing is injected.
+      // 2. Which scroll script to inject, for ANY theme on Old Engine. 'smooth'
+      // or New Engine (GPU) means the engine handles its own scrolling.
       const scrollScripts: Record<string, string | null> = {
         'glassyflow-super': 'glassyflow-super.js',
         'smooth': null,
@@ -474,14 +567,17 @@ export default createPlugin({
           : rawScrollMode;
       // An unknown value (config written by a newer build, then downgraded)
       // falls back to Super rather than silently disabling scrolling.
-      const scrollScript =
-        scrollMode in scrollScripts
+      const scrollScript = isNewEngine
+        ? null
+        : scrollMode in scrollScripts
           ? scrollScripts[scrollMode]
           : 'glassyflow-super.js';
 
       const GLASSYFLOW_ENABLED_ATTR = 'data-glassyflow-enabled';
       const usesGlassyFlowScroll =
-        pluginConfig.enableV4Scroll !== false && Boolean(scrollScript);
+        !isNewEngine &&
+        pluginConfig.enableV4Scroll !== false &&
+        Boolean(scrollScript);
       const applyGlassyFlowScrollVars = (): void => {
         const root = document.documentElement;
         if (!root) return;

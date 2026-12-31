@@ -1409,6 +1409,19 @@
             "sublabel": "Überlappende Federwellen, GPU-kompositiert (Standard)",
             "tooltip": "Überlagert überlappende Feder-Scrollwellen analytisch zu einer einzigen GPU-kompositierten WAAPI-Animation pro Zeile. Neue Liedtextzeilen können jederzeit mitten im Scrollen ohne Verzögerung, Einfrieren oder künstliche Beschleunigung hinzukommen."
           }
+        },
+        "engine": {
+          "label": "Engine",
+          "old": {
+            "label": "Old Engine (Stabil)",
+            "sublabel": "Klassisches DOM + GlassyFlow Super & Shaders (Standard)",
+            "tooltip": "Verwendet den stabilen braccato-core-glassy DOM-Renderer mit GlassyFlow Super, Active Reveal und Better Lyrics Shaders."
+          },
+          "new": {
+            "label": "New Engine (Beta)",
+            "sublabel": "WebGPU / WebGL2-Renderer & integrierte Hintergründe",
+            "tooltip": "Verwendet die @braccato/core 2.0 WebGPU/WebGL2-Engine mit vorgeladenen Song-Übergängen und integrierten animierten Hintergründen (blendet Better Lyrics Shaders automatisch aus)."
+          }
         }
       },
       "settings-window": {
@@ -1423,6 +1436,11 @@
         "theme-changed": {
           "title": "Theme geändert",
           "message": "Das Theme wurde geändert. Die App muss neu gestartet werden, um das neue Theme anzuwenden."
+        },
+        "engine-changed": {
+          "title": "Engine geändert",
+          "message-old": "Die Songtext-Engine wurde auf Old Engine (Stabil) umgestellt. Die App muss neu gestartet werden.",
+          "message-new": "Die Songtext-Engine wurde auf New Engine (Beta) umgestellt. Better Lyrics Shaders wird automatisch ausgeblendet. Die App muss neu gestartet werden."
         }
       }
     },

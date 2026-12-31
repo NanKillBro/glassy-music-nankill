@@ -29,6 +29,18 @@ const extensionJobs = [
     targetDir: join(repoRoot, 'extensions', 'bl-dev'),
   },
   {
+    name: 'better-lyrics-glassy-gpu',
+    sourceDir: join(repoRoot, 'extensions-src', 'better-lyrics-glassy-gpu'),
+    outputDir: join(
+      repoRoot,
+      'extensions-src',
+      'better-lyrics-glassy-gpu',
+      'dist',
+      'chrome',
+    ),
+    targetDir: join(repoRoot, 'extensions', 'bl-gpu'),
+  },
+  {
     name: 'shaders-glassy',
     sourceDir: join(repoRoot, 'extensions-src', 'shaders-glassy'),
     outputDir: join(

@@ -30,6 +30,7 @@ import { APPLICATION_NAME, setLanguage, t } from '@/i18n';
 import aboutHtmlRaw from './about.html?raw';
 import * as config from './config';
 import { getAllMenuTemplate, loadAllMenuPlugins } from './loader/menu';
+import { isNewBetterLyricsEngine } from './plugins/better-lyrics/engine';
 import { isGlassyMergeTheme } from './plugins/better-lyrics/theme';
 import { restart } from './providers/app-controls';
 import { openCustomCssWindow } from './providers/custom-css';
@@ -70,12 +71,19 @@ const pluginEnabledMenu = async (
   hasSubmenu = false,
   refreshMenu?: () => void,
 ): Promise<Electron.MenuItemConstructorOptions> => {
-  const betterLyricsConfig = config.plugins.getOptions<{ activeTheme?: string }>('better-lyrics');
+  const betterLyricsConfig = config.plugins.getOptions<{
+    activeTheme?: string;
+    engine?: string;
+  }>('better-lyrics');
   const isGlassyTheme = isGlassyMergeTheme(betterLyricsConfig?.activeTheme);
+  const isNewEngine = isNewBetterLyricsEngine(betterLyricsConfig?.engine);
 
   const lockedPlugins = ['better-lyrics'];
   if (isGlassyTheme) {
-    lockedPlugins.push('album-color-theme-modded', 'better-lyrics-shaders');
+    lockedPlugins.push('album-color-theme-modded');
+    if (!isNewEngine) {
+      lockedPlugins.push('better-lyrics-shaders');
+    }
   }
 
   // 1. Kiểm tra xem plugin này có nằm trong danh sách bị khóa không
@@ -92,7 +100,11 @@ const pluginEnabledMenu = async (
     sublabel: isNew ? t('main.menu.plugins.new') : undefined,
     toolTip: description,
     type: 'checkbox',
-    visible: (!isGlassyTheme && plugin === 'album-color-theme-modded') ? false : true,
+    visible:
+      (!isGlassyTheme && plugin === 'album-color-theme-modded') ||
+      (isNewEngine && plugin === 'better-lyrics-shaders')
+        ? false
+        : true,
 
     // 3. Hiển thị dấu tích: Nếu Locked thì luôn True, ngược lại thì lấy theo config
     checked: isLocked ? true : await config.plugins.isEnabled(plugin),
@@ -325,7 +337,12 @@ export const mainMenuTemplate = async (
     }),
   );
 
-  const availablePlugins = Object.keys(await allPlugins());
+  const hideShadersForNewEngine = isNewBetterLyricsEngine(
+    config.plugins.getOptions<{ engine?: string }>('better-lyrics')?.engine,
+  );
+  const availablePlugins = Object.keys(await allPlugins()).filter(
+    (id) => !(hideShadersForNewEngine && id === 'better-lyrics-shaders'),
+  );
   const pluginMenus = await Promise.all(
     availablePlugins
       .sort((a, b) => {

@@ -6,6 +6,7 @@ import { app, BrowserWindow, ipcMain, type WebContents } from 'electron';
 
 import * as config from '@/config';
 import { t } from '@/i18n';
+import { betterLyricsExtensionFolder } from '@/plugins/better-lyrics/engine';
 import { isGlassyMergeTheme } from '@/plugins/better-lyrics/theme';
 import { resolveBundledExtensionDir } from '@/providers/extension-loader';
 
@@ -750,8 +751,9 @@ export const openCustomCssWindow = (parentWin: BrowserWindow): void => {
   const tempDir = app.getPath('temp');
   const preloadPath = path.join(tempDir, 'glassy-custom-css-preload.js');
   const htmlPath = path.join(tempDir, 'glassy-custom-css.html');
+  const blCfg = config.plugins.getOptions<{ engine?: string }>('better-lyrics');
   const fontsCssPath = path.join(
-    resolveBundledExtensionDir('bl-dev'),
+    resolveBundledExtensionDir(betterLyricsExtensionFolder(blCfg?.engine)),
     'fonts',
     'fonts.css',
   );
