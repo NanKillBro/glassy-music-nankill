@@ -588,7 +588,7 @@ async function createMainWindow(initialUrl?: string) {
     ...(is.linux() && isTransparentPlayerEnabled ? { transparent: true } : {}),
     show: false,
     webPreferences: {
-      backgroundThrottling: config.get('options.backgroundThrottling') ?? false,
+      backgroundThrottling: config.get('options.backgroundThrottling') ?? true,
       contextIsolation: true,
       spellcheck: false,
       v8CacheOptions: 'bypassHeatCheck',

@@ -133,9 +133,9 @@ export const defaultConfig: DefaultConfig = {
     // true` default would mean "no splash" for every existing install.
     disableSplash: false,
     // Mirrors the webPreferences flag: true = Chromium throttles timers when
-    // the window is hidden/occluded. Undefined/false preserves the historical
-    // hardcoded `backgroundThrottling: false` (see the disableSplash comment).
-    backgroundThrottling: false,
+    // the window is hidden/occluded. On by default; existing profiles without
+    // this key read undefined as true at read sites.
+    backgroundThrottling: true,
     // On by default: GlassyFlow Super relies on native WAAPI, and YouTube's
     // polyfill replaces document.timeline with a synthetic clock that breaks
     // Super's startTime handling. Existing profiles already read undefined as

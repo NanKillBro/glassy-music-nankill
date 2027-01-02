@@ -823,7 +823,7 @@ export const mainMenuTemplate = async (
                 'main.menu.options.submenu.advanced-options.submenu.disable-background-throttling',
               ),
               type: 'checkbox',
-              checked: !(config.get('options.backgroundThrottling') ?? false),
+              checked: !(config.get('options.backgroundThrottling') ?? true),
               click(item: MenuItem) {
                 config.setMenuOption(
                   'options.backgroundThrottling',
